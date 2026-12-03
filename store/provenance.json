@@ -1596,6 +1596,26 @@
    "verdict": {
     "reading": "GATE PASSED"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-traces-run-2026-12-03.json"
+   },
+   "id": "formation-traces-run-2026-12-03",
+   "kind": "formation-traces-run-record",
+   "parents": [
+    "surprise-gate-2026-12-03",
+    "consolidation-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "formation-traces-run-2026-12-03",
+    "tool": "store/formation_traces.py"
+   },
+   "sha256": "c8087c8122b7c75e8ffdf3ff97ae7913d501ac3077dcc2df5b18eb252c8b2559",
+   "verdict": {
+    "reading": "GATE PASSED"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

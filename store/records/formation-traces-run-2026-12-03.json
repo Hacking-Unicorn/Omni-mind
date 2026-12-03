@@ -1,0 +1,194 @@
+{
+ "format": "omni-mind-formation-traces-run/1",
+ "id": "formation-traces-run-2026-12-03",
+ "date": "2026-12-03",
+ "tool": "store/formation_traces.py",
+ "design": "gated formation persists its full surprise decision as a formation-trace record + DAG node; consolidation tier 1 reads traces from the DAG, citing the node consumed; Increment 5's fallback search and all tier-2 entries unchanged",
+ "leg1_trace_persisted": {
+  "formed_rc": 0,
+  "formation_verdict": "FORMED",
+  "trace_record_exists": true,
+  "trace_format": "omni-mind-formation-trace/1",
+  "trace_memory_field": "mem_9",
+  "trace_memory_sha256_matches": true,
+  "components_match_decision": true,
+  "score_matches_decision": true,
+  "threshold_matches_projection": true,
+  "projection_matches_decision": true,
+  "decision_recorded": "FORM",
+  "node_present": true,
+  "node_kind": "formation-trace",
+  "node_memory_field": "mem_9",
+  "node_parents": [
+   "mem_9",
+   "surprise-formation-mem_9"
+  ],
+  "node_hash_is_record_bytes": true,
+  "scratch_dag_verify": {
+   "pass": true,
+   "nodes": 89
+  },
+  "pass": true
+ },
+ "leg2_consumption": {
+  "entry_origin": "recorded-trace",
+  "entry_score": 1.0,
+  "entry_cites_node": "formation-trace-mem_9",
+  "entry_cites_artifact": "store/records/formation-trace-mem_9-2026-12-03.json",
+  "tier_labels": {
+   "mem_0": "computed-at-schedule-time",
+   "mem_1": "computed-at-schedule-time",
+   "mem_3": "computed-at-schedule-time",
+   "mem_4": "computed-at-schedule-time",
+   "mem_5": "computed-at-schedule-time",
+   "mem_6": "computed-at-schedule-time",
+   "mem_7": "computed-at-schedule-time",
+   "mem_8": "computed-at-schedule-time",
+   "mem_9": "recorded-trace"
+  },
+  "scheduled_order": [
+   "mem_9",
+   "mem_1",
+   "mem_3",
+   "mem_0",
+   "mem_4",
+   "mem_5",
+   "mem_6",
+   "mem_7",
+   "mem_8"
+  ],
+  "control_order": [
+   "mem_0",
+   "mem_1",
+   "mem_3",
+   "mem_9",
+   "mem_4",
+   "mem_5",
+   "mem_6",
+   "mem_7",
+   "mem_8"
+  ],
+  "new_memory_position": 0,
+  "perturbed_score": 0.0,
+  "perturbed_entry_score": 0.0,
+  "perturbed_entry_origin": "recorded-trace",
+  "perturbed_scheduled_order": [
+   "mem_1",
+   "mem_3",
+   "mem_0",
+   "mem_9",
+   "mem_4",
+   "mem_5",
+   "mem_6",
+   "mem_7",
+   "mem_8"
+  ],
+  "perturbed_position": 3,
+  "order_changed": true,
+  "perturbed_dag_verify_pass": false,
+  "perturbed_dag_names_trace_node": true,
+  "pass": true
+ },
+ "leg3_history_untouched": {
+  "fresh_entries_match_recorded": true,
+  "all_tier2": true,
+  "no_trace_found": true,
+  "scheduled_order_matches": true,
+  "control_order_matches": true,
+  "insertion_order_matches": true,
+  "pipeline_scores_match": true,
+  "pipeline_orders_match": true,
+  "trajectories_match_recorded": true,
+  "pass": true
+ },
+ "leg4_determinism": {
+  "cores_byte_identical": true,
+  "pass": true
+ },
+ "leg5_provenance": {
+  "scratch_dags": [
+   {
+    "verify_pass": true,
+    "node_count": 89,
+    "trace_node_present": true,
+    "pass": true
+   },
+   {
+    "verify_pass": true,
+    "node_count": 89,
+    "trace_node_present": true,
+    "pass": true
+   }
+  ],
+  "note": "the run-record node is appended to the real DAG only on GATE PASSED (below); the final real-DAG verify is asserted by the CLI after registration, as in Increment 5's gate run",
+  "pass": true
+ },
+ "leg6_no_regression": {
+  "test_affect": {
+   "ran": 6,
+   "failures": [
+    "test_every_projection_in_dag_and_dag_verifies"
+   ],
+   "returncode": 1,
+   "baseline": {
+    "ran": 6,
+    "failures": [
+     "test_every_projection_in_dag_and_dag_verifies"
+    ]
+   },
+   "pass": true
+  },
+  "test_surprise": {
+   "ran": 10,
+   "failures": [],
+   "returncode": 0,
+   "baseline": {
+    "ran": 10,
+    "failures": []
+   },
+   "pass": true
+  },
+  "test_trust": {
+   "ran": 16,
+   "failures": [],
+   "returncode": 0,
+   "baseline": {
+    "ran": 16,
+    "failures": []
+   },
+   "pass": true
+  },
+  "golden_walk": {
+   "all_pass": true,
+   "pass": true
+  },
+  "conflicts": {
+   "returncodes": [
+    0,
+    0
+   ],
+   "cases": 64,
+   "conflicts_found": 0,
+   "runs_identical": true,
+   "pass": true
+  },
+  "fact_conflicts": {
+   "returncode": 0,
+   "differing_keys": [],
+   "minted_basenames_identical": true,
+   "pass": true
+  },
+  "pass": true,
+  "test_consolidate": {
+   "ran": 12,
+   "failures": [],
+   "returncode": 0,
+   "baseline": {
+    "ran": 12,
+    "failures": []
+   },
+   "pass": true
+  }
+ },
+ "verdict": "GATE PASSED"
+}
