@@ -744,7 +744,7 @@ def regression():
         ev["conflicts"] = {
             "returncodes": [rc1, rc2],
             "cases": len(c1["cases"]),
-            "conflicts_found": len(c1["conflicts"]),
+            "conflicts_found": c1["conflicts"],
             "runs_identical": all(c1[k] == c2[k] for k in keys),
             "note": "the committed records/conflict-check record "
                     "predates mem_4..mem_8 (9 cases over nodes "
@@ -753,7 +753,7 @@ def regression():
                     "instead (the Increment 2 method)",
             "pass": rc1 == 0 and rc2 == 0
                     and len(c1["cases"]) == 64
-                    and len(c1["conflicts"]) == 0
+                    and c1["conflicts"] == 0
                     and all(c1[k] == c2[k] for k in keys)}
 
         out_f = root / "out-fact"
