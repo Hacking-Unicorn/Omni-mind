@@ -116,6 +116,23 @@ three memories), and the tuner adoptions (mlp3, population v5).
 files, git blobs, and the candidate source embedded in the distill
 record) and checks the graph's structure.
 
+## Contradiction objects (`conflicts.py`)
+
+Two stored sources judge the same relation — the trit weight of
+every directed edge between store nodes: the program
+`mind/graph.omni` (`edge_weight`, evaluated through omnic) and
+this store's own record (`links.txt`). `conflicts.py` evaluates
+both over the shared case surface (all ordered pairs over the
+node set) and mints a first-class conflict record
+(`records/conflicts/`, format `omni-mind-conflict/1`) exactly
+when the two return opposite non-unknown trits on a case.
+Kleene semantics: 0 is unknown, and unknown never conflicts.
+Every run writes its full per-case table to
+`records/conflict-check-<date>.json`. First run (2026-12-03):
+9 cases, **0 conflicts** — the sources agree wherever either is
+opinionated; the checker's firing was proven on a scratch
+fixture (a flipped `1 0` sign mints exactly one conflict record).
+
 ## Out of scope
 
 The ledger as a persistent log, Mode 6.3, pack5, and any change

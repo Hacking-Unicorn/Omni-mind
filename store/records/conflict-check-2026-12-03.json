@@ -1,0 +1,90 @@
+{
+ "format": "omni-mind-conflict-check/1",
+ "date": "2026-12-03",
+ "case_surface": {
+  "nodes": [
+   0,
+   1,
+   3
+  ],
+  "cases": 9,
+  "definition": "ordered pairs (from, to) over the store node set"
+ },
+ "sources": {
+  "program": {
+   "artifact": "mind/graph.omni",
+   "fn": "edge_weight",
+   "evaluated_via": "/home/hatch/workspace/omni-w2-judge/build/pure-bin/omnic_pure.elf run (cwd /home/hatch/workspace/omni-w2-judge)"
+  },
+  "store_record": {
+   "artifact": "/home/hatch/workspace/omni-mind-work/store/links.txt"
+  }
+ },
+ "cases": [
+  {
+   "from": 0,
+   "to": 0,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 0,
+   "to": 1,
+   "program_trit": 1,
+   "store_trit": 1,
+   "conflict": false
+  },
+  {
+   "from": 0,
+   "to": 3,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 1,
+   "to": 0,
+   "program_trit": -1,
+   "store_trit": -1,
+   "conflict": false
+  },
+  {
+   "from": 1,
+   "to": 1,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 1,
+   "to": 3,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 3,
+   "to": 0,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 3,
+   "to": 1,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  },
+  {
+   "from": 3,
+   "to": 3,
+   "program_trit": 0,
+   "store_trit": 0,
+   "conflict": false
+  }
+ ],
+ "conflicts": 0,
+ "minted": []
+}
