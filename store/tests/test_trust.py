@@ -167,15 +167,31 @@ class TestLeg6Provenance(unittest.TestCase):
             dag_path = td / "provenance.json"
             dag_path.write_text((STORE / "provenance.json")
                                 .read_text())
+            before = {a["id"] for a in json.loads(
+                dag_path.read_text())["artifacts"]}
             added = trust.register_run(record, rec_path,
                                        dag_path=dag_path)
-            self.assertIn("source-trust-parameters-v1", added)
-            self.assertIn(record["run_id"], added)
+            # The leg as registered: every node PRESENT in the
+            # copy and the copy verifies. When the copied DAG did
+            # not yet contain this run (the pre-registration
+            # state), registration must also have ADDED all of
+            # them; against a post-registration DAG, register_run
+            # is idempotent and correctly adds nothing. (The
+            # stricter added-list-only assertion is the exact
+            # state-sensitivity Increment 3 disclosed in
+            # Increment 2's provenance test; this suite asserts
+            # the leg as worded instead.)
+            if record["run_id"] not in before:
+                self.assertIn("source-trust-parameters-v1", added)
+                self.assertIn(record["run_id"], added)
+                for tid in record["transitions"]:
+                    self.assertIn(f"{record['run_id']}-{tid}", added)
             dag = json.loads(dag_path.read_text())
             ids = {a["id"] for a in dag["artifacts"]}
+            self.assertIn("source-trust-parameters-v1", ids)
+            self.assertIn(record["run_id"], ids)
             for tid in record["transitions"]:
                 self.assertIn(f"{record['run_id']}-{tid}", ids)
-                self.assertIn(f"{record['run_id']}-{tid}", added)
             old = provenance.DAG_FILE
             provenance.DAG_FILE = dag_path
             try:
