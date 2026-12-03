@@ -1,0 +1,719 @@
+{
+ "format": "omni-mind-consolidation-schedule/1",
+ "id": "consolidation-schedule-2026-12-03",
+ "date": "2026-12-03",
+ "tool": "store/consolidate.py",
+ "parameters": "consolidation-parameters-v1",
+ "scores": [
+  {
+   "memory": "mem_0",
+   "value": 42,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_1",
+    "remaining": [
+     "mem_1",
+     "mem_3",
+     "mem_4",
+     "mem_5",
+     "mem_6",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "9377d41ccc39865453916d5cc259c018ed145e8163a0fd42de3b8b4fd386fee6",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 42)",
+      "reference": "('num', 99)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 42,
+     "reference_value": 99,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 42,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1422,
+       "stdout": "Int(1422)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1422,
+       "stdout": "Int(1422)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1422
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  },
+  {
+   "memory": "mem_1",
+   "value": 99,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 1.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 1.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_3",
+     "mem_4",
+     "mem_5",
+     "mem_6",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     50
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "e90e8104a620510c80454fda21d0ae360ed00869ca68363c0f0c78d500fe8372",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 99)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 99,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 99,
+    "value_error": 1.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1992,
+       "stdout": "Int(1992)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1992,
+       "stdout": "Int(1992)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1992
+    },
+    "behavior_error": 0.0,
+    "score": 1.0
+   }
+  },
+  {
+   "memory": "mem_3",
+   "value": 7,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.033707865168539325,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.033707865168539325,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_4",
+     "mem_5",
+     "mem_6",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     10,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "b91e0909e66a248e97c76c748b1f4eae0d5bc3a7335b00aae4789ce22a4c43d2",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 7)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 7,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 7,
+    "value_error": 0.033707865168539325,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1072,
+       "stdout": "Int(1072)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1072,
+       "stdout": "Int(1072)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1072
+    },
+    "behavior_error": 0.0,
+    "score": 0.033707865168539325
+   }
+  },
+  {
+   "memory": "mem_4",
+   "value": 50,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_3",
+     "mem_5",
+     "mem_6",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 50)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 50,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 50,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1502,
+       "stdout": "Int(1502)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1502,
+       "stdout": "Int(1502)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1502
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  },
+  {
+   "memory": "mem_5",
+   "value": 10,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_3",
+     "mem_4",
+     "mem_6",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 10)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 10,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 10,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1102,
+       "stdout": "Int(1102)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1102,
+       "stdout": "Int(1102)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1102
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  },
+  {
+   "memory": "mem_6",
+   "value": 20,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_3",
+     "mem_4",
+     "mem_5",
+     "mem_7",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 20)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 20,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 20,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1202,
+       "stdout": "Int(1202)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1202,
+       "stdout": "Int(1202)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1202
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  },
+  {
+   "memory": "mem_7",
+   "value": 30,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_3",
+     "mem_4",
+     "mem_5",
+     "mem_6",
+     "mem_8"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 30)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 30,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 30,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1302,
+       "stdout": "Int(1302)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1302,
+       "stdout": "Int(1302)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1302
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  },
+  {
+   "memory": "mem_8",
+   "value": 40,
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.0,
+   "components": {
+    "shape_error": 0.0,
+    "value_error": 0.0,
+    "behavior_error": 0.0
+   },
+   "leave_one_out": {
+    "reference": "mem_0",
+    "remaining": [
+     "mem_0",
+     "mem_1",
+     "mem_3",
+     "mem_4",
+     "mem_5",
+     "mem_6",
+     "mem_7"
+    ],
+    "range": [
+     7,
+     99
+    ],
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0"
+   },
+   "score_record": {
+    "source_sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 40)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 40,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 40,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1402,
+       "stdout": "Int(1402)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1402,
+       "stdout": "Int(1402)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1402
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   }
+  }
+ ],
+ "insertion_order": [
+  "mem_0",
+  "mem_1",
+  "mem_3",
+  "mem_4",
+  "mem_5",
+  "mem_6",
+  "mem_7",
+  "mem_8"
+ ],
+ "scheduled_order": [
+  "mem_1",
+  "mem_3",
+  "mem_0",
+  "mem_4",
+  "mem_5",
+  "mem_6",
+  "mem_7",
+  "mem_8"
+ ],
+ "control_order": [
+  "mem_0",
+  "mem_1",
+  "mem_3",
+  "mem_4",
+  "mem_5",
+  "mem_6",
+  "mem_7",
+  "mem_8"
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "gate": "phase3-distill-admission",
+ "encoding": "stored token stream, comments stripped; 1 token = 1 word; 1 word = 16 bits; DL(nats) = tokens * 16 * ln 2",
+ "delta_mdl_gate_nats": 4.0,
+ "omnic": "/home/hatch/workspace/omni-w2-judge/build/pure-bin/omnic_pure.elf",
+ "omni_dir": "/home/hatch/workspace/omni-w2-judge",
+ "corpus_snapshot": {
+  "files": [
+   {
+    "name": "mem_0.omni",
+    "sha256": "9377d41ccc39865453916d5cc259c018ed145e8163a0fd42de3b8b4fd386fee6",
+    "tokens": 55
+   },
+   {
+    "name": "mem_1.omni",
+    "sha256": "e90e8104a620510c80454fda21d0ae360ed00869ca68363c0f0c78d500fe8372",
+    "tokens": 55
+   },
+   {
+    "name": "mem_3.omni",
+    "sha256": "b91e0909e66a248e97c76c748b1f4eae0d5bc3a7335b00aae4789ce22a4c43d2",
+    "tokens": 55
+   },
+   {
+    "name": "mem_4.omni",
+    "sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+    "tokens": 55
+   },
+   {
+    "name": "mem_5.omni",
+    "sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+    "tokens": 55
+   },
+   {
+    "name": "mem_6.omni",
+    "sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+    "tokens": 55
+   },
+   {
+    "name": "mem_7.omni",
+    "sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+    "tokens": 55
+   },
+   {
+    "name": "mem_8.omni",
+    "sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+    "tokens": 55
+   }
+  ],
+  "snapshot_sha256": "b5de9e01b2ea9c4dc9b43dbc8cc2ec5722f0919ed02b0bccca7afaabe166f5da"
+ },
+ "anti_unification": {
+  "pair": [
+   "mem_0",
+   "mem_1"
+  ],
+  "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+  "holes": 1,
+  "instances": [
+   {
+    "id": "mem_0",
+    "instance": true,
+    "substitution": {
+     "value": "42"
+    }
+   },
+   {
+    "id": "mem_1",
+    "instance": true,
+    "substitution": {
+     "value": "99"
+    }
+   },
+   {
+    "id": "mem_3",
+    "instance": true,
+    "substitution": {
+     "value": "7"
+    }
+   },
+   {
+    "id": "mem_4",
+    "instance": true,
+    "substitution": {
+     "value": "50"
+    }
+   },
+   {
+    "id": "mem_5",
+    "instance": true,
+    "substitution": {
+     "value": "10"
+    }
+   }
+  ]
+ },
+ "candidate": {
+  "abstraction": {
+   "name": "pack_mem",
+   "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/pack_mem.omni",
+   "source": "// ==============================================================================\n// PACK_MEM \u2014 distilled abstraction (Phase 3 distill candidate,\n// 2026-12-03). Least general generalization of mem_0 + mem_1 + mem_3 + mem_4 + mem_5,\n// produced by store/distill.py (Stitch anti-unification).\n// Admission is decided by the gate record, not by this file.\n// ==============================================================================\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn pack_mem(value: i64, ctx: i64) -> i64 {\n    return (value + 100) * 10 + (1 + 1) + ctx * 0;\n}\n"
+  },
+  "rewritten": [
+   {
+    "id": "mem_0",
+    "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/mem_0.omni",
+    "source": "// ==============================================================================\n// MEM_0 \u2014 Omni-Mind store memory 0 (\"greeting\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n// ==============================================================================\n\n// DISTILL CANDIDATE (Phase 3, 2026-12-03): body rewritten to call pack_mem \u2014\n// distilled-from mem_0 + mem_1 + mem_3 + mem_4 + mem_5 via store/distill.py.\ninclude \"pack_mem.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    return pack_mem(42, ctx);\n}\n"
+   },
+   {
+    "id": "mem_1",
+    "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/mem_1.omni",
+    "source": "// ==============================================================================\n// MEM_1 \u2014 Omni-Mind store memory 1 (\"farewell\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n// ==============================================================================\n\n// DISTILL CANDIDATE (Phase 3, 2026-12-03): body rewritten to call pack_mem \u2014\n// distilled-from mem_0 + mem_1 + mem_3 + mem_4 + mem_5 via store/distill.py.\ninclude \"pack_mem.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    return pack_mem(99, ctx);\n}\n"
+   },
+   {
+    "id": "mem_3",
+    "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/mem_3.omni",
+    "source": "// ==============================================================================\n// MEM_3 \u2014 Omni-Mind store memory 3 (\"persistence proof\") (Phase 1 prototype)\n// ==============================================================================\n//\n// This memory was created AFTER the v0.1 foundation to prove persistence:\n// it exists only as a file in store/memories/, not in mind/. A fresh\n// process that has never seen the v0.1 foundation can activate it by\n// running this file. That is the whole point of the store.\n//\n//   Memory 3 (\"persistence proof\") : value 7, confidence +1 -> 1072.\n//\n// It is deliberately NOT linked into the graph (no edges to or from it in\n// links.txt), so the v0.1 golden_walk cases are unaffected: start 2 is\n// still unknown (-> 0), and walks from 0/1 never reach 3. Activate it\n// directly with: ./run_store.sh 3 0   -> 7.\n//\n// The packed format is the same as mind/memory.omni:\n//   (value + 100) * 10 + (confidence + 1)\n// ctx is reserved and folded in as + ctx * 0, the same convention.\n// ==============================================================================\n\n// DISTILL CANDIDATE (Phase 3, 2026-12-03): body rewritten to call pack_mem \u2014\n// distilled-from mem_0 + mem_1 + mem_3 + mem_4 + mem_5 via store/distill.py.\ninclude \"pack_mem.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    return pack_mem(7, ctx);\n}\n"
+   },
+   {
+    "id": "mem_4",
+    "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/mem_4.omni",
+    "source": "// ==============================================================================\n// MEM_4 \u2014 Omni-Mind store memory 4 (\"formation proof\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n//\n// Formed 2026-12-03 by store/form.py \u2014 the learn -> ADOPT ->\n// store formation path completed host-side (the storage\n// intrinsics kv_put / db_get still do not work via `run`).\n// Verified before write (format, compile, golden run) and\n// over the store after write (golden_walk regression);\n// recorded in store/records/formation-mem_4-2026-12-03.json\n// and in store/provenance.json. Deliberately NOT linked\n// into the graph (no edges in links.txt), like mem_3, so\n// the v0.1 golden_walk cases are unaffected.\n// ==============================================================================\n\n// DISTILL CANDIDATE (Phase 3, 2026-12-03): body rewritten to call pack_mem \u2014\n// distilled-from mem_0 + mem_1 + mem_3 + mem_4 + mem_5 via store/distill.py.\ninclude \"pack_mem.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    return pack_mem(50, ctx);\n}\n"
+   },
+   {
+    "id": "mem_5",
+    "file": "/home/hatch/workspace/omni-mind-work/consolidation-work/control-k5-work/candidate/mem_5.omni",
+    "source": "// ==============================================================================\n// MEM_5 \u2014 Omni-Mind store memory 5 (\"formation proof (2)\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n//\n// Formed 2026-12-03 by store/form.py \u2014 the learn -> ADOPT ->\n// store formation path completed host-side (the storage\n// intrinsics kv_put / db_get still do not work via `run`).\n// Verified before write (format, compile, golden run) and\n// over the store after write (golden_walk regression);\n// recorded in store/records/formation-mem_5-2026-12-03.json\n// and in store/provenance.json. Deliberately NOT linked\n// into the graph (no edges in links.txt), like mem_3, so\n// the v0.1 golden_walk cases are unaffected.\n// ==============================================================================\n\n// DISTILL CANDIDATE (Phase 3, 2026-12-03): body rewritten to call pack_mem \u2014\n// distilled-from mem_0 + mem_1 + mem_3 + mem_4 + mem_5 via store/distill.py.\ninclude \"pack_mem.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    return pack_mem(10, ctx);\n}\n"
+   }
+  ]
+ },
+ "mdl_rewrite_set": [
+  "mem_0.omni",
+  "mem_1.omni",
+  "mem_3.omni",
+  "mem_4.omni",
+  "mem_5.omni"
+ ],
+ "mdl": {
+  "tokens_before": 440,
+  "tokens_after": 459,
+  "dl_before_nats": 4879.7561511420145,
+  "dl_after_nats": 5090.472894032238,
+  "delta_mdl_nats": -210.71674289022394,
+  "test1_pass": false,
+  "bc_words_before": 310,
+  "bc_words_after": 494
+ },
+ "baseline_originals": [
+  {
+   "id": "mem_0",
+   "compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "run": {
+    "exit": 0,
+    "value": 1422,
+    "stdout": "Int(1422)",
+    "stderr": ""
+   }
+  },
+  {
+   "id": "mem_1",
+   "compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "run": {
+    "exit": 0,
+    "value": 1992,
+    "stdout": "Int(1992)",
+    "stderr": ""
+   }
+  },
+  {
+   "id": "mem_3",
+   "compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "run": {
+    "exit": 0,
+    "value": 1072,
+    "stdout": "Int(1072)",
+    "stderr": ""
+   }
+  },
+  {
+   "id": "mem_4",
+   "compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "run": {
+    "exit": 0,
+    "value": 1502,
+    "stdout": "Int(1502)",
+    "stderr": ""
+   }
+  },
+  {
+   "id": "mem_5",
+   "compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "run": {
+    "exit": 0,
+    "value": 1102,
+    "stdout": "Int(1102)",
+    "stderr": ""
+   }
+  }
+ ],
+ "soundness": {
+  "checks": [
+   {
+    "program": "pack_mem",
+    "kind": "abstraction",
+    "compile": {
+     "exit": 0,
+     "bc_words": 64,
+     "stderr": ""
+    },
+    "run": null,
+    "pass": true
+   },
+   {
+    "program": "mem_0",
+    "kind": "rewritten",
+    "compile": {
+     "exit": 0,
+     "bc_words": 86,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1422,
+     "stdout": "Int(1422)",
+     "stderr": ""
+    },
+    "expected_packed": 1422,
+    "pass": true
+   },
+   {
+    "program": "mem_1",
+    "kind": "rewritten",
+    "compile": {
+     "exit": 0,
+     "bc_words": 86,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1992,
+     "stdout": "Int(1992)",
+     "stderr": ""
+    },
+    "expected_packed": 1992,
+    "pass": true
+   },
+   {
+    "program": "mem_3",
+    "kind": "rewritten",
+    "compile": {
+     "exit": 0,
+     "bc_words": 86,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1072,
+     "stdout": "Int(1072)",
+     "stderr": ""
+    },
+    "expected_packed": 1072,
+    "pass": true
+   },
+   {
+    "program": "mem_4",
+    "kind": "rewritten",
+    "compile": {
+     "exit": 0,
+     "bc_words": 86,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1502,
+     "stdout": "Int(1502)",
+     "stderr": ""
+    },
+    "expected_packed": 1502,
+    "pass": true
+   },
+   {
+    "program": "mem_5",
+    "kind": "rewritten",
+    "compile": {
+     "exit": 0,
+     "bc_words": 86,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1102,
+     "stdout": "Int(1102)",
+     "stderr": ""
+    },
+    "expected_packed": 1102,
+    "pass": true
+   }
+  ],
+  "all_pass": true
+ },
+ "regression_golden_walk": {
+  "cases": [
+   {
+    "start": "0",
+    "fuel": "10",
+    "expected": 99,
+    "got": 99,
+    "pass": true
+   },
+   {
+    "start": "1",
+    "fuel": "10",
+    "expected": 99,
+    "got": 99,
+    "pass": true
+   },
+   {
+    "start": "0",
+    "fuel": "0",
+    "expected": 42,
+    "got": 42,
+    "pass": true
+   },
+   {
+    "start": "0",
+    "fuel": "1",
+    "expected": 99,
+    "got": 99,
+    "pass": true
+   },
+   {
+    "start": "2",
+    "fuel": "10",
+    "expected": 0,
+    "got": 0,
+    "pass": true
+   },
+   {
+    "start": "3",
+    "fuel": "0",
+    "expected": 7,
+    "got": 7,
+    "pass": true
+   }
+  ],
+  "all_pass": true
+ },
+ "test2_pass": true,
+ "verdict": -1,
+ "verdict_reason": "REJECT: failed Test 1 (dMDL -210.72 nats <= 4)"
+}

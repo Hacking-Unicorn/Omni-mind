@@ -1283,6 +1283,319 @@
    },
    "note": "corroboration on 'Eve - Full Master Index & Knowledge Base Architecture Blueprint': x 0.030907 -> 0.117796, omega -> 2.0",
    "sha256": "6b1d528656a923f1bfc23c99e416540282ea834f3d958ff9b3c662921187f221"
+  },
+  {
+   "id": "consolidation-parameters-v1",
+   "kind": "consolidation-parameters",
+   "artifact": {
+    "file": "store/consolidate-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-increment",
+    "tool": "store/consolidate.py"
+   },
+   "note": "Scheduling-score definition (tier-1 recorded trace search; tier-2 leave-one-out prediction error), insertion order, and the prefix replay definition for the consolidation scheduler. Design parameters from the framework's dream cycle; not measurements.",
+   "sha256": "b872289e53ac406892919ead5938b15dea6bdbe77ce0983e51bfdacb160344c8"
+  },
+  {
+   "id": "consolidation-schedule-2026-12-03",
+   "kind": "consolidation-schedule",
+   "artifact": {
+    "file": "store/records/consolidation-schedule-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-parameters-v1",
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6",
+    "mem_7",
+    "mem_8",
+    "distill-run-2026-12-03-grown",
+    "surprise-gate-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "Replay orders for the corpus: scheduled (highest leave-one-out prediction error first) and control (insertion order), with every memory's score, its origin, and its components.",
+   "sha256": "96c21237b6949a1d275ef7c71432b926d7559a2620fbbb1c052486a16f78913c"
+  },
+  {
+   "id": "consolidation-replay-control-k2-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k2-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=2 (mem_0 + mem_1): delta-MDL -476.8853 nats, soundness PASS, verdict -1",
+   "sha256": "a30c70ef40fddfac664d35aacf4e007b28700dd9cc609a27dbf9f599ddd229f5"
+  },
+  {
+   "id": "consolidation-replay-control-k3-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k3-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=3 (mem_0 + mem_1 + mem_3): delta-MDL -388.1624 nats, soundness PASS, verdict -1",
+   "sha256": "6cc2a75b5837999103ea4c06e0fa7c0a14011e15e35f4cdd45f8321cb25695a2"
+  },
+  {
+   "id": "consolidation-replay-control-k4-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k4-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=4 (mem_0 + mem_1 + mem_3 + mem_4): delta-MDL -299.4396 nats, soundness PASS, verdict -1",
+   "sha256": "28c7cade25769a38568086d33a05e3e83e49697dba3f7657d14ba8486423b01b"
+  },
+  {
+   "id": "consolidation-replay-control-k5-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k5-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=5 (mem_0 + mem_1 + mem_3 + mem_4 + mem_5): delta-MDL -210.7167 nats, soundness PASS, verdict -1",
+   "sha256": "5aefa7c35389985652f82d110272a235925d3c035138b5e2e3c0f48ec28419e7"
+  },
+  {
+   "id": "consolidation-replay-control-k6-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k6-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=6 (mem_0 + mem_1 + mem_3 + mem_4 + mem_5 + mem_6): delta-MDL -121.9939 nats, soundness PASS, verdict -1",
+   "sha256": "7ddda36980b7ccdad00f874cbaeb96dc60d738c7a31e41a5a61c26a7b0815bc3"
+  },
+  {
+   "id": "consolidation-replay-control-k7-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k7-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=7 (mem_0 + mem_1 + mem_3 + mem_4 + mem_5 + mem_6 + mem_7): delta-MDL -33.2711 nats, soundness PASS, verdict -1",
+   "sha256": "a94006e5e3b0c322af5c8ae56f19b8a638d7b15ab1c9fb651a7087d182bc3bdd"
+  },
+  {
+   "id": "consolidation-replay-control-k8-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-control-k8-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "control replay, prefix k=8 (mem_0 + mem_1 + mem_3 + mem_4 + mem_5 + mem_6 + mem_7 + mem_8): delta-MDL 55.4518 nats, soundness PASS, verdict 1",
+   "sha256": "325b99df753c2ae94e6b5165adbbd179dc77ac2ac8604ecd0063836f0da6dbdd"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k2-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k2-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=2 (mem_1 + mem_3): delta-MDL -476.8853 nats, soundness PASS, verdict -1",
+   "sha256": "478bdd279fcee9d8ef897ff38187711fdefd2878e82851428c55a68157155b2a"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k3-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k3-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=3 (mem_1 + mem_3 + mem_0): delta-MDL -388.1624 nats, soundness PASS, verdict -1",
+   "sha256": "f1d32e03126651e49c52530ab1289a06fb7536f57de1a53cf6d769a2bb81bfcd"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k4-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k4-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=4 (mem_1 + mem_3 + mem_0 + mem_4): delta-MDL -299.4396 nats, soundness PASS, verdict -1",
+   "sha256": "49770c9a13341123870446569d44221b86ce852ecb8a98fe4980b87670e1d462"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k5-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k5-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=5 (mem_1 + mem_3 + mem_0 + mem_4 + mem_5): delta-MDL -210.7167 nats, soundness PASS, verdict -1",
+   "sha256": "317d4a7019d564cab24683a8091b0bfcd31cc813c4d787a3796497534d9df065"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k6-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k6-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=6 (mem_1 + mem_3 + mem_0 + mem_4 + mem_5 + mem_6): delta-MDL -121.9939 nats, soundness PASS, verdict -1",
+   "sha256": "57041e687756f802165b7c93439969a98418755c8ceca2e6d36a17b331b51138"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k7-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k7-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=7 (mem_1 + mem_3 + mem_0 + mem_4 + mem_5 + mem_6 + mem_7): delta-MDL -33.2711 nats, soundness PASS, verdict -1",
+   "sha256": "dcc43882628a81251f929bf95da8aab6e1a413862592ad1688584752864b8a26"
+  },
+  {
+   "id": "consolidation-replay-scheduled-k8-2026-12-03",
+   "kind": "consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/consolidation-replay-scheduled-k8-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=8 (mem_1 + mem_3 + mem_0 + mem_4 + mem_5 + mem_6 + mem_7 + mem_8): delta-MDL 55.4518 nats, soundness PASS, verdict 1",
+   "sha256": "e1bb96946cf411a78df136de962945bec2e4b42bd9819e2a4b278e55940df290"
+  },
+  {
+   "id": "consolidation-run-2026-12-03",
+   "kind": "consolidation-run-record",
+   "artifact": {
+    "file": "store/records/consolidation-run-2026-12-03.json"
+   },
+   "parents": [
+    "consolidation-schedule-2026-12-03",
+    "consolidation-replay-scheduled-k2-2026-12-03",
+    "consolidation-replay-scheduled-k3-2026-12-03",
+    "consolidation-replay-scheduled-k4-2026-12-03",
+    "consolidation-replay-scheduled-k5-2026-12-03",
+    "consolidation-replay-scheduled-k6-2026-12-03",
+    "consolidation-replay-scheduled-k7-2026-12-03",
+    "consolidation-replay-scheduled-k8-2026-12-03",
+    "consolidation-replay-control-k2-2026-12-03",
+    "consolidation-replay-control-k3-2026-12-03",
+    "consolidation-replay-control-k4-2026-12-03",
+    "consolidation-replay-control-k5-2026-12-03",
+    "consolidation-replay-control-k6-2026-12-03",
+    "consolidation-replay-control-k7-2026-12-03",
+    "consolidation-replay-control-k8-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "consolidation-run-2026-12-03",
+    "tool": "store/consolidate.py"
+   },
+   "sha256": "4c37ad33179c82aee632ad6d666c036d29e546583f4389e7c7f1deca92a95099",
+   "verdict": {
+    "reading": "GATE PASSED"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
