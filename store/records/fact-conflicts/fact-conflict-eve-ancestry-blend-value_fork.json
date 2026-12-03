@@ -1,0 +1,42 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "value_fork",
+ "slot": {
+  "subject": "Eve",
+  "attribute": "ancestry_blend"
+ },
+ "values": {
+  "Japanese/Czech": [
+   {
+    "id": "c27",
+    "source": "Eve - Operational System Enhancements & Architecture Specs",
+    "kind": "assertion",
+    "quote": "Eurasian heritage (Japanese/Czech ancestry)"
+   }
+  ],
+  "Japanese/Thai/Czech/Russian": [
+   {
+    "id": "c28",
+    "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "kind": "assertion",
+    "quote": "Japanese/Thai/Czech/Russian ancestry"
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "a": "c27",
+   "b": "c28",
+   "values": [
+    "Japanese/Czech",
+    "Japanese/Thai/Czech/Russian"
+   ],
+   "sources": [
+    "Eve - Operational System Enhancements & Architecture Specs",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  }
+ ],
+ "semantics": "two or more distinct values asserted for one fact slot; the slot's trit is 0 (unknown-contested) \u2014 disagreement is preserved, never averaged",
+ "minted": "2026-12-03"
+}

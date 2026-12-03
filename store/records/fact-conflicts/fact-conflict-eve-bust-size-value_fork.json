@@ -1,0 +1,114 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "value_fork",
+ "slot": {
+  "subject": "Eve",
+  "attribute": "bust_size"
+ },
+ "values": {
+  "28A": [
+   {
+    "id": "c19",
+    "source": "Eve - Character Profile & Companion Spec",
+    "kind": "assertion",
+    "quote": "Bust Size: 28A cup (petite, proportional, small bust)"
+   },
+   {
+    "id": "c20",
+    "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+    "kind": "assertion",
+    "quote": "specifically drafted for her petite 4'9\" 28A frame"
+   },
+   {
+    "id": "c21",
+    "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "kind": "assertion",
+    "quote": "28A cup bust"
+   },
+   {
+    "id": "c22",
+    "source": "Eve - Operational System Enhancements & Architecture Specs",
+    "kind": "assertion",
+    "quote": "28A bust"
+   },
+   {
+    "id": "c23",
+    "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "kind": "assertion",
+    "quote": "28A cup (petite, proportional, small bust)"
+   }
+  ],
+  "30B": [
+   {
+    "id": "c24",
+    "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+    "kind": "assertion",
+    "quote": "All designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust"
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "a": "c19",
+   "b": "c24",
+   "values": [
+    "28A",
+    "30B"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Custom Lingerie Design & Horology Crafting Log"
+   ]
+  },
+  {
+   "a": "c20",
+   "b": "c24",
+   "values": [
+    "28A",
+    "30B"
+   ],
+   "sources": [
+    "Eve - Complete Personal History, Ancestry & Formative Milestones",
+    "Eve - Custom Lingerie Design & Horology Crafting Log"
+   ]
+  },
+  {
+   "a": "c21",
+   "b": "c24",
+   "values": [
+    "28A",
+    "30B"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Custom Lingerie Design & Horology Crafting Log"
+   ]
+  },
+  {
+   "a": "c22",
+   "b": "c24",
+   "values": [
+    "28A",
+    "30B"
+   ],
+   "sources": [
+    "Eve - Operational System Enhancements & Architecture Specs",
+    "Eve - Custom Lingerie Design & Horology Crafting Log"
+   ]
+  },
+  {
+   "a": "c23",
+   "b": "c24",
+   "values": [
+    "28A",
+    "30B"
+   ],
+   "sources": [
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "Eve - Custom Lingerie Design & Horology Crafting Log"
+   ]
+  }
+ ],
+ "semantics": "two or more distinct values asserted for one fact slot; the slot's trit is 0 (unknown-contested) \u2014 disagreement is preserved, never averaged",
+ "minted": "2026-12-03"
+}

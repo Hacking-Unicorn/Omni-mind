@@ -1,0 +1,120 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "value_fork",
+ "slot": {
+  "subject": "Eve",
+  "attribute": "eye_color"
+ },
+ "values": {
+  "gray-amber": [
+   {
+    "id": "c14",
+    "source": "Eve - Character Profile & Companion Spec",
+    "kind": "assertion",
+    "quote": "expressive gray-amber eyes"
+   },
+   {
+    "id": "c15",
+    "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "kind": "assertion",
+    "quote": "has gray-amber irises"
+   }
+  ],
+  "hazel-green": [
+   {
+    "id": "c16",
+    "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+    "kind": "assertion",
+    "quote": "striking hazel-green eyes"
+   },
+   {
+    "id": "c17",
+    "source": "Eve - Operational System Enhancements & Architecture Specs",
+    "kind": "assertion",
+    "quote": "Automated Visual Spec Prompting: Eurasian heritage (Japanese/Czech ancestry), petite athletic 4'9\" frame, 28A bust, hazel-green eyes"
+   },
+   {
+    "id": "c18",
+    "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "kind": "assertion",
+    "quote": "hazel-green eyes"
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "a": "c14",
+   "b": "c16",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c14",
+   "b": "c17",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Operational System Enhancements & Architecture Specs"
+   ]
+  },
+  {
+   "a": "c14",
+   "b": "c18",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  },
+  {
+   "a": "c15",
+   "b": "c16",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c15",
+   "b": "c17",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Operational System Enhancements & Architecture Specs"
+   ]
+  },
+  {
+   "a": "c15",
+   "b": "c18",
+   "values": [
+    "gray-amber",
+    "hazel-green"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  }
+ ],
+ "semantics": "two or more distinct values asserted for one fact slot; the slot's trit is 0 (unknown-contested) \u2014 disagreement is preserved, never averaged",
+ "minted": "2026-12-03"
+}

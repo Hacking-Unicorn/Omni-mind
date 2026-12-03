@@ -1,0 +1,25 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "index_misattribution",
+ "slot": {
+  "subject": "Eve's mother",
+  "attribute": "ancestry"
+ },
+ "index": {
+  "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+  "claim": "c08",
+  "attributed_value": "Czech & Russian",
+  "quote": "Japanese/Thai (father) and Czech/Russian (mother) traditions and culinary fusion."
+ },
+ "document": {
+  "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+  "asserted_values": [
+   "French & Czech"
+  ],
+  "claims": [
+   "c02"
+  ]
+ },
+ "semantics": "the index attributes a value to a document that asserts a different one; the index sides against the document it indexes",
+ "minted": "2026-12-03"
+}

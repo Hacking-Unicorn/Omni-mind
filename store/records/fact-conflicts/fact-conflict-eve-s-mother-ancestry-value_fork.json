@@ -1,0 +1,204 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "value_fork",
+ "slot": {
+  "subject": "Eve's mother",
+  "attribute": "ancestry"
+ },
+ "values": {
+  "French & Czech": [
+   {
+    "id": "c01",
+    "source": "Eve - Character Profile & Companion Spec",
+    "kind": "assertion",
+    "quote": "Japanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)"
+   },
+   {
+    "id": "c02",
+    "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+    "kind": "assertion",
+    "quote": "Eve's mother inherited her French & Czech lineage directly from her parents (Eve's maternal grandparents, where one grandparent is French and one is Czech)"
+   },
+   {
+    "id": "c03",
+    "source": "Eve - Private Journals, Backstory & Childhood Archives",
+    "kind": "assertion",
+    "quote": "stories from French and Czech grandparents"
+   },
+   {
+    "id": "c04",
+    "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "kind": "assertion",
+    "quote": "Ancestry: Japanese & Thai father; French & Czech mother (inherited from maternal grandparents\u2014one French and one Czech)"
+   }
+  ],
+  "Czech & Russian": [
+   {
+    "id": "c05",
+    "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+    "kind": "assertion",
+    "quote": "Her mother is of Czech and Russian descent"
+   },
+   {
+    "id": "c06",
+    "source": "Eve - Private Journals, Backstory & Childhood Archives",
+    "kind": "assertion",
+    "quote": "my mother's Czech and Russian traditions"
+   },
+   {
+    "id": "c07",
+    "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "kind": "assertion",
+    "quote": "Ancestry: Japanese & Thai father, Czech & Russian mother"
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "a": "c01",
+   "b": "c05",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c01",
+   "b": "c06",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Private Journals, Backstory & Childhood Archives"
+   ]
+  },
+  {
+   "a": "c01",
+   "b": "c07",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Character Profile & Companion Spec",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  },
+  {
+   "a": "c02",
+   "b": "c05",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c02",
+   "b": "c06",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+    "Eve - Private Journals, Backstory & Childhood Archives"
+   ]
+  },
+  {
+   "a": "c02",
+   "b": "c07",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  },
+  {
+   "a": "c03",
+   "b": "c05",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Private Journals, Backstory & Childhood Archives",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c03",
+   "b": "c06",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Private Journals, Backstory & Childhood Archives",
+    "Eve - Private Journals, Backstory & Childhood Archives"
+   ]
+  },
+  {
+   "a": "c03",
+   "b": "c07",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - Private Journals, Backstory & Childhood Archives",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  },
+  {
+   "a": "c04",
+   "b": "c05",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Complete Personal History, Ancestry & Formative Milestones"
+   ]
+  },
+  {
+   "a": "c04",
+   "b": "c06",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Private Journals, Backstory & Childhood Archives"
+   ]
+  },
+  {
+   "a": "c04",
+   "b": "c07",
+   "values": [
+    "French & Czech",
+    "Czech & Russian"
+   ],
+   "sources": [
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)"
+   ]
+  }
+ ],
+ "semantics": "two or more distinct values asserted for one fact slot; the slot's trit is 0 (unknown-contested) \u2014 disagreement is preserved, never averaged",
+ "minted": "2026-12-03"
+}

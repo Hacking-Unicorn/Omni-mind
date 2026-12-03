@@ -477,6 +477,41 @@
     "soundness": "PASS (100%)",
     "trit": 1
    }
+  },
+  {
+   "artifact": {
+    "file": "store/fixtures/eve-facts.json"
+   },
+   "id": "eve-facts-fixture",
+   "kind": "fact-fixture",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "eve-contradiction-testbed",
+    "tool": "extraction via Google Docs/Sheets connectors (read-only)"
+   },
+   "sha256": "654f3d5ca8e528737f71c759068483b8e18387f0b95b216c744d5a5bca3fe7a6"
+  },
+  {
+   "artifact": {
+    "file": "store/records/fact-conflict-check-2026-12-03.json"
+   },
+   "id": "eve-fact-conflict-check-2026-12-03",
+   "kind": "check-record",
+   "parents": [
+    "eve-facts-fixture"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "eve-contradiction-testbed",
+    "tool": "store/fact_conflicts.py"
+   },
+   "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613",
+   "verdict": {
+    "conflicts": 6,
+    "slots": 6,
+    "reading": "ancestry + eye-color forks fired with attribution; father control agreed"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

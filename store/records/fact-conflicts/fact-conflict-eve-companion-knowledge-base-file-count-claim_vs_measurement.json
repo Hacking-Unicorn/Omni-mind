@@ -1,0 +1,42 @@
+{
+ "format": "omni-mind-fact-conflict/1",
+ "kind": "claim_vs_measurement",
+ "slot": {
+  "subject": "Eve Companion Knowledge Base",
+  "attribute": "file_count"
+ },
+ "values": {
+  "33": [
+   {
+    "id": "c25",
+    "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+    "kind": "assertion",
+    "quote": "All 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base"
+   }
+  ],
+  "45": [
+   {
+    "id": "c26",
+    "source": "Recursive Drive folder listing, measured by this run",
+    "kind": "measurement",
+    "quote": "45 files total: 11 at the folder root, 34 across the 7 subfolders"
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "a": "c25",
+   "b": "c26",
+   "values": [
+    33,
+    45
+   ],
+   "sources": [
+    "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+    "Recursive Drive folder listing, measured by this run"
+   ]
+  }
+ ],
+ "semantics": "two or more distinct values asserted for one fact slot; the slot's trit is 0 (unknown-contested) \u2014 disagreement is preserved, never averaged",
+ "minted": "2026-12-03"
+}

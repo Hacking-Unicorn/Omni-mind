@@ -1,0 +1,312 @@
+{
+ "format": "omni-mind-fact-conflict-check/1",
+ "date": "2026-12-03",
+ "fixture": "/home/hatch/workspace/omni-mind-work/store/fixtures/eve-facts.json",
+ "fixture_format": "omni-mind-fact-claims/1",
+ "claims": 28,
+ "slots": [
+  {
+   "subject": "Eve",
+   "attribute": "ancestry_blend",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c27",
+     "value": "Japanese/Czech",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c28",
+     "value": "Japanese/Thai/Czech/Russian",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "Japanese/Czech": [
+     "c27"
+    ],
+    "Japanese/Thai/Czech/Russian": [
+     "c28"
+    ]
+   }
+  },
+  {
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c19",
+     "value": "28A",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c20",
+     "value": "28A",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c21",
+     "value": "28A",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c22",
+     "value": "28A",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c23",
+     "value": "28A",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    },
+    {
+     "id": "c24",
+     "value": "30B",
+     "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "28A": [
+     "c19",
+     "c20",
+     "c21",
+     "c22",
+     "c23"
+    ],
+    "30B": [
+     "c24"
+    ]
+   }
+  },
+  {
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c14",
+     "value": "gray-amber",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c15",
+     "value": "gray-amber",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c16",
+     "value": "hazel-green",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c17",
+     "value": "hazel-green",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c18",
+     "value": "hazel-green",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "gray-amber": [
+     "c14",
+     "c15"
+    ],
+    "hazel-green": [
+     "c16",
+     "c17",
+     "c18"
+    ]
+   }
+  },
+  {
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c25",
+     "value": 33,
+     "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+     "kind": "assertion"
+    },
+    {
+     "id": "c26",
+     "value": 45,
+     "source": "Recursive Drive folder listing, measured by this run",
+     "kind": "measurement"
+    }
+   ],
+   "distinct_values": {
+    "33": [
+     "c25"
+    ],
+    "45": [
+     "c26"
+    ]
+   }
+  },
+  {
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "state": "agreed",
+   "trit": 1,
+   "claims": [
+    {
+     "id": "c09",
+     "value": "Japanese & Thai",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c10",
+     "value": "Japanese & Thai",
+     "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+     "kind": "assertion"
+    },
+    {
+     "id": "c11",
+     "value": "Japanese & Thai",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c12",
+     "value": "Japanese & Thai",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "Japanese & Thai": [
+     "c09",
+     "c10",
+     "c11",
+     "c12"
+    ]
+   }
+  },
+  {
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c01",
+     "value": "French & Czech",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c02",
+     "value": "French & Czech",
+     "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+     "kind": "assertion"
+    },
+    {
+     "id": "c03",
+     "value": "French & Czech",
+     "source": "Eve - Private Journals, Backstory & Childhood Archives",
+     "kind": "assertion"
+    },
+    {
+     "id": "c04",
+     "value": "French & Czech",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c05",
+     "value": "Czech & Russian",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c06",
+     "value": "Czech & Russian",
+     "source": "Eve - Private Journals, Backstory & Childhood Archives",
+     "kind": "assertion"
+    },
+    {
+     "id": "c07",
+     "value": "Czech & Russian",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "French & Czech": [
+     "c01",
+     "c02",
+     "c03",
+     "c04"
+    ],
+    "Czech & Russian": [
+     "c05",
+     "c06",
+     "c07"
+    ]
+   }
+  }
+ ],
+ "attributions": [
+  {
+   "claim": "c08",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "index": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "attributed_value": "Czech & Russian",
+   "document_values": [
+    "French & Czech"
+   ],
+   "state": "misattribution"
+  },
+  {
+   "claim": "c13",
+   "slot": {
+    "subject": "Eve's father",
+    "attribute": "ancestry"
+   },
+   "index": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "attributed_value": "Japanese & Thai",
+   "document_values": [
+    "Japanese & Thai"
+   ],
+   "state": "verified"
+  }
+ ],
+ "conflicts": 6,
+ "minted": [
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-ancestry-blend-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-bust-size-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-eye-color-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-companion-knowledge-base-file-count-claim_vs_measurement.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-s-mother-ancestry-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-s-mother-ancestry-index_misattribution.json"
+ ]
+}
