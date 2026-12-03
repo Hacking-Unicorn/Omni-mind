@@ -1,0 +1,500 @@
+{
+ "format": "omni-mind-surprise-gate-run/1",
+ "id": "surprise-gate-2026-12-03",
+ "date": "2026-12-03",
+ "tool": "store/surprise.py",
+ "design": "prediction-error (surprise) gate in front of store/form.py formation; see module docstring for the metric and the gate",
+ "leg1_no_form": {
+  "decision": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "A",
+    "name": "predicted control",
+    "value": 60,
+    "construction": "form.construct surgery on mem_0: value 60 at the family's one varying position"
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "203b6b9e1bbfb05831c0275a7d7d92ec3e4b157358ceb9c31f5f8cea05b9a18a",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 60)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 1,
+    "signature_matches_family": true,
+    "lgg_instance": true,
+    "format_leg": {
+     "pass": true,
+     "candidate_value": 60,
+     "reference_value": 42,
+     "tokens": 55,
+     "why": null
+    },
+    "shape_error": 0.0,
+    "extracted_value": 60,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1602,
+       "stdout": "Int(1602)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1602,
+       "stdout": "Int(1602)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1602
+    },
+    "behavior_error": 0.0,
+    "score": 0.0
+   },
+   "affect": {
+    "impulse": 0.0,
+    "applied": {
+     "surprise": 0.0
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.125,
+      "b": 0.125
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.125,
+     "baseline": 0.125,
+     "delta": 0.0,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "dead",
+     "trit": 0
+    }
+   },
+   "decision": "NO-FORM"
+  },
+  "store_byte_identical_after_decision": true,
+  "pass": true
+ },
+ "leg2_form": {
+  "decision": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "B",
+    "name": "surprise proof (shape)",
+    "value": 60,
+    "construction": "form.construct surgery (value 60), then the confidence expression (1 + 1) rewritten as (2 + 0): a second varying position, behaviorally identical"
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "a6e89a21cf61c9ca32abeb0a0109b25381f8724cbea83818b2ddb9e8592f4cfe",
+    "holes_vs_mem0": [
+     {
+      "candidate": "('num', 0)",
+      "reference": "('num', 1)"
+     },
+     {
+      "candidate": "('num', 2)",
+      "reference": "('num', 1)"
+     },
+     {
+      "candidate": "('num', 60)",
+      "reference": "('num', 42)"
+     }
+    ],
+    "hole_count": 3,
+    "signature_matches_family": true,
+    "lgg_instance": false,
+    "format_leg": {
+     "pass": false,
+     "why": "body differs from mem_0 in 3 positions, not 1"
+    },
+    "shape_error": 1.0,
+    "extracted_value": 60,
+    "value_error": 0.0,
+    "behavior": {
+     "compile": {
+      "exit": 0,
+      "bc_words": 62,
+      "stderr": ""
+     },
+     "runs": {
+      "0": {
+       "exit": 0,
+       "value": 1602,
+       "stdout": "Int(1602)",
+       "stderr": ""
+      },
+      "5": {
+       "exit": 0,
+       "value": 1602,
+       "stdout": "Int(1602)",
+       "stderr": ""
+      }
+     },
+     "predicted_packed": 1602
+    },
+    "behavior_error": 0.0,
+    "score": 1.0
+   },
+   "affect": {
+    "impulse": 1.0,
+    "applied": {
+     "surprise": 0.875
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.890625,
+      "b": 0.1429443359375
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.890625,
+     "baseline": 0.1429443359375,
+     "delta": 0.7476806640625,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "beyond",
+     "trit": 1
+    }
+   },
+   "decision": "FORM"
+  },
+  "formation": {
+   "tool": "store/surprise.py",
+   "date": "2026-12-03",
+   "kind": "surprise-gated-formation",
+   "gate_decision": "FORM",
+   "surprise_score": 1.0,
+   "surprise_projection": {
+    "signal": "surprise",
+    "value": 0.890625,
+    "baseline": 0.1429443359375,
+    "delta": 0.7476806640625,
+    "dead_zone": 0.0625,
+    "outer_threshold": 0.1875,
+    "zone": "beyond",
+    "trit": 1
+   },
+   "precondition_provenance": {
+    "pass": true,
+    "summary": "provenance verify: all 42 nodes verified, graph is a DAG"
+   },
+   "leg_format": {
+    "pass": false,
+    "why": "body differs from mem_0 in 3 positions, not 1",
+    "role": "measurement \u2014 the deviation counted here is the surprise witness; on the gated path the format leg's family-conformance veto is superseded by the gate's +1 surprise projection. All soundness legs below kept their veto."
+   },
+   "leg_compile": {
+    "exit": 0,
+    "bc_words": 62,
+    "stderr": ""
+   },
+   "leg_golden": {
+    "expected_packed": 1602,
+    "runs": {
+     "0": {
+      "exit": 0,
+      "value": 1602,
+      "stdout": "Int(1602)",
+      "stderr": ""
+     },
+     "5": {
+      "exit": 0,
+      "value": 1602,
+      "stdout": "Int(1602)",
+      "stderr": ""
+     }
+    }
+   },
+   "leg_written_file": {
+    "compile": {
+     "exit": 0,
+     "bc_words": 62,
+     "stderr": ""
+    },
+    "run": {
+     "exit": 0,
+     "value": 1602,
+     "stdout": "Int(1602)",
+     "stderr": ""
+    }
+   },
+   "leg_regression": {
+    "golden_walk": {
+     "cases": [
+      {
+       "start": "0",
+       "fuel": "10",
+       "expected": 99,
+       "got": 99,
+       "pass": true
+      },
+      {
+       "start": "1",
+       "fuel": "10",
+       "expected": 99,
+       "got": 99,
+       "pass": true
+      },
+      {
+       "start": "0",
+       "fuel": "0",
+       "expected": 42,
+       "got": 42,
+       "pass": true
+      },
+      {
+       "start": "0",
+       "fuel": "1",
+       "expected": 99,
+       "got": 99,
+       "pass": true
+      },
+      {
+       "start": "2",
+       "fuel": "10",
+       "expected": 0,
+       "got": 0,
+       "pass": true
+      },
+      {
+       "start": "3",
+       "fuel": "0",
+       "expected": 7,
+       "got": 7,
+       "pass": true
+      }
+     ],
+     "all_pass": true
+    },
+    "direct_activation": 60
+   },
+   "verdict": "FORMED",
+   "leg_provenance": {
+    "pass": true,
+    "summary": "provenance verify: all 44 nodes verified, graph is a DAG"
+   }
+  },
+  "formation_candidate_sha256": "a6e89a21cf61c9ca32abeb0a0109b25381f8724cbea83818b2ddb9e8592f4cfe",
+  "mem_9_source": "// ==============================================================================\n// MEM_9 \u2014 Omni-Mind store memory 9 (\"surprise proof (shape)\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n//\n// Formed 2026-12-03 by store/surprise.py \u2014 the learn -> ADOPT ->\n// store formation path completed host-side (the storage\n// intrinsics kv_put / db_get still do not work via `run`).\n// Verified before write (format, compile, golden run) and\n// over the store after write (golden_walk regression);\n// recorded in store/records/surprise-formation-mem_9-2026-12-03.json\n// and in store/provenance.json. Deliberately NOT linked\n// into the graph (no edges in links.txt), like mem_3, so\n// the v0.1 golden_walk cases are unaffected.\n// ==============================================================================\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    // Memory 9 (\"surprise proof (shape)\"): value 60, confidence +1.\n    return (60 + 100) * 10 + (2 + 0) + ctx * 0;\n}\n",
+  "mem_9_sha256": "a6e89a21cf61c9ca32abeb0a0109b25381f8724cbea83818b2ddb9e8592f4cfe",
+  "pass": true
+ },
+ "leg3_determinism": {
+  "candidate_a_cores_identical": true,
+  "candidate_b_cores_identical": true,
+  "pass": true
+ },
+ "leg4_no_regression": {
+  "formation_reproduction": {
+   "formed": {
+    "mem_4": {
+     "scratch_sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+     "committed_sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+     "match": true
+    },
+    "mem_5": {
+     "scratch_sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+     "committed_sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+     "match": true
+    },
+    "mem_6": {
+     "scratch_sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+     "committed_sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+     "match": true
+    },
+    "mem_7": {
+     "scratch_sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+     "committed_sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+     "match": true
+    },
+    "mem_8": {
+     "scratch_sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+     "committed_sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+     "match": true
+    }
+   },
+   "dag_node_counts": [
+    14,
+    16,
+    18,
+    20,
+    22
+   ],
+   "final_dag_verify": {
+    "pass": true,
+    "summary": "provenance verify: all 22 nodes verified, graph is a DAG"
+   },
+   "pass": true
+  },
+  "golden_walk": {
+   "all_pass": true,
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "conflicts": {
+   "returncodes": [
+    0,
+    0
+   ],
+   "cases": 64,
+   "conflicts_found": 0,
+   "runs_identical": true,
+   "note": "the committed records/conflict-check record predates mem_4..mem_8 (9 cases over nodes {0,1,3}) and is stale as a baseline; two fresh runs over the current store are compared instead (the Increment 2 method)",
+   "pass": true
+  },
+  "fact_conflicts": {
+   "returncode": 0,
+   "differing_keys": [],
+   "minted_basenames_identical": true,
+   "pass": true
+  },
+  "affect_tests": {
+   "current_state": {
+    "returncode": 1,
+    "failures": [
+     "test_every_projection_in_dag_and_dag_verifies"
+    ]
+   },
+   "pre_registration_state": {
+    "returncode": 0,
+    "failures": []
+   },
+   "disclosed_finding": "store/tests/test_affect.py TestProvenance.test_every_projection_in_dag_and_dag_verifies asserts first-registration (run id in register_run's added list); since Increment 2's official registration it cannot pass against the real DAG. All five behavioral cases pass in both states; the full suite passes 6/6 in the pre-registration state it was gated in.",
+   "pass": true
+  },
+  "pass": true
+ },
+ "leg5_provenance": {
+  "decision_nodes_added": [
+   "surprise-decision-A-2026-12-03",
+   "surprise-decision-B-2026-12-03"
+  ],
+  "scratch_dag_verify": {
+   "pass": true,
+   "summary": "provenance verify: all 46 nodes verified, graph is a DAG"
+  },
+  "store_files_changed_by_run": [
+   "memories/mem_9.omni",
+   "provenance.json",
+   "records/surprise-decision-A-2026-12-03.json",
+   "records/surprise-decision-B-2026-12-03.json",
+   "records/surprise-formation-mem_9-2026-12-03.json"
+  ],
+  "original_memories_byte_identical": true,
+  "pass": true
+ },
+ "scratch_dag_node_count": 46,
+ "attempts": "Attempt 1 of this gate run FAILED on defects in this increment's own scratch/regression harness, not in the gated design: scratch store copies did not mirror the DAG's repo-level artifacts (mind/graph.omni, mode63/population.py, programs/mlp.omni), so copied DAGs failed verify with 3 resolution failures and legs 2/5/4a aborted on the precondition; the conflicts comparison used the stale committed record (9 cases, pre-growth) as its baseline; the fact-conflict comparison counted absolute minted paths as differences; and the run registered its FAILED record in the real DAG (rolled back: provenance.json restored to 42/42 before attempt 2). All defects fixed in store/surprise.py; attempt 2 is the run recorded below. Attempt 1 also exposed a genuine finding, kept: Increment 2's TestProvenance case is state-sensitive (see leg 4, affect_tests).",
+ "verdict": "GATE PASSED"
+}

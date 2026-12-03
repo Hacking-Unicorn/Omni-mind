@@ -797,6 +797,26 @@
    },
    "note": "projection of trust_climate at step 12: trit +0 (zone subthreshold)",
    "sha256": "9fc3232e2d9876f351583b511edfae891b587e6aa0f98bc8663e0cf302f47628"
+  },
+  {
+   "artifact": {
+    "file": "store/records/surprise-gate-run-2026-12-03.json"
+   },
+   "id": "surprise-gate-2026-12-03",
+   "kind": "surprise-gate-run-record",
+   "parents": [
+    "distill-run-2026-12-03-grown",
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "surprise-gate-2026-12-03",
+    "tool": "store/surprise.py"
+   },
+   "sha256": "6f9a647824eab6cae0d9426c070e179bea8b68d9b42e589801aa22e9623dcceb",
+   "verdict": {
+    "reading": "GATE PASSED"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
