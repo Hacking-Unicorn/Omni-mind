@@ -512,6 +512,291 @@
     "slots": 6,
     "reading": "ancestry + eye-color forks fired with attribution; father control agreed"
    }
+  },
+  {
+   "id": "affect-parameters-v1",
+   "kind": "affect-parameters",
+   "artifact": {
+    "file": "store/affect-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-layer-increment",
+    "tool": "store/affect.py"
+   },
+   "note": "Signal definitions, dynamics rates, projection thresholds, adapter weights. Design parameters abstracted from Caleb's framework corpus; not biological measurements.",
+   "sha256": "ed2e0b0aa176cddcd827e691a7828aa7963e4011dfb50b764caa0115ff677dfe"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario",
+   "kind": "affect-run-record",
+   "artifact": {
+    "file": "store/records/affect-run-2026-12-03.json"
+   },
+   "parents": [
+    "affect-parameters-v1",
+    "eve-fact-conflict-check-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "14 projection(s); scenario 'gate-scenario'",
+   "sha256": "bef0d4b1b262e1b2ce4ac9d6fe9bd02d90e9e1ec42bedb814c86cc8bea6f3af8"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0001",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0001.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of salience at step 0: trit +0 (zone dead)",
+   "sha256": "b06705b1896de4eb0b7f24501bd9d08c8e138537b392c03a702ffc2fceaa3556"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0002",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0002.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 0: trit +0 (zone dead)",
+   "sha256": "d1eca188513915f8ff93c5405bc730b420ab8c550dfbf50591438f621be40df6"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0003",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0003.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of trust_climate at step 0: trit +0 (zone dead)",
+   "sha256": "e9c202c0796ee08a2329e3c4745ecd204816d1fd2eed753a337b8d11a3847628"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0004",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0004.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 1: trit +1 (zone beyond)",
+   "sha256": "541237e5016babcc05ed2d1a8111e2d323590c45fb2f3064204ca0cc36dd3562"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0005",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0005.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of salience at step 1: trit +1 (zone beyond)",
+   "sha256": "31a257e67c608d42c3502b3c8009e83e5c787ca2fe363ab393d6c877c584ab94"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0006",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0006.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 2: trit +1 (zone beyond)",
+   "sha256": "1b37010c122837f755b02700f17aa7852870dfe6e1952d168ec885971ecaf08c"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0007",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0007.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 5: trit +1 (zone beyond)",
+   "sha256": "561db4b5efb762e1e5d1f1e4b6d1629e1421bb8d8c2d6aa593eea22b7c339dcb"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0008",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0008.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of trust_climate at step 6: trit +0 (zone subthreshold)",
+   "sha256": "ddbdf3bdc6fab6ae153014c767751f43cbfa67104046d48682aa1a86c539b3a6"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0009",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0009.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of trust_climate at step 7: trit -1 (zone beyond)",
+   "sha256": "e368b7f6a97536243fc1b4d071cdd202fb1aadde348a3f77faa83228761cd707"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0010",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0010.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 7: trit +1 (zone beyond)",
+   "sha256": "e087d276b2d28d00da50c34e5c3d2ffee6f625db0eaa725057f5e92af21e1847"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0011",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0011.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of trust_climate at step 11: trit +0 (zone subthreshold)",
+   "sha256": "b33109fed2621a16893b825ae3b4d976e3e3138284191a5acd7da045243ac811"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0012",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0012.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of salience at step 12: trit +0 (zone dead)",
+   "sha256": "bd83772b19373a9bb1c41f628c12f06a5a4ae35224820562d17251c7473c935d"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0013",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0013.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of surprise at step 12: trit +1 (zone beyond)",
+   "sha256": "35d9713d4b494d7387e6aee66783247e4f5ec7653c3f639dd4d107f704599408"
+  },
+  {
+   "id": "affect-run-2026-12-03-gate-scenario-p0014",
+   "kind": "affect-projection",
+   "artifact": {
+    "embedded_source_in": "store/records/affect-run-2026-12-03.json",
+    "field": "projections.p0014.canonical"
+   },
+   "parents": [
+    "affect-run-2026-12-03-gate-scenario"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "affect-run-2026-12-03-gate-scenario",
+    "tool": "store/affect.py"
+   },
+   "note": "projection of trust_climate at step 12: trit +0 (zone subthreshold)",
+   "sha256": "9fc3232e2d9876f351583b511edfae891b587e6aa0f98bc8663e0cf302f47628"
   }
  ],
  "format": "omni-mind-provenance/1"
