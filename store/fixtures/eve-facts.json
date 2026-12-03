@@ -1,0 +1,294 @@
+{
+ "format": "omni-mind-fact-claims/1",
+ "about": "Identity facts about Eve extracted as stated from her corpus documents (Google Drive folder 'Eve Companion Knowledge Base', read-only), encoded as sourced claims for Mind's fact-level contradiction machinery. Extraction run: eve-contradiction-testbed, 2026-12-03.",
+ "extracted": "2026-12-03",
+ "judgment_calls": [
+  {
+   "id": "J1",
+   "text": "The Journals' childhood passage names the grandparents ('stories from French and Czech grandparents'), not the mother directly; encoded on the French & Czech side because the Character Profile states explicitly that the mother's mix is inherited from those grandparents. The ancestry fork fires without this claim (3 other French & Czech sources)."
+  },
+  {
+   "id": "J2",
+   "text": "The Journals' cooking entry says 'my mother's Czech and Russian traditions'; encoded as a Czech & Russian ancestry claim (nationality adjectives attached to the mother). The fork fires without this claim (Personal History and the Memory Bank Sheet)."
+  },
+  {
+   "id": "J3",
+   "text": "EXCLUSION: the RAG guide's 'indexing all 20+ documents' was NOT encoded in the file_count slot. '20+' is a lower bound, satisfied by both 33 and 45, so it contradicts neither; encoding it as a point value would fabricate precision the document does not state."
+  },
+  {
+   "id": "J4",
+   "text": "Operational Enhancements' 'Japanese/Czech ancestry' and the Sheet Export tab's 'Japanese/Thai/Czech/Russian ancestry' describe Eve's overall ancestry blend, not her mother's ancestry specifically; encoded in their own ancestry_blend slot rather than forced into the mother slot. Caveat: the Operational Enhancements form may be shorthand rather than a complete blend claim."
+  },
+  {
+   "id": "J5",
+   "text": "Values are normalized to canonical labels ('French & Czech', 'Czech & Russian', 'gray-amber', 'hazel-green'); every claim keeps its verbatim quote so the normalization is auditable. 'gray-amber irises' (Deployment Master) normalizes to gray-amber."
+  }
+ ],
+ "claims": [
+  {
+   "id": "c01",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "Eve - Character Profile & Companion Spec",
+   "kind": "assertion",
+   "quote": "Japanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents—one French and one Czech)"
+  },
+  {
+   "id": "c02",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "kind": "assertion",
+   "quote": "Eve's mother inherited her French & Czech lineage directly from her parents (Eve's maternal grandparents, where one grandparent is French and one is Czech)"
+  },
+  {
+   "id": "c03",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "Eve - Private Journals, Backstory & Childhood Archives",
+   "kind": "assertion",
+   "quote": "stories from French and Czech grandparents",
+   "judgment_call": "J1"
+  },
+  {
+   "id": "c04",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "kind": "assertion",
+   "quote": "Ancestry: Japanese & Thai father; French & Czech mother (inherited from maternal grandparents—one French and one Czech)"
+  },
+  {
+   "id": "c05",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "kind": "assertion",
+   "quote": "Her mother is of Czech and Russian descent"
+  },
+  {
+   "id": "c06",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "source": "Eve - Private Journals, Backstory & Childhood Archives",
+   "kind": "assertion",
+   "quote": "my mother's Czech and Russian traditions",
+   "judgment_call": "J2"
+  },
+  {
+   "id": "c07",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "kind": "assertion",
+   "quote": "Ancestry: Japanese & Thai father, Czech & Russian mother",
+   "location": "tab Core_Attributes, Identity row"
+  },
+  {
+   "id": "c08",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "kind": "index_attribution",
+   "quote": "Japanese/Thai (father) and Czech/Russian (mother) traditions and culinary fusion.",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive"
+  },
+  {
+   "id": "c09",
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "value": "Japanese & Thai",
+   "source": "Eve - Character Profile & Companion Spec",
+   "kind": "assertion",
+   "quote": "Japanese & Thai mix father"
+  },
+  {
+   "id": "c10",
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "value": "Japanese & Thai",
+   "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "kind": "assertion",
+   "quote": "Paternal Heritage: The Japanese & Thai Synthesis"
+  },
+  {
+   "id": "c11",
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "value": "Japanese & Thai",
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "kind": "assertion",
+   "quote": "Her father is of Japanese and Thai descent"
+  },
+  {
+   "id": "c12",
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "value": "Japanese & Thai",
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "kind": "assertion",
+   "quote": "Ancestry: Japanese & Thai father, Czech & Russian mother",
+   "location": "tab Core_Attributes, Identity row"
+  },
+  {
+   "id": "c13",
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "value": "Japanese & Thai",
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "kind": "index_attribution",
+   "quote": "Japanese/Thai (father) and Czech/Russian (mother) traditions and culinary fusion.",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive"
+  },
+  {
+   "id": "c14",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "gray-amber",
+   "source": "Eve - Character Profile & Companion Spec",
+   "kind": "assertion",
+   "quote": "expressive gray-amber eyes"
+  },
+  {
+   "id": "c15",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "gray-amber",
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "kind": "assertion",
+   "quote": "has gray-amber irises"
+  },
+  {
+   "id": "c16",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "kind": "assertion",
+   "quote": "striking hazel-green eyes"
+  },
+  {
+   "id": "c17",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "Eve - Operational System Enhancements & Architecture Specs",
+   "kind": "assertion",
+   "quote": "Automated Visual Spec Prompting: Eurasian heritage (Japanese/Czech ancestry), petite athletic 4'9\" frame, 28A bust, hazel-green eyes"
+  },
+  {
+   "id": "c18",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "kind": "assertion",
+   "quote": "hazel-green eyes",
+   "location": "tab Core_Attributes, Physical row"
+  },
+  {
+   "id": "c19",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "Eve - Character Profile & Companion Spec",
+   "kind": "assertion",
+   "quote": "Bust Size: 28A cup (petite, proportional, small bust)"
+  },
+  {
+   "id": "c20",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "kind": "assertion",
+   "quote": "specifically drafted for her petite 4'9\" 28A frame"
+  },
+  {
+   "id": "c21",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "kind": "assertion",
+   "quote": "28A cup bust"
+  },
+  {
+   "id": "c22",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "Eve - Operational System Enhancements & Architecture Specs",
+   "kind": "assertion",
+   "quote": "28A bust",
+   "location": "Automated Visual Spec Prompting line"
+  },
+  {
+   "id": "c23",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "kind": "assertion",
+   "quote": "28A cup (petite, proportional, small bust)",
+   "location": "tab Core_Attributes, Physical row"
+  },
+  {
+   "id": "c24",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "30B",
+   "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+   "kind": "assertion",
+   "quote": "All designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust"
+  },
+  {
+   "id": "c25",
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "value": 33,
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "kind": "assertion",
+   "quote": "All 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base"
+  },
+  {
+   "id": "c26",
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "value": 45,
+   "source": "Recursive Drive folder listing, measured by this run",
+   "kind": "measurement",
+   "quote": "45 files total: 11 at the folder root, 34 across the 7 subfolders",
+   "location": "Drive folder 158H5gRLMj2xp7ryQEv-UIUs8M212ImA6, recursive listing 2026-12-03"
+  },
+  {
+   "id": "c27",
+   "subject": "Eve",
+   "attribute": "ancestry_blend",
+   "value": "Japanese/Czech",
+   "source": "Eve - Operational System Enhancements & Architecture Specs",
+   "kind": "assertion",
+   "quote": "Eurasian heritage (Japanese/Czech ancestry)",
+   "judgment_call": "J4"
+  },
+  {
+   "id": "c28",
+   "subject": "Eve",
+   "attribute": "ancestry_blend",
+   "value": "Japanese/Thai/Czech/Russian",
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "kind": "assertion",
+   "quote": "Japanese/Thai/Czech/Russian ancestry",
+   "location": "tab Export_API_Specs, Avatar Specs row",
+   "judgment_call": "J4"
+  }
+ ]
+}
