@@ -1,0 +1,92 @@
+// ==============================================================================
+// MLP2L — a two-hidden-layer neural network in Pure Omni (neuron growth)
+// ==============================================================================
+//
+// A deeper perceptron over FOUR sensor inputs, in the same program
+// idiom as programs/mlp.omni (the adopted 3-neuron network): the
+// same 2-input ReLU `neuron` helper serves both layers — the second
+// layer's neurons take first-layer activations as their inputs.
+//
+//   main(x0, x1, x2, x3) -> (y + 1) * 200 + (score + 50)
+//
+//   x0..x3 : four sensor readings, each clamped to [-10, 10].
+//   y      : the classification, +1 = fault, -1 = healthy
+//            (0 = borderline).
+//   score  : the raw evidence, clamped to [-50, 50] for the packing.
+//
+// The network:
+//   Layer 1 (six pair detectors, lexicographic, as in mlp7):
+//     h01 = ReLU(x0 + x1 + b0)    h02 = ReLU(x0 + x2 + b1)
+//     h03 = ReLU(x0 + x3 + b2)    h12 = ReLU(x1 + x2 + b3)
+//     h13 = ReLU(x1 + x3 + b4)    h23 = ReLU(x2 + x3 + b5)
+//   Layer 2 (three conjunction detectors over opposite pairings):
+//     g0 = ReLU(h01 + h23 + c0)
+//     g1 = ReLU(h02 + h13 + c1)
+//     g2 = ReLU(h03 + h12 + c2)
+//   score = g0 + g1 + g2 + t
+//   y = sign(score)
+//
+// Each layer-2 neuron sums the two pair detectors that share no
+// sensor — a conjunction of two disjoint regional evidences.
+// Theta order: (b0, b1, b2, b3, b4, b5, c0, c1, c2, t). The
+// layer-2 biases range wider than the layer-1 biases': a layer-2
+// input sum ranges over [0, 40] where a pair sum ranges over
+// [0, 20], and the tuner bounds declare exactly that.
+//
+// The literals below are the UNTUNED reference theta (layer-1
+// biases -14, layer-2 biases -8, t -3), written 2026-12-03 for
+// the neuron-growth experiment (mode63/neurongrowth.py). If the
+// Mode 6.3 tuner (population v5, standing configuration) finds a
+// 0-error theta for this architecture on the QUAD task and the
+// adoption gate passes, the winning theta replaces these
+// literals and this header gains an adoption note, exactly as
+// mlp.omni's did.
+//
+// Examples at the reference theta (omnic run mlp2l.omni <x0..x3>):
+//   main(10, 10, 10, 10) -> 459  (fault, score 9)
+//   main(0, 0, 0, 0)     -> 47   (healthy, score -3)
+//   main(10, 0, 0, 0)    -> 47   (one high, healthy, score -3)
+//   main(5, 5, 5, 5)     -> 47   (middling, healthy, score -3)
+//   main(8, 8, 8, 8)     -> 47   (healthy, score -3 — a miss at
+//                                 the untuned reference theta)
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron(a: i64, b: i64, bias: i64) -> i64 {
+    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).
+    return imax(a + b + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn main(x0: i64, x1: i64, x2: i64, x3: i64) -> i64 {
+    let a0: i64 = std_clamp(x0, -10, 10);
+    let a1: i64 = std_clamp(x1, -10, 10);
+    let a2: i64 = std_clamp(x2, -10, 10);
+    let a3: i64 = std_clamp(x3, -10, 10);
+    // Hidden layer 1: six ReLU pair detectors.
+    let h01: i64 = neuron(a0, a1, -14);
+    let h02: i64 = neuron(a0, a2, -14);
+    let h03: i64 = neuron(a0, a3, -14);
+    let h12: i64 = neuron(a1, a2, -14);
+    let h13: i64 = neuron(a1, a3, -14);
+    let h23: i64 = neuron(a2, a3, -14);
+    // Hidden layer 2: conjunctions of opposite pair detectors.
+    let g0: i64 = neuron(h01, h23, -8);
+    let g1: i64 = neuron(h02, h13, -8);
+    let g2: i64 = neuron(h03, h12, -8);
+    // Output: combined evidence vs. a threshold, then the sign.
+    let score: i64 = g0 + g1 + g2 + (-3);
+    let y: trit = egate(score);
+    // Pack the classification and the raw score into one i64.
+    let s: i64 = std_clamp(score, -50, 50);
+    return (y + 1) * 200 + (s + 50);
+}

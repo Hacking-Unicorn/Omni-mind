@@ -1,0 +1,95 @@
+// ==============================================================================
+// MLP7 — a wider neural network forward pass in Pure Omni (neuron growth)
+// ==============================================================================
+//
+// A seven-neuron single-hidden-layer perceptron over FOUR sensor
+// inputs, in the same program idiom as programs/mlp.omni (the
+// adopted 3-neuron network): pair-sum ReLU detectors, a summed
+// evidence score, a sign output, and the same packing.
+//
+//   main(x0, x1, x2, x3) -> (y + 1) * 200 + (score + 50)
+//
+//   x0..x3 : four sensor readings, each clamped to [-10, 10].
+//   y      : the classification, +1 = fault, -1 = healthy
+//            (0 = borderline).
+//   score  : the raw evidence, clamped to [-50, 50] for the packing.
+//
+// The network (hidden detectors in theta order):
+//   h0 = ReLU(x0 + x1 + b0)        // pair
+//   h1 = ReLU(x0 + x2 + b1)        // pair
+//   h2 = ReLU(x0 + x3 + b2)        // pair
+//   h3 = ReLU(x1 + x2 + b3)        // pair
+//   h4 = ReLU(x1 + x3 + b4)        // pair
+//   h5 = ReLU(x2 + x3 + b5)        // pair
+//   h6 = ReLU(x0 + x1 + x2 + x3 + bq)  // global evidence detector
+//   score = h0 + h1 + h2 + h3 + h4 + h5 + h6 + t
+//   y = sign(score)
+//
+// All six pair detectors (lexicographic) plus one global detector
+// over the full input sum. Theta order: (b0, b1, b2, b3, b4, b5,
+// bq, t). The global detector's bias range is wider than the pair
+// biases' — its input sum ranges over [0, 40] where a pair sum
+// ranges over [0, 20] — and the tuner bounds declare exactly that.
+//
+// The literals below are the UNTUNED reference theta (pair biases
+// -14, global bias -28, t -3), written 2026-12-03 for the
+// neuron-growth experiment (mode63/neurongrowth.py). If the
+// Mode 6.3 tuner (population v5, standing configuration) finds a
+// 0-error theta for this architecture on the QUAD task and the
+// adoption gate passes, the winning theta replaces these
+// literals and this header gains an adoption note, exactly as
+// mlp.omni's did.
+//
+// Examples at the reference theta (omnic run mlp7.omni <x0..x3>):
+//   main(10, 10, 10, 10) -> 495  (fault, score 45)
+//   main(0, 0, 0, 0)     -> 47   (healthy, score -3)
+//   main(10, 0, 0, 0)    -> 47   (one high, healthy, score -3)
+//   main(5, 5, 5, 5)     -> 47   (middling, healthy, score -3)
+//   main(8, 8, 8, 8)     -> 463  (fault, score 13)
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron(a: i64, b: i64, bias: i64) -> i64 {
+    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).
+    return imax(a + b + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron4(a: i64, b: i64, c: i64, d: i64, bias: i64) -> i64 {
+    // One ReLU neuron over four inputs: ReLU(a + b + c + d + bias).
+    return imax(a + b + c + d + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn main(x0: i64, x1: i64, x2: i64, x3: i64) -> i64 {
+    let a0: i64 = std_clamp(x0, -10, 10);
+    let a1: i64 = std_clamp(x1, -10, 10);
+    let a2: i64 = std_clamp(x2, -10, 10);
+    let a3: i64 = std_clamp(x3, -10, 10);
+    // Hidden layer: six ReLU pair detectors + one global detector.
+    let h0: i64 = neuron(a0, a1, -14);
+    let h1: i64 = neuron(a0, a2, -14);
+    let h2: i64 = neuron(a0, a3, -14);
+    let h3: i64 = neuron(a1, a2, -14);
+    let h4: i64 = neuron(a1, a3, -14);
+    let h5: i64 = neuron(a2, a3, -14);
+    let h6: i64 = neuron4(a0, a1, a2, a3, -28);
+    // Output: combined evidence vs. a threshold, then the sign.
+    let score: i64 = h0 + h1 + h2 + h3 + h4 + h5 + h6 + (-3);
+    let y: trit = egate(score);
+    // Pack the classification and the raw score into one i64.
+    let s: i64 = std_clamp(score, -50, 50);
+    return (y + 1) * 200 + (s + 50);
+}
