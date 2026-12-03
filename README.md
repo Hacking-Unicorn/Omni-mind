@@ -96,7 +96,11 @@ Omni Mind is built *on* Omni, not part of Omni.
 
 ## Status
 
-Design only. No code yet. This document is the vision. The first code will be the memory graph and the consolidation process.
+Implementation underway. This document remains the vision; the code now
+exists beside it — the v0.1 memory-graph modules in `mind/`, the
+Git-backed store in `store/`, the example programs in `programs/`, and
+the Mode 6.3 tuner with its measured results in `mode63/` (whose
+3-neuron proposal was adopted into `programs/mlp.omni` on 2026-12-03).
 
 ## Further reading
 

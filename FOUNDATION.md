@@ -3,7 +3,7 @@
 **Version:** 0.2 (ternary adaptation)  
 **Date:** 2026-11-24  
 **Substrate:** Omni (pure-default, 236-line classified seed, verifier + P7 flywheel live)  
-**Status:** Design foundation — no implementation yet
+**Status:** Design foundation — implementation underway (v0.1 modules in `mind/`, persistence in `store/`, Mode 6.3 tuner and results in `mode63/`)
 
 ---
 

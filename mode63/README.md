@@ -10,10 +10,14 @@ for `mlp.omni`.
 
 ## Testbed and objective
 
-**Program:** `programs/mlp.omni` — three sensors, two ReLU hidden neurons,
-a sign output. Parameter vector `theta = (b0, b1, t)`: the two hidden
-biases and the output threshold, currently `(-8, -8, -5)`. Search ranges:
-`b0, b1` in `[-16, 0]`, `t` in `[-12, 0]`.
+**Program:** `programs/mlp.omni` — three sensors, three ReLU hidden
+neurons, a sign output. Parameter vector `theta = (b0, b1, b2, t)`: the
+three hidden biases and the output threshold, currently
+`(-12, -14, -14, -3)` — the 3-neuron network adopted on 2026-12-03 (see
+"Adoption — 2026-12-03" below). The Phase 2 test recorded in this
+section tuned the predecessor 2-neuron form, `theta = (b0, b1, t)`,
+then `(-8, -8, -5)`; search ranges were `b0, b1` in `[-16, 0]`, `t` in
+`[-12, 0]`.
 
 **Objective:** an 18-case labelled dataset (see `tuner.py`). Ground truth,
 fixed before tuning: **fault (+1) iff at least two of the three sensors
@@ -270,6 +274,65 @@ Documented 5 goldens (all 5 classifications unchanged):
 main. `programs/mlp.omni` and `mode63/mlp_tuned.omni` remain untouched.
 Adoption goes through the `learn` verdict (ADOPT / HOLD / REJECT) per
 FOUNDATION.md — the tuner proposes, the Mind decides.
+
+### Adoption — 2026-12-03
+
+**Adopted.** The recorded proposal, `theta = (-12, -14, -14, -3)`, is now
+the canonical program: `programs/mlp.omni` is the 3-neuron network, and
+`mode63/mlp3_tuned.omni` is retired (deleted) — its content lives in
+`mlp.omni`, and this note is its provenance record. `mlp_tuned.omni`
+(2-neuron Phase 2 history) is untouched. The theta is an *existence*
+artifact — the tuner's recorded proposal from its passing seeds, the
+highest-uncapped-margin (74) of the 14 zero-error optima — **not** a
+reliability claim: the tuner reliability gate (30/30 seeds) is a
+separate question and is exactly as met or unmet as it was before this
+change.
+
+Two coupled changes rode in the same commit, by necessity:
+
+- **`mode63/tuner.py` template move (brief option (a)).** The tuner read
+  `programs/mlp.omni` as its template and built candidates by inserting
+  the h2 line into the 2-neuron source; with the template now 3-neuron,
+  `mlp_variant_text` instead substitutes the four literals
+  `(b0, b1, b2, t)` in place (each still asserted to occur exactly once,
+  so template drift still fails loudly). The GOLDENS comment was
+  reworded to match (inputs only; expected outputs live in the
+  `mlp.omni` header).
+- **`programs/agent.omni` left as-is, by decision.** Its inline
+  `classify_score` remains the 2-neuron network at `(-8, -8, -5)`; a
+  dated note in its header now says so explicitly, so the repo no
+  longer holds two different networks both claiming to be "the MLP"
+  without a marker. Extending adoption to that copy is a separate
+  decision.
+
+Honest mechanism note: FOUNDATION.md says adoption goes through the
+`learn` verdict, but v0.1 `learn.omni` cannot store or enact a candidate
+— this adoption is a human repo decision (Caleb, delegated to Nova,
+2026-12-03), recorded as such, not dressed as a Mind-internal act.
+
+**Verification on the adopted file** (2026-12-03, Lane Keeper census
+clean before and after; omnic builds named exactly: Pure
+`omnic_pure.elf` from `~/workspace/omni-w2-judge` — the build the
+2026-12-02 reproduction used — and the Rust `~/workspace/omnic-main`):
+
+- All 18 dataset cases on `programs/mlp.omni`: **0 errors**, with exact
+  agreement across `omnic run` (Rust), `omnic run-wasm`, `omnic run
+  --rust`, and `omnic run` (Pure) — the record's three ways, re-run on
+  the canonical file, plus the Pure build the reproduction spot-checked
+  with. The (9,0,9) case — the old topology's ceiling — now classifies
+  fault (+1), packed 451.
+- The five goldens on the adopted file: **467 / 47 / 47 / 47 / 455**,
+  all classifications unchanged, identical on all four routes.
+- Tuner non-regression: sim seeds 1, 2, 9 reproduce the recorded
+  baseline table exactly (seed 1 PASS `(-14,-14,-16,-1)`, 561 evals;
+  seed 2 PASS `(-12,-14,-14,-3)`, 54 evals; seed 9 the control stall,
+  1 error at `(-3,-12,-12,-10)`, 1000 evals, margin 33). A live `omnic`
+  seed-2 run reproduces its record line-for-line (54 evals, 54 unique,
+  0 restarts). A generated variant at the old baseline theta
+  `(-8,-8,-8,-5)` scores exactly the answer key's 3 errors through
+  `omnic`.
+- `agent.omni`'s documented 6/6 outputs unchanged (2200100 / 10000 /
+  7010 / 8500 / 1008520 / 12408, Pure and Rust `run` agree).
 
 ## Next steps
 

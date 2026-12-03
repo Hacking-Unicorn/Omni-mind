@@ -105,7 +105,10 @@ DATASET = [
     ((10, 9, 9), 1), ((9, 10, 0), 1), ((0, 9, 10), 1),
 ]
 
-# The 5 documented mlp goldens (behaviour snapshots of the untuned program).
+# The 5 documented mlp golden inputs — the canonical program's worked
+# examples. GOLDENS records inputs only; the expected outputs live in
+# programs/mlp.omni's header and in mode63/README.md (post-adoption:
+# 467 / 47 / 47 / 47 / 455 at the adopted theta (-12, -14, -14, -3)).
 GOLDENS = [(10, 10, 10), (0, 0, 0), (10, 0, 0), (5, 5, 5), (8, 8, 8)]
 
 # Perceptron 1-D sanity dataset: label = sign(x). Any w > 0 is optimal.
@@ -161,20 +164,23 @@ def _run_omnic(omni_file, args, timeout=30):
 def mlp_variant_text(b0, b1, b2, t):
     """The 3-neuron mlp3 variant built from the mlp.omni template.
 
-    Substitutes b0, b1, inserts h2 = neuron(a0, a2, b2) after the h1 line,
-    and updates the score line to h0 + h1 + h2 + (t). Each target pattern is
-    asserted to occur exactly once, so template drift fails loudly.
+    Since the 2026-12-03 adoption, the template (programs/mlp.omni) IS
+    the 3-neuron topology at the adopted theta (-12, -14, -14, -3), so a
+    variant is built by substituting the four literals (b0, b1, b2, t)
+    in place — the topology no longer varies, only the parameters do.
+    Each target pattern is asserted to occur exactly once, so template
+    drift fails loudly. (Before adoption the template was the 2-neuron
+    program and this function also inserted the h2 line.)
     """
     text = MLP_TEMPLATE.read_text()
-    h1_line = "    let h1: i64 = neuron(a1, a2, -8);"
-    h1_new = (f"    let h1: i64 = neuron(a1, a2, {b1});\n"
-              f"    let h2: i64 = neuron(a0, a2, {b2});")
     subs = [
-        ("neuron(a0, a1, -8)", f"neuron(a0, a1, {b0})"),
-        (h1_line, h1_new),
-        # Full code line (the bare "h0 + h1 - 5" also occurs in the header
-        # comment, so the substitution must target the code line only).
-        ("let score: i64 = h0 + h1 - 5;",
+        ("neuron(a0, a1, -12)", f"neuron(a0, a1, {b0})"),
+        ("neuron(a1, a2, -14)", f"neuron(a1, a2, {b1})"),
+        ("neuron(a0, a2, -14)", f"neuron(a0, a2, {b2})"),
+        # Full code line (the bare "h0 + h1 + h2 - 3" also occurs in the
+        # header comment, so the substitution must target the code line
+        # only).
+        ("let score: i64 = h0 + h1 + h2 + (-3);",
          f"let score: i64 = h0 + h1 + h2 + ({t});"),
     ]
     for old, new in subs:

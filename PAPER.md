@@ -160,7 +160,7 @@ Omni provides the three things that make this architecture possible: **verifiabi
 
 ## 10. Status and Next Steps
 
-This is a design paper. No code for Omni Mind exists yet. The Omni language it builds on is a working system with a compiler extensively checked via differential testing and fixed-point checks (not formally proven — there are no mathematical proofs of correctness, only extensive cross-checks), a VM, a proposer loop design, and a growing set of example programs.
+This is a design paper. No code for Omni Mind existed when it was written; the implementation has since begun — the v0.1 modules, the Git-backed store, and the Mode 6.3 testbed in `mode63/`, which has also made the parameters variable and defined the objective this section calls for (the tuned 3-neuron network was adopted into `programs/mlp.omni` on 2026-12-03). The Omni language it builds on is a working system with a compiler extensively checked via differential testing and fixed-point checks (not formally proven — there are no mathematical proofs of correctness, only extensive cross-checks), a VM, a proposer loop design, and a growing set of example programs.
 
 The two pieces that will prove or disprove this thesis fastest are:
 

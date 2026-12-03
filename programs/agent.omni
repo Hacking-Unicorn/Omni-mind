@@ -45,6 +45,14 @@
 // classifier steering the controller — is what makes it a system rather
 // than a bag of functions.
 //
+// NOTE (2026-12-03): stage 2's classifier is this file's own inline
+// copy (classify_score below), NOT the programs/mlp.omni program.
+// mlp.omni was adopted to the 3-neuron network at theta
+// (-12, -14, -14, -3) on 2026-12-03; this copy remains the 2-neuron
+// network at theta (-8, -8, -5) BY DECISION — it is a separate,
+// self-contained classifier, and its documented 6/6 behaviour below is
+// unchanged. Extending the adoption to this copy is a separate decision.
+//
 // Examples (run with: omnic run agent.omni <temp> <vib> <pres>):
 //   main(10, 10, 10)  -> 2200100  (fault, emergency, control -99)
 //   main(0, 0, 0)     -> 10000    (healthy, normal, control 0)

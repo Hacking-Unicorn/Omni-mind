@@ -2,7 +2,7 @@
 // MLP — a neural network forward pass in Pure Omni
 // ==============================================================================
 //
-// A real multi-layer perceptron: three inputs, a hidden layer of two
+// A real multi-layer perceptron: three inputs, a hidden layer of three
 // ReLU neurons, and a sign output. This is a neural network running in
 // the language built for AI — the perceptron program was one neuron that
 // learns; this is a network that decides.
@@ -17,22 +17,36 @@
 //           The caller splits the answer with / and %.
 //
 // The network:
-//   h0 = ReLU(x0 + x1 - 8)   // fires when temperature + vibration is high
-//   h1 = ReLU(x1 + x2 - 8)   // fires when vibration + pressure is high
-//   score = h0 + h1 - 5      // combined evidence vs. a threshold
-//   y = sign(score)          // +1 fault, -1 healthy
+//   h0 = ReLU(x0 + x1 - 12)   // fires when temperature + vibration is high
+//   h1 = ReLU(x1 + x2 - 14)   // fires when vibration + pressure is high
+//   h2 = ReLU(x0 + x2 - 14)   // fires when temperature + pressure is high
+//   score = h0 + h1 + h2 - 3  // combined evidence vs. a threshold
+//   y = sign(score)           // +1 fault, -1 healthy
 //
 // A single sensor being high is not enough to trip it — the evidence
-// has to add up across the two hidden detectors. That is what the hidden
+// has to add up across the three hidden detectors. That is what the hidden
 // layer buys over a single perceptron: it combines weak signals into a
-// decision no single input could make alone.
+// decision no single input could make alone. The third detector is the
+// one the original two-neuron network provably lacked: watching only the
+// adjacent pairs (x0+x1, x1+x2), it could not separate (9, 0, 9) — two
+// high sensors with a low middle one — from the healthy cases, which
+// capped it at 1 error on the 18-case Mode 6.3 dataset. h2 watches
+// x0+x2 directly.
+//
+// Theta (-12, -14, -14, -3): found by the Mode 6.3 tuner, verified
+// 0 errors on all 18 dataset cases three ways (omnic run, run-wasm,
+// run --rust), and adopted into this canonical file on 2026-12-03 —
+// see mode63/README.md, "Adoption — 2026-12-03". Before adoption this
+// program was the two-neuron network at theta (-8, -8, -5); the
+// 3-neuron network lived beside it as the proposal file
+// mode63/mlp3_tuned.omni (retired by the adoption).
 //
 // Examples (run with: omnic run mlp.omni <x0> <x1> <x2>):
-//   main(10, 10, 10) -> 469  (all high, fault, score 19)
-//   main(0, 0, 0)    -> 45   (all low, healthy, score -5)
+//   main(10, 10, 10) -> 467  (all high, fault, score 17)
+//   main(0, 0, 0)    -> 47   (all low, healthy, score -3)
 //   main(10, 0, 0)   -> 47   (one high, not enough, healthy, score -3)
-//   main(5, 5, 5)    -> 49   (middling, healthy, score -1)
-//   main(8, 8, 8)    -> 461  (all elevated, fault, score 11)
+//   main(5, 5, 5)    -> 47   (middling, healthy, score -3)
+//   main(8, 8, 8)    -> 455  (all elevated, fault, score 5)
 // ==============================================================================
 
 include "std/math.omni";
@@ -55,11 +69,12 @@ fn main(x0: i64, x1: i64, x2: i64) -> i64 {
     let a0: i64 = std_clamp(x0, -10, 10);
     let a1: i64 = std_clamp(x1, -10, 10);
     let a2: i64 = std_clamp(x2, -10, 10);
-    // Hidden layer: two ReLU detectors.
-    let h0: i64 = neuron(a0, a1, -8);
-    let h1: i64 = neuron(a1, a2, -8);
+    // Hidden layer: three ReLU detectors.
+    let h0: i64 = neuron(a0, a1, -12);
+    let h1: i64 = neuron(a1, a2, -14);
+    let h2: i64 = neuron(a0, a2, -14);
     // Output: combined evidence vs. a threshold, then the sign.
-    let score: i64 = h0 + h1 - 5;
+    let score: i64 = h0 + h1 + h2 + (-3);
     let y: trit = egate(score);
     // Pack the classification and the raw score into one i64.
     let s: i64 = std_clamp(score, -50, 50);

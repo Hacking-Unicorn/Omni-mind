@@ -151,24 +151,32 @@ remain, where f is 1 inside and 0 outside.
 ### 8. MLP — `mlp.omni` (a neural network, a program for AI)
 
 A real multi-layer perceptron forward pass: three inputs, a hidden layer
-of two ReLU neurons, and a sign output. The perceptron was one neuron
+of three ReLU neurons, and a sign output. The perceptron was one neuron
 that learns; this is a network that decides. Framed as a fault
 classifier over three sensor readings (temperature, vibration,
 pressure): h0 fires when temperature + vibration is high, h1 fires
-when vibration + pressure is high, and the output fires only when the
-combined evidence clears a threshold. A single sensor being high is not
-enough — that is what the hidden layer buys over a single perceptron.
+when vibration + pressure is high, h2 fires when temperature +
+pressure is high, and the output fires only when the combined evidence
+clears a threshold. A single sensor being high is not enough — that is
+what the hidden layer buys over a single perceptron. The third
+detector, h2, is the pedagogically interesting one: the original
+two-neuron network watched only the adjacent sensor pairs, so it
+provably could not separate (9, 0, 9) — two high sensors with a low
+middle one — from the healthy cases, and was capped at 1 error on the
+18-case Mode 6.3 dataset. h2 watches x0+x2 directly, and at the
+adopted theta (-12, -14, -14, -3) the network scores 0 errors on all
+18 cases (adopted 2026-12-03; see `mode63/README.md`).
 Returns `(y + 1) * 200 + (score + 50)`, packing the classification
 (+1 fault, -1 healthy) and the raw evidence score.
 **5/5 test cases pass.**
 
 | Input | Output | Meaning |
 |---|---|---|
-| (10, 10, 10) | 469 | all high, fault, score 19 |
-| (0, 0, 0) | 45 | all low, healthy, score -5 |
+| (10, 10, 10) | 467 | all high, fault, score 17 |
+| (0, 0, 0) | 47 | all low, healthy, score -3 |
 | (10, 0, 0) | 47 | one high, not enough, healthy, score -3 |
-| (5, 5, 5) | 49 | middling, healthy, score -1 |
-| (8, 8, 8) | 461 | all elevated, fault, score 11 |
+| (5, 5, 5) | 47 | middling, healthy, score -3 |
+| (8, 8, 8) | 455 | all elevated, fault, score 5 |
 
 ### 9. Agent — `agent.omni` (a large program: a complete autonomous agent)
 
