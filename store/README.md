@@ -103,6 +103,19 @@ anti-unifying `mem_0` + `mem_1` (+ `mem_3` as instance) gives
 **ΔMDL = −388.16 nats** (165 → 200 tokens) — **REJECTED**; the
 memories above are the pre-distill originals, unchanged.
 
+## Provenance (`provenance.json` + `provenance.py`)
+
+Every artifact the system produces records its derivation:
+`provenance.json` (format `omni-mind-provenance/1`) is a DAG whose
+nodes carry a SHA-256 content hash, parent node ids, and the
+producing run — the three memories (roots, Phase 1 prototype), the
+2026-12-03 distill candidate and its verdict record (parents: the
+three memories), and the tuner adoptions (mlp3, population v5).
+`provenance.py ancestry <id>` walks a node to its roots;
+`provenance.py verify` recomputes every content hash (working-tree
+files, git blobs, and the candidate source embedded in the distill
+record) and checks the graph's structure.
+
 ## Out of scope
 
 The ledger as a persistent log, Mode 6.3, pack5, and any change

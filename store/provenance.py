@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Provenance DAG reader/verifier for the Omni-Mind store.
+
+The DAG lives in store/provenance.json (format omni-mind-provenance/1):
+every artifact the system produces — a stored memory, a distill
+candidate and its verdict record, a tuner adoption — records its
+content hash (SHA-256), its parents, and its producing run.
+
+Usage:
+  python3 provenance.py ancestry <node-id>   # walk parents to the roots
+  python3 provenance.py verify               # re-check every content hash
+                                             # and the graph's structure
+
+Artifact locations: a working-tree file, a git blob (rev:path), or a
+source string embedded in a JSON record field. `verify` recomputes
+each hash from its location and fails loudly on any mismatch, on a
+parent that names no node, or on a cycle. Stdlib only, following the
+repo's host-side pattern (distill.py, run_store.sh).
+"""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+STORE_DIR = Path(__file__).resolve().parent
+REPO = STORE_DIR.parent
+DAG_FILE = STORE_DIR / "provenance.json"
+
+
+def load_dag():
+    dag = json.loads(DAG_FILE.read_text())
+    nodes = {}
+    for a in dag["artifacts"]:
+        if a["id"] in nodes:
+            raise ValueError(f"duplicate node id {a['id']!r}")
+        nodes[a["id"]] = a
+    return dag, nodes
+
+
+def artifact_bytes(node):
+    """Resolve a node's artifact to the bytes its hash covers."""
+    art = node["artifact"]
+    if "file" in art:
+        return (REPO / art["file"]).read_bytes()
+    if "git_blob" in art:
+        r = subprocess.run(["git", "show", art["git_blob"]],
+                           cwd=REPO, capture_output=True)
+        if r.returncode != 0:
+            raise ValueError(f"git show {art['git_blob']} failed: "
+                             f"{r.stderr.decode().strip()}")
+        return r.stdout
+    if "embedded_source_in" in art:
+        rec = json.loads((REPO / art["embedded_source_in"]).read_text())
+        cur = rec
+        for part in art["field"].split("."):
+            cur = cur[part]
+        return cur.encode()
+    raise ValueError(f"node {node['id']!r}: unknown artifact location")
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def ancestry(nodes, node_id):
+    """Yield (depth, node) in DFS pre-order from node_id to the roots.
+    Raises on unknown ids and cycles."""
+    seen = set()
+
+    def walk(nid, depth, path):
+        if nid not in nodes:
+            raise ValueError(f"unknown node id {nid!r}")
+        if nid in path:
+            raise ValueError(f"cycle in provenance graph at {nid!r}")
+        node = nodes[nid]
+        yield depth, node
+        for p in node["parents"]:
+            yield from walk(p, depth + 1, path | {nid})
+
+    yield from walk(node_id, 0, frozenset())
+    return seen
+
+
+def cmd_ancestry(node_id):
+    _dag, nodes = load_dag()
+    for depth, node in ancestry(nodes, node_id):
+        run = node["produced_by"]
+        by = run.get("run", "?")
+        if "commit" in run:
+            by += f" @ {run['commit']}"
+        print(f"{'  ' * depth}{node['id']} [{node['kind']}] "
+              f"sha256:{node['sha256'][:12]}… produced_by: {by}")
+    return 0
+
+
+def cmd_verify():
+    _dag, nodes = load_dag()
+    bad = 0
+    for node in nodes.values():
+        try:
+            actual = sha256(artifact_bytes(node))
+        except Exception as e:  # resolution failure is a verification failure
+            print(f"FAIL {node['id']}: cannot resolve artifact: {e}")
+            bad += 1
+            continue
+        if actual != node["sha256"]:
+            print(f"FAIL {node['id']}: hash mismatch "
+                  f"(recorded {node['sha256'][:12]}…, actual {actual[:12]}…)")
+            bad += 1
+        else:
+            print(f"ok   {node['id']} [{node['kind']}] sha256:{actual[:12]}…")
+        for p in node["parents"]:
+            if p not in nodes:
+                print(f"FAIL {node['id']}: parent {p!r} is not a node")
+                bad += 1
+    # Cycle check across the whole graph (ancestry raises on cycles).
+    try:
+        for nid in nodes:
+            list(ancestry(nodes, nid))
+    except ValueError as e:
+        print(f"FAIL graph: {e}")
+        bad += 1
+    if bad:
+        print(f"provenance verify: {bad} failure(s)")
+        return 1
+    print(f"provenance verify: all {len(nodes)} nodes verified, "
+          f"graph is a DAG")
+    return 0
+
+
+def main(argv):
+    if len(argv) == 3 and argv[1] == "ancestry":
+        return cmd_ancestry(argv[2])
+    if len(argv) == 2 and argv[1] == "verify":
+        return cmd_verify()
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
