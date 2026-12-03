@@ -56,6 +56,18 @@ operationalized against the store's own family model:
   mandatory legs — precondition DAG verify, compile, golden at
   ctx 0 and 5, write + in-place re-verify, golden_walk regression,
   provenance append + verify, rollback on any post-write failure.
+  A successful formation also persists its TRACE (Increment 6,
+  2026-12-03): the full decision record — the three score
+  components, the composite score, the projection threshold, the
+  projection, the decision — written as a first-class record
+  (store/records/formation-trace-<mem>-<date>.json) and registered
+  as a `formation-trace` DAG node bound to the formed memory, in
+  the same transaction as the formation itself (same rollback).
+  Before Increment 6 the decision's components lived only in gate
+  records for scratch candidates; a formed memory carried just
+  the composite and the projection, and consolidation (Increment
+  5) found no recorded per-memory trace for any memory. The trace
+  is what consolidation's tier 1 now reads.
   The format leg also runs, and its measurement is recorded: on
   this path its family-conformance veto is the one criterion the
   surprise gate exists to supersede (a candidate whose body
@@ -285,6 +297,50 @@ def decide(model, source_text, spec, omnic):
 
 
 # ---------------------------------------------------------------------------
+# The formation trace — the gate's full decision, persisted as a
+# first-class provenance record bound to the formed memory
+# (Increment 6). One trace per gated formation, written inside
+# form_gated's transaction.
+# ---------------------------------------------------------------------------
+
+TRACE_FORMAT = "omni-mind-formation-trace/1"
+
+
+def trace_node_id(mem_id):
+    return f"formation-trace-{mem_id}"
+
+
+def trace_record_name(mem_id, today):
+    return f"formation-trace-{mem_id}-{today}.json"
+
+
+def build_trace_record(mem_id, decision, memory_sha256, today):
+    """The persisted trace: the decision record verbatim (the
+    three components, the composite, the affect trace, the
+    projection with its threshold, the decision), plus the flat
+    fields a consumer reads — bound to the memory's identity by
+    id and by content hash."""
+    score = decision["score"]
+    proj = decision["affect"]["projection"]
+    return {"format": TRACE_FORMAT,
+            "id": trace_node_id(mem_id),
+            "memory": mem_id,
+            "date": today,
+            "tool": "store/surprise.py",
+            "formation_record": f"surprise-formation-{mem_id}",
+            "memory_sha256": memory_sha256,
+            "surprise_score": score["score"],
+            "components": {"shape_error": score["shape_error"],
+                           "value_error": score["value_error"],
+                           "behavior_error":
+                               score["behavior_error"]},
+            "threshold": proj["outer_threshold"],
+            "projection": proj,
+            "decision": decision["decision"],
+            "decision_record": decision}
+
+
+# ---------------------------------------------------------------------------
 # Formation on the gated path — form.py's mandatory legs, run against
 # an arbitrary store directory, for a candidate given as source text.
 # ---------------------------------------------------------------------------
@@ -303,7 +359,9 @@ def form_gated(store_dir, source_text, name, value, decision,
     """Form source_text into store_dir as the next memory index,
     through form.py's legs. Returns the formation record. The
     format leg's measurement is recorded (see module docstring);
-    every soundness leg keeps its veto, with rollback."""
+    every soundness leg keeps its veto, with rollback. On success
+    the formation trace (build_trace_record) is written and its
+    node appended in the same transaction."""
     store_dir = Path(store_dir)
     mem_dir = store_dir / "memories"
     records_dir = store_dir / "records"
@@ -367,6 +425,7 @@ def form_gated(store_dir, source_text, name, value, decision,
         dag_path = store_dir / "provenance.json"
         dag_before = dag_path.read_bytes()
         rec_file = records_dir / f"surprise-formation-{mem_id}-{today}.json"
+        trace_file = records_dir / trace_record_name(mem_id, today)
 
         def rollback():
             if target.exists():
@@ -374,6 +433,8 @@ def form_gated(store_dir, source_text, name, value, decision,
             dag_path.write_bytes(dag_before)
             if rec_file.exists():
                 rec_file.unlink()
+            if trace_file.exists():
+                trace_file.unlink()
 
         target.write_text(source_text)
         comp2 = omnic.compile(target, td / f"written_{mem_id}.omni_bc")
@@ -394,8 +455,21 @@ def form_gated(store_dir, source_text, name, value, decision,
             record["verdict"] = "REJECT (regression): rolled back"
             return record, 1
 
+        # The formation trace (Increment 6): the full decision,
+        # persisted in the same transaction — the formation record
+        # cites it, both files are written, then their DAG nodes
+        # land in one DAG write, one verify, the same rollback.
+        trace = build_trace_record(mem_id, decision,
+                                   sha256(target.read_bytes()), today)
+        record["formation_trace"] = {
+            "record": f"store/records/{trace_file.name}",
+            "node": trace_node_id(mem_id),
+            "surprise_score": trace["surprise_score"],
+            "components": trace["components"],
+            "threshold": trace["threshold"]}
         record["verdict"] = "FORMED"
         rec_file.write_text(json.dumps(record, indent=1) + "\n")
+        trace_file.write_text(json.dumps(trace, indent=1) + "\n")
 
         dag = json.loads(dag_before)
         parents_family = [fam[i]["id"] for i in sorted(fam)]
@@ -423,6 +497,22 @@ def form_gated(store_dir, source_text, name, value, decision,
                             "run": "surprise-gated-formation",
                             "tool": "store/surprise.py"},
             "sha256": sha256(target.read_bytes())})
+        dag["artifacts"].append({
+            "artifact": {"file":
+                         f"store/records/{trace_file.name}"},
+            "id": trace_node_id(mem_id),
+            "kind": "formation-trace",
+            "memory": mem_id,
+            "parents": [mem_id, f"surprise-formation-{mem_id}"],
+            "produced_by": {"date": today,
+                            "run": "surprise-gated-formation",
+                            "tool": "store/surprise.py"},
+            "sha256": sha256(trace_file.read_bytes()),
+            "verdict": {"reading": decision["decision"],
+                        "surprise_score": trace["surprise_score"],
+                        "surprise_trit":
+                            decision["affect"]["projection"]["trit"],
+                        "threshold": trace["threshold"]}})
         dag_path.write_text(json.dumps(dag, indent=1) + "\n")
 
         ok, msg = _provenance_verify(store_dir)
