@@ -40,7 +40,14 @@ the open items; this phase is no longer unstarted.
 **Status:** done in `mode63/` — parameters made variable, objective
 defined, the tuner built, hardened, and measured; its 3-neuron proposal
 was adopted into `programs/mlp.omni` on 2026-12-03 (see
-`mode63/README.md`, adoption note). The bullets below are the original
+`mode63/README.md`, adoption note). On 2026-12-03 the population
+searcher (v5: (μ,λ)-CMA-ES with Margin + restart-on-collapse +
+tier-3 tie-break + state-keyed restart regimes) was adopted as the
+tuner's standing configuration, having met the 30/30 reliability
+gate and certified 28/30 on the unretuned holdout (58/60 combined
+vs the (1+1) baseline's 45/60); the (1+1) remains the baseline of
+record in `tuner.py`, byte-identical (see `mode63/README.md`,
+searcher adoption note). The bullets below are the original
 plan, kept as the record of what was asked.
 
 **Goal:** prove tunable parameters inside a verified shape. This is the "test Mode 6.3 first" decision from PAPER.md §10.

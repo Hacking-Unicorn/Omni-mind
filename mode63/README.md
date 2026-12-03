@@ -334,6 +334,49 @@ clean before and after; omnic builds named exactly: Pure
 - `agent.omni`'s documented 6/6 outputs unchanged (2200100 / 10000 /
   7010 / 8500 / 1008520 / 12408, Pure and Rust `run` agree).
 
+## Searcher adoption — population v5 (2026-12-03)
+
+**Adopted.** The tuner's standing searcher is now the population
+configuration proven in the 2026-12-03 reliability campaign:
+`population.py` run bare (`python3 population.py --seed N`) **is**
+population v5. Its composition, each layer a measured campaign
+result: (μ,λ)-CMA-ES with Margin (μ=4, λ=16, σ₀=2.0, 32-point LHS
+warm start) + restart-on-collapse (v2) + the tier-3 tie-break in
+the selection ranking (v3) + BIPOP-style restart regimes (v4) with
+the attempt-2 regime keyed to the new attempt's warm-best state
+(v5: warm best ≥ 2 errors → inflated σ₀=4.0; ≤ 1 error →
+standard σ₀=2.0). Budget 1000 evals/seed, shared across attempts;
+fitness, bounds, dataset and answer key unchanged throughout.
+
+**Measured record** (simulation; full record in
+`~/workspace/omni-mind-population-v5-results-2026-12-03.md`):
+**30/30 on campaign seeds 1–30** — the reliability gate, met —
+and **28/30 on the unretuned certification holdout (seeds
+31–60)** against the (1+1) baseline's 20/30: **58/60 combined vs
+the baseline's 45/60**, at the lowest cost of any campaign
+configuration (10,968 evals vs the baseline's 14,023). Both
+canaries (seeds 1 and 16) converted on their pre-registered
+trajectories; all four pre-registered predictions confirmed;
+zero regressions. Stated without softening, as the results file
+states it: the holdout is not 30/30 (seeds 35 and 39 fail in the
+base searcher without the restart machinery engaging), and the
+doubled-population regime remains unmeasured — no run has ever
+reached a third attempt.
+
+**What stays reachable.** The (1+1)-CMA-ES with Margin in
+`tuner.py` remains the baseline of record, byte-identical (md5
+`aff6c10a896370562b0c05860237ed13`); nothing in this adoption
+touches it. The population's own history is preserved in the
+same file: v1 via `--no-restart`, v2 via
+`--restart-on-collapse`, v3 via `--population-v3`, v4 via
+`--population-v4`, and v5's control via `--population-v5
+--no-statekey` (reproduces v4 modulo the state-keying
+bookkeeping fields). Adoption verification (2026-12-03): the
+bare default invocation reproduces the stored v5 records
+identically — full records, eval logs included — on seeds 1,
+9, 16 and holdout seed 48, and each frozen flag reproduces its
+stored record.
+
 ## Next steps
 
 - Phase 3 — `distill` for real (Stitch anti-unification + ΔMDL / soundness admission gate).
