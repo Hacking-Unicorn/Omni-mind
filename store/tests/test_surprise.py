@@ -150,11 +150,17 @@ class TestNoRegression(unittest.TestCase):
 
     def test_surfaces(self):
         self.assertTrue(self.reg["golden_walk"]["pass"])
-        self.assertTrue(self.reg["conflicts"]["pass"],
-                        self.reg["conflicts"]["differing_keys"])
+        c = self.reg["conflicts"]
+        self.assertTrue(c["pass"],
+                        f"conflicts: {c['cases']} cases, "
+                        f"{c['conflicts_found']} conflicts, "
+                        f"identical={c['runs_identical']}")
+        self.assertEqual(c["cases"], 64)
+        self.assertEqual(c["conflicts_found"], 0)
         self.assertTrue(self.reg["fact_conflicts"]["pass"],
                         self.reg["fact_conflicts"]["differing_keys"])
-        self.assertTrue(self.reg["affect_tests"]["pass"])
+        self.assertTrue(self.reg["affect_tests"]["pass"],
+                        self.reg["affect_tests"]["disclosed_finding"])
         self.assertTrue(self.reg["pass"])
 
 

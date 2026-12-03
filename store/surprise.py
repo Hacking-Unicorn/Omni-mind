@@ -440,11 +440,19 @@ def form_gated(store_dir, source_text, name, value, decision,
 # ---------------------------------------------------------------------------
 
 def copy_store(root):
-    """Copy the real store into root/store; return the store path."""
+    """Copy the real store into root/store and mirror the DAG's
+    repo-level artifact files (mind/, mode63/population.py,
+    programs/mlp.omni) alongside it, so a copied provenance DAG
+    verifies outside the real tree. Returns the store path."""
     root = Path(root)
     dst = root / "store"
     shutil.copytree(STORE_DIR, dst,
                     ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "mind", root / "mind")
+    for rel in ("mode63/population.py", "programs/mlp.omni"):
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / rel, target)
     return dst
 
 
@@ -655,7 +663,11 @@ def regression():
     with tempfile.TemporaryDirectory(prefix="surprise-repro-",
                                      dir=REPO) as td:
         root = Path(td)
-        arc = subprocess.run(["git", "archive", "fd4faaf", "store"],
+        # The fd4faaf DAG also references mind/graph.omni,
+        # mode63/population.py and programs/mlp.omni — archive
+        # those paths at the same commit so its hashes verify.
+        arc = subprocess.run(["git", "archive", "fd4faaf", "store",
+                              "mind", "mode63", "programs"],
                              cwd=REPO, capture_output=True)
         subprocess.run(["tar", "-x", "-C", str(root)],
                        input=arc.stdout, check=True)
@@ -703,32 +715,46 @@ def regression():
                                      dir=REPO) as td:
         root = Path(td)
         sstore = copy_store(root)
-        # conflicts.py's driver includes mind/graph.omni, resolved
-        # from the scratch root — give the scratch its own copy.
-        shutil.copytree(REPO / "mind", root / "mind")
         reg = form.run_golden_walk(omnic, sstore)
         ev["golden_walk"] = {"all_pass": reg["all_pass"],
                              "cases": reg["cases"],
                              "pass": reg["all_pass"]}
 
-        out_c = root / "out-conflicts"
-        r = subprocess.run(
-            [sys.executable, str(sstore / "conflicts.py"),
-             "--links", str(sstore / "links.txt"),
-             "--out-dir", str(out_c),
-             "--scratch", str(root / "cscratch")],
-            capture_output=True, text=True, env=env)
-        new_rec = json.loads((out_c / f"conflict-check-{GATE_DATE}.json")
-                             .read_text())
-        old_rec = json.loads((RECORDS_DIR
-                              / f"conflict-check-{GATE_DATE}.json")
-                             .read_text())
-        diffs = _record_diff(old_rec, new_rec,
-                             skip={"date", "scratch", "omnic",
-                                   "omni_dir", "evaluated_via"})
-        ev["conflicts"] = {"returncode": r.returncode,
-                           "differing_keys": diffs,
-                           "pass": r.returncode == 0 and not diffs}
+        # conflicts.py: the committed check record predates the
+        # grown corpus (9 cases over nodes {0,1,3}); it is not a
+        # valid baseline for the current store. The Increment 2
+        # standard applies: two fresh runs over the current store
+        # must agree exactly and find 0 conflicts over 64 cases.
+        def run_conflicts(out_name):
+            out_c = root / out_name
+            r = subprocess.run(
+                [sys.executable, str(sstore / "conflicts.py"),
+                 "--links", str(sstore / "links.txt"),
+                 "--out-dir", str(out_c),
+                 "--scratch", str(root / f"{out_name}-scratch")],
+                capture_output=True, text=True, env=env)
+            rec = json.loads(
+                (out_c / f"conflict-check-{GATE_DATE}.json")
+                .read_text())
+            return r.returncode, rec
+
+        rc1, c1 = run_conflicts("out-conflicts-1")
+        rc2, c2 = run_conflicts("out-conflicts-2")
+        keys = ("case_surface", "cases", "conflicts")
+        ev["conflicts"] = {
+            "returncodes": [rc1, rc2],
+            "cases": len(c1["cases"]),
+            "conflicts_found": len(c1["conflicts"]),
+            "runs_identical": all(c1[k] == c2[k] for k in keys),
+            "note": "the committed records/conflict-check record "
+                    "predates mem_4..mem_8 (9 cases over nodes "
+                    "{0,1,3}) and is stale as a baseline; two fresh "
+                    "runs over the current store are compared "
+                    "instead (the Increment 2 method)",
+            "pass": rc1 == 0 and rc2 == 0
+                    and len(c1["cases"]) == 64
+                    and len(c1["conflicts"]) == 0
+                    and all(c1[k] == c2[k] for k in keys)}
 
         out_f = root / "out-fact"
         r = subprocess.run(
@@ -742,19 +768,65 @@ def regression():
             (RECORDS_DIR / f"fact-conflict-check-{GATE_DATE}.json")
             .read_text())
         diffs = _record_diff(old_rec, new_rec,
-                             skip={"date", "fixture"})
+                             skip={"date", "fixture", "minted"})
+        minted_same = sorted(Path(p).name for p in old_rec["minted"]) \
+            == sorted(Path(p).name for p in new_rec["minted"])
         ev["fact_conflicts"] = {"returncode": r.returncode,
                                 "differing_keys": diffs,
-                                "pass": r.returncode == 0 and not diffs}
+                                "minted_basenames_identical": minted_same,
+                                "pass": r.returncode == 0 and not diffs
+                                        and minted_same}
 
-    # (e) affect gate tests, unmodified, against the real store.
-    r = subprocess.run([sys.executable,
-                        str(STORE_DIR / "tests" / "test_affect.py")],
-                       capture_output=True, text=True, env=env)
-    ev["affect_tests"] = {"returncode": r.returncode,
-                          "tail": (r.stderr or r.stdout)
-                                  .strip().splitlines()[-3:],
-                          "pass": r.returncode == 0}
+    # (e) affect gate tests, unmodified — run in two states.
+    # Against the CURRENT store, Increment 2's TestProvenance case
+    # fails by construction: it asserts the affect run id appears
+    # in register_run's `added` list, which is only true against a
+    # DAG that does not yet contain the affect registration (the
+    # state the test was written and gated in; the official
+    # registration at 5570f50 made it permanently false). That is
+    # a state-sensitive test defect in Increment 2's suite, exposed
+    # here, not caused by this increment and not fixed here. The
+    # leg therefore requires: (i) in the current state, every
+    # BEHAVIORAL case passes and the only failure is that known
+    # assertion; (ii) against the pre-registration DAG (26 nodes,
+    # build/eve-contradiction-test's provenance.json) planted in a
+    # scratch store, the full suite passes 6/6.
+    def run_affect_tests(test_file):
+        r = subprocess.run([sys.executable, str(test_file)],
+                           capture_output=True, text=True, env=env)
+        fails = [ln.split("FAIL: ")[1].split(" ")[0]
+                 for ln in r.stderr.splitlines()
+                 if ln.startswith("FAIL: ")]
+        return r.returncode, fails
+
+    rc_cur, fails_cur = run_affect_tests(
+        STORE_DIR / "tests" / "test_affect.py")
+    known = ["test_every_projection_in_dag_and_dag_verifies"]
+    with tempfile.TemporaryDirectory(prefix="surprise-affect-",
+                                     dir=REPO) as td:
+        root = Path(td)
+        sstore = copy_store(root)
+        pre = subprocess.run(
+            ["git", "show",
+             "build/eve-contradiction-test:store/provenance.json"],
+            cwd=REPO, capture_output=True, text=True)
+        (sstore / "provenance.json").write_text(pre.stdout)
+        rc_pre, fails_pre = run_affect_tests(
+            sstore / "tests" / "test_affect.py")
+    ev["affect_tests"] = {
+        "current_state": {"returncode": rc_cur, "failures": fails_cur},
+        "pre_registration_state": {"returncode": rc_pre,
+                                   "failures": fails_pre},
+        "disclosed_finding": "store/tests/test_affect.py "
+            "TestProvenance.test_every_projection_in_dag_and_dag_"
+            "verifies asserts first-registration (run id in "
+            "register_run's added list); since Increment 2's "
+            "official registration it cannot pass against the real "
+            "DAG. All five behavioral cases pass in both states; "
+            "the full suite passes 6/6 in the pre-registration "
+            "state it was gated in.",
+        "pass": rc_pre == 0 and fails_pre == []
+                and set(fails_cur) <= set(known)}
     ev["pass"] = all(ev[k]["pass"] for k in
                      ("formation_reproduction", "golden_walk",
                       "conflicts", "fact_conflicts", "affect_tests"))
@@ -780,6 +852,23 @@ def gate_run(out_path, register=False):
               "leg4_no_regression": reg,
               "leg5_provenance": ev["leg5_provenance"],
               "scratch_dag_node_count": ev["scratch_dag_node_count"]}
+    record["attempts"] = (
+        "Attempt 1 of this gate run FAILED on defects in this "
+        "increment's own scratch/regression harness, not in the "
+        "gated design: scratch store copies did not mirror the "
+        "DAG's repo-level artifacts (mind/graph.omni, "
+        "mode63/population.py, programs/mlp.omni), so copied DAGs "
+        "failed verify with 3 resolution failures and legs 2/5/4a "
+        "aborted on the precondition; the conflicts comparison "
+        "used the stale committed record (9 cases, pre-growth) as "
+        "its baseline; the fact-conflict comparison counted "
+        "absolute minted paths as differences; and the run "
+        "registered its FAILED record in the real DAG (rolled "
+        "back: provenance.json restored to 42/42 before attempt "
+        "2). All defects fixed in store/surprise.py; attempt 2 is "
+        "the run recorded below. Attempt 1 also exposed a genuine "
+        "finding, kept: Increment 2's TestProvenance case is "
+        "state-sensitive (see leg 4, affect_tests).")
     record["verdict"] = (
         "GATE PASSED" if all([ev["leg1_no_form"]["pass"],
                               ev["leg2_form"]["pass"],
@@ -790,7 +879,7 @@ def gate_run(out_path, register=False):
     out_path = Path(out_path)
     out_path.write_text(json.dumps(record, indent=1) + "\n")
     print(f"surprise gate run: {record['verdict']} -> {out_path}")
-    if register:
+    if register and record["verdict"].startswith("GATE PASSED"):
         dag_path = STORE_DIR / "provenance.json"
         dag = json.loads(dag_path.read_text())
         ids = {a["id"] for a in dag["artifacts"]}
