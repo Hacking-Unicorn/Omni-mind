@@ -429,6 +429,54 @@
     "tool": "store/form.py"
    },
    "sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4"
+  },
+  {
+   "artifact": {
+    "embedded_source_in": "store/distill-run-2026-12-03-grown.json",
+    "field": "candidate.abstraction.source"
+   },
+   "id": "pack_mem-candidate-grown",
+   "kind": "distill-candidate",
+   "note": "Least general generalization of mem_0 + mem_1 with mem_3..mem_8 as further instances (Stitch anti-unification, one hole: value 42/99/7/50/10/20/30/40). ADOPTED by the gate (+1) on the grown corpus; the consolidation itself is not landed by the gate script and awaits a separate act.",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6",
+    "mem_7",
+    "mem_8"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "phase-3-distill-run-2-grown-corpus",
+    "tool": "store/distill.py"
+   },
+   "sha256": "7a712fb04c88c76bca5c6c078bd3c039dc6f861d65e11ab4238bf6b06984740a"
+  },
+  {
+   "artifact": {
+    "file": "store/distill-run-2026-12-03-grown.json"
+   },
+   "id": "distill-run-2026-12-03-grown",
+   "kind": "verdict-record",
+   "parents": [
+    "pack_mem-candidate-grown"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "phase-3-distill-run-2-grown-corpus",
+    "tool": "store/distill.py"
+   },
+   "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+   "verdict": {
+    "delta_mdl_nats": 55.45,
+    "gate": "delta-MDL",
+    "reading": "ADOPT",
+    "soundness": "PASS (100%)",
+    "trit": 1
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

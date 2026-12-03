@@ -108,6 +108,21 @@ anti-unifying `mem_0` + `mem_1` (+ `mem_3` as instance) gives
 **ΔMDL = −388.16 nats** (165 → 200 tokens) — **REJECTED**; the
 memories above are the pre-distill originals, unchanged.
 
+Second run (2026-12-03, `distill-run-2026-12-03-grown.json`):
+the same gate, unchanged, over the grown 8-instance corpus
+(`mem_0` + `mem_1`, instances `mem_3`–`mem_8`). **ΔMDL =
++55.45 nats** (440 → 435 tokens), soundness passed in full,
+golden_walk regression 0-diff — **ADOPTED (+1)**. The gate's
+measured decomposition: the abstraction costs 59 tokens fixed
+and each instance saves 8 (55 → 47), so breakeven is 8
+instances — at 7 the same run measures −33.27 nats (rejected).
+The compiled-words secondary accounting still grows
+(496 → 752: the include compiles the abstraction into every
+program); the gate's Test 1 is the token-stream ΔMDL by design.
+Per the gate's own discipline the verdict is recorded, not
+landed: the store still holds the eight originals, and rewriting
+them onto `pack_mem` is a separate act.
+
 ## Formation (`form.py`)
 
 The learn → ADOPT → store path, completed host-side. `learn.omni`
