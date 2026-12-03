@@ -739,7 +739,13 @@ def verify_program(src_text, cases, sim_fn, theta, routes=ROUTES,
     with the simulation's (y, clamped score) on every case.
     Returns a per-route report."""
     tmp = Path(tmpdir) if tmpdir else Path("/tmp")
-    src = tmp / "neurongrowth_verify.omni"
+    # Unique path per process AND per source text: a fixed name
+    # here once let two concurrent verification processes swap
+    # files mid-batch (see the results report §4 disclosure).
+    import hashlib
+    import os as _os
+    tag = hashlib.sha256(src_text.encode()).hexdigest()[:10]
+    src = tmp / f"neurongrowth_verify_{_os.getpid()}_{tag}.omni"
     src.write_text(src_text)
     report = {}
     for route in routes:
