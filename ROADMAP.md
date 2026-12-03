@@ -62,6 +62,25 @@ plan, kept as the record of what was asked.
 
 ## Phase 3 — Distill for real
 
+**Status:** opened 2026-12-03 — the reliability gate was met on its
+original terms (population v5, 30/30 + holdout 28/30), and the
+admission gate is built as `store/distill.py` (Stitch
+anti-unification + ΔMDL / soundness checklist, host-side, following
+the repo's host-side pattern; the in-Omni `distill.omni` stub has
+no AST access in the v0.1 substrate and remains a stub). First
+calibration run (2026-12-03, record:
+`store/distill-run-2026-12-03.json`): anti-unifying `mem_0` +
+`mem_1` (with `mem_3` as third instance) yields the one-variable
+LGG `pack_mem(value, ctx) = (value + 100) * 10 + (1 + 1) + ctx * 0`;
+the candidate **passed soundness** (every rewritten program
+verifies, goldens reproduced, golden_walk 6/6) but was
+**rejected on ΔMDL: −388.16 nats** against the > 4 gate (stored
+token stream 165 → 200; compiled words 186 → 322) — on a
+three-program corpus the abstraction file's fixed overhead
+exceeds the body saving. Verdict −1 (reject), retained as a
+signal per the design; the store is unchanged. The bullets below
+are the original plan, kept as the record of what was asked.
+
 **Goal:** replace the `distill.omni` stub (currently identity) with real consolidation.
 
 - **Stitch anti-unification.** Given two program ASTs, find their least general generalization by replacing differing subtrees with fresh λ-bound variables.

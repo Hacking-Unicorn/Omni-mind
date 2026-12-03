@@ -1,0 +1,656 @@
+#!/usr/bin/env python3
+"""Phase 3 distill — Stitch anti-unification + the admission gate.
+
+Implements the Phase 3 admission checklist (design brief
+~/workspace/omni-mind-phase3-design-brief-2026-12-03.md SS2) against
+the Phase 1 store corpus:
+
+  1. Freeze the corpus (store/memories/mem_*.omni), snapshot by
+     SHA-256 content hash.
+  2. Anti-unify a pair of memory programs (top-down syntactic
+     anti-unification over the body-expression ASTs): the least
+     general generalization, differing subtrees replaced by fresh
+     variables. Extra memories are checked as instances of the LGG.
+  3. Generate the candidate: one abstraction program (the LGG as a
+     function) + every instantiating memory rewritten to call it.
+  4. Test 1 (compression): DL measured on the stored token stream
+     (comments stripped), one token = one word, 1 word = 16 bits,
+     DL(nats) = tokens * 16 * ln 2. Pass iff dMDL > 4 nats, where
+     dMDL = DL(before) - DL(after, abstraction included).
+     The compiled .omni_bc word counts are measured and recorded
+     as a secondary accounting.
+  5. Test 2 (soundness): EVERY rewritten program (and the
+     abstraction) must verify (`omnic compile`, exit 0) and
+     reproduce its golden packed output under `omnic run`; the
+     store golden_walk regression set must run 0-diff through
+     run_store.sh against the rewritten store.
+  6. Verdict trit: +1 adopt iff both tests pass; -1 reject with
+     the failing gate and its witness recorded. The candidate is
+     generated and measured in a scratch directory; the store is
+     only modified on adoption (this script never writes to the
+     store itself — adoption is the caller's act, on a +1 record).
+
+What existed before this script: mind/distill.omni, an in-Omni
+identity stub (no AST access exists in the v0.1 substrate, so the
+gate cannot live there), and no Stitch / MDL code anywhere in the
+repo. This host-side driver is the smallest faithful version of
+the designed machinery, following the repo's host-side pattern
+(tuner.py, population.py, run_store.sh).
+
+Usage:
+  python3 distill.py --pair mem_0 mem_1 [--instance mem_3] \
+      [--work DIR] [--out record.json]
+
+Environment (same convention as run_store.sh):
+  OMNIC    : omnic binary. Default: the Pure build at
+             ~/workspace/omni-w2-judge/build/pure-bin/omnic_pure.elf
+  OMNI_DIR : Omni checkout containing pure/. Default:
+             ~/workspace/omni-w2-judge
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STORE_DIR = Path(__file__).resolve().parent
+MEM_DIR = STORE_DIR / "memories"
+
+DEFAULT_OMNIC = str(Path.home() / "workspace" / "omni-w2-judge" /
+                    "build" / "pure-bin" / "omnic_pure.elf")
+DEFAULT_OMNI_DIR = str(Path.home() / "workspace" / "omni-w2-judge")
+
+BITS_PER_WORD = 16
+NATS_PER_WORD = BITS_PER_WORD * math.log(2)
+DELTA_MDL_GATE = 4.0  # nats; pass iff dMDL strictly greater
+
+# ---------------------------------------------------------------------------
+# Lexer — the stored token stream (comments stripped). Every lexeme the
+# Omni lexer would emit counts once: identifiers/keywords, integer
+# literals, string literals, and each punctuation/operator character
+# group (`->` is one lexeme; `#`, `[`, `]`, `(`, `)`, `{`, `}`, `,`,
+# `;`, `:` are one each).
+# ---------------------------------------------------------------------------
+
+TOKEN_RE = re.compile(r"""
+    (?P<string>"[^"\n]*")
+  | (?P<arrow>->)
+  | (?P<int>[0-9]+)
+  | (?P<ident>[A-Za-z_][A-Za-z0-9_]*)
+  | (?P<sym>[#\[\](){}.,;:+*/%=<>!&|-])
+""", re.VERBOSE)
+
+
+def strip_comments(text):
+    out = []
+    for line in text.splitlines():
+        i = line.find("//")
+        if i >= 0:
+            # naive but exact for this corpus: no string literal
+            # in any stored program contains '//'
+            line = line[:i]
+        out.append(line)
+    return "\n".join(out)
+
+
+def tokenize(text):
+    toks = []
+    pos = 0
+    code = strip_comments(text)
+    while pos < len(code):
+        if code[pos].isspace():
+            pos += 1
+            continue
+        m = TOKEN_RE.match(code, pos)
+        if not m:
+            raise ValueError(f"lexer: unexpected character {code[pos]!r}")
+        toks.append(m.group(0))
+        pos = m.end()
+    return toks
+
+
+# ---------------------------------------------------------------------------
+# Parser — the expression/statement subset the stored programs use:
+# attributes, one or more fn definitions whose bodies are a single
+# `return <expr>;`, includes. Expressions: integer literals,
+# identifiers, calls, parentheses, binary + - * /. Anything outside
+# the subset fails loudly (the tuner.py template-drift discipline).
+# ---------------------------------------------------------------------------
+
+class Parser:
+    def __init__(self, toks):
+        self.toks = toks
+        self.i = 0
+
+    def peek(self):
+        return self.toks[self.i] if self.i < len(self.toks) else None
+
+    def next(self):
+        t = self.toks[self.i]
+        self.i += 1
+        return t
+
+    def expect(self, t):
+        got = self.next()
+        if got != t:
+            raise ValueError(f"parser: expected {t!r}, got {got!r}")
+
+    def parse_file(self):
+        includes = []
+        fns = []
+        while self.peek() is not None:
+            if self.peek() == "include":
+                self.next()
+                inc = self.next()
+                if not (inc.startswith('"') and inc.endswith('"')):
+                    raise ValueError("parser: include expects a string")
+                includes.append(inc[1:-1])
+                self.expect(";")
+            elif self.peek() == "#":
+                attrs = self.parse_attrs()
+                fns.append(self.parse_fn(attrs))
+            elif self.peek() == "fn":
+                fns.append(self.parse_fn([]))
+            else:
+                raise ValueError(f"parser: unexpected top-level "
+                                 f"token {self.peek()!r}")
+        return {"includes": includes, "fns": fns}
+
+    def parse_attrs(self):
+        attrs = []
+        while self.peek() == "#":
+            self.next()
+            self.expect("[")
+            name = self.next()
+            args = []
+            if self.peek() == "(":
+                self.next()
+                while self.peek() != ")":
+                    args.append(self.next())
+                    if self.peek() == ",":
+                        self.next()
+                self.expect(")")
+            self.expect("]")
+            attrs.append((name, args))
+        return attrs
+
+    def parse_fn(self, attrs):
+        self.expect("fn")
+        name = self.next()
+        self.expect("(")
+        params = []
+        while self.peek() != ")":
+            pname = self.next()
+            self.expect(":")
+            pty = self.next()
+            params.append((pname, pty))
+            if self.peek() == ",":
+                self.next()
+        self.expect(")")
+        self.expect("->")
+        rty = self.next()
+        self.expect("{")
+        self.expect("return")
+        body = self.parse_expr()
+        self.expect(";")
+        self.expect("}")
+        return {"attrs": attrs, "name": name, "params": params,
+                "ret": rty, "body": body}
+
+    def parse_expr(self):
+        node = self.parse_term()
+        while self.peek() in ("+", "-"):
+            op = self.next()
+            rhs = self.parse_term()
+            node = ("bin", op, node, rhs)
+        return node
+
+    def parse_term(self):
+        node = self.parse_factor()
+        while self.peek() in ("*", "/"):
+            op = self.next()
+            rhs = self.parse_factor()
+            node = ("bin", op, node, rhs)
+        return node
+
+    def parse_factor(self):
+        t = self.next()
+        if t == "(":
+            node = self.parse_expr()
+            self.expect(")")
+            return node
+        if t == "-":
+            sub = self.parse_factor()
+            if sub[0] == "num":
+                return ("num", -sub[1])
+            return ("bin", "-", ("num", 0), sub)
+        if re.fullmatch(r"[0-9]+", t):
+            return ("num", int(t))
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t):
+            if self.peek() == "(":
+                self.next()
+                args = []
+                while self.peek() != ")":
+                    args.append(self.parse_expr())
+                    if self.peek() == ",":
+                        self.next()
+                self.expect(")")
+                return ("call", t, args)
+            return ("var", t)
+        raise ValueError(f"parser: unexpected factor token {t!r}")
+
+
+def parse_program(text):
+    return Parser(tokenize(text)).parse_file()
+
+
+# ---------------------------------------------------------------------------
+# Anti-unification (Stitch): least general generalization of two ASTs.
+# AST nodes: ("num", v) ("var", name) ("bin", op, l, r)
+#            ("call", name, [args]) and, in an LGG, ("hole", k).
+# ---------------------------------------------------------------------------
+
+def anti_unify(a, b, state):
+    if a == b:
+        return a
+    if a[0] == "bin" and b[0] == "bin" and a[1] == b[1]:
+        return ("bin", a[1],
+                anti_unify(a[2], b[2], state),
+                anti_unify(a[3], b[3], state))
+    if a[0] == "call" and b[0] == "call" and a[1] == b[1] \
+            and len(a[2]) == len(b[2]):
+        return ("call", a[1],
+                [anti_unify(x, y, state) for x, y in zip(a[2], b[2])])
+    key = (a, b)
+    if key not in state["holes"]:
+        state["holes"][key] = len(state["holes"])
+    return ("hole", state["holes"][key])
+
+
+def match_lgg(lgg, ast, env):
+    """Match an LGG against a concrete AST; env maps hole -> subtree.
+    Returns True iff ast is an instance of lgg under env."""
+    if lgg[0] == "hole":
+        if lgg[1] in env:
+            return env[lgg[1]] == ast
+        env[lgg[1]] = ast
+        return True
+    if lgg[0] != ast[0]:
+        return False
+    if lgg[0] == "num":
+        return lgg[1] == ast[1]
+    if lgg[0] == "var":
+        return lgg[1] == ast[1]
+    if lgg[0] == "bin":
+        return lgg[1] == ast[1] and match_lgg(lgg[2], ast[2], env) \
+            and match_lgg(lgg[3], ast[3], env)
+    if lgg[0] == "call":
+        return lgg[1] == ast[1] and len(lgg[2]) == len(ast[2]) and \
+            all(match_lgg(x, y, env) for x, y in zip(lgg[2], ast[2]))
+    return False
+
+
+def free_vars(ast, acc):
+    if ast[0] == "var":
+        acc.add(ast[1])
+    elif ast[0] == "bin":
+        free_vars(ast[2], acc)
+        free_vars(ast[3], acc)
+    elif ast[0] == "call":
+        for x in ast[2]:
+            free_vars(x, acc)
+    return acc
+
+
+# ---------------------------------------------------------------------------
+# Emitter — precedence-aware minimal parentheses (the corpus's style).
+# ---------------------------------------------------------------------------
+
+PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
+
+
+def emit(ast, hole_names):
+    if ast[0] == "num":
+        return str(ast[1])
+    if ast[0] == "var":
+        return ast[1]
+    if ast[0] == "hole":
+        return hole_names[ast[1]]
+    if ast[0] == "call":
+        return ast[1] + "(" + ", ".join(emit(x, hole_names)
+                                        for x in ast[2]) + ")"
+    if ast[0] == "bin":
+        op = ast[1]
+        left = emit(ast[2], hole_names)
+        right = emit(ast[3], hole_names)
+        if ast[2][0] == "bin" and PREC[ast[2][1]] < PREC[op]:
+            left = "(" + left + ")"
+        if ast[3][0] == "bin" and PREC[ast[3][1]] <= PREC[op]:
+            # Equal precedence on the right is always parenthesized:
+            # the emitted text must re-parse to the same AST (and
+            # the corpus's own style writes `(1 + 1)` explicitly).
+            right = "(" + right + ")"
+        return f"{left} {op} {right}"
+    raise ValueError(f"emit: unknown node {ast[0]!r}")
+
+
+def emit_subst(ast, lgg_holes):
+    """Emit a concrete subtree found as a hole substitution."""
+    return emit(ast, {})
+
+
+# ---------------------------------------------------------------------------
+# omnic routes
+# ---------------------------------------------------------------------------
+
+class Omnic:
+    def __init__(self):
+        self.bin = os.environ.get("OMNIC", DEFAULT_OMNIC)
+        self.dir = os.environ.get("OMNI_DIR", DEFAULT_OMNI_DIR)
+
+    def compile(self, src, out_bc):
+        r = subprocess.run([self.bin, "compile", str(src), str(out_bc)],
+                           cwd=self.dir, capture_output=True, text=True)
+        words = None
+        if Path(out_bc).exists():
+            words = Path(out_bc).stat().st_size // 2
+        return {"exit": r.returncode, "bc_words": words,
+                "stderr": r.stderr.strip()}
+
+    def run(self, src, arg):
+        r = subprocess.run([self.bin, "run", str(src), str(arg)],
+                           cwd=self.dir, capture_output=True, text=True)
+        m = re.search(r"Int\((-?[0-9]+)\)", r.stdout)
+        return {"exit": r.returncode,
+                "value": int(m.group(1)) if m else None,
+                "stdout": r.stdout.strip(),
+                "stderr": r.stderr.strip()}
+
+
+def sha256_file(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# The gate run
+# ---------------------------------------------------------------------------
+
+def header_block(text):
+    """The leading // comment block of a source file, verbatim."""
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("//") or line.strip() == "":
+            lines.append(line)
+        else:
+            break
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pair", nargs=2, required=True,
+                    metavar="MEM", help="the two memories to anti-unify")
+    ap.add_argument("--instance", nargs="*", default=[],
+                    metavar="MEM", help="further memories checked as "
+                                        "instances of the LGG")
+    ap.add_argument("--abstraction-name", default="pack_mem")
+    ap.add_argument("--work", default=None,
+                    help="scratch dir for the candidate (default: "
+                         "a temp dir under /tmp)")
+    ap.add_argument("--out", default=None, help="record JSON path")
+    args = ap.parse_args()
+
+    omnic = Omnic()
+    work = Path(args.work) if args.work else \
+        Path(f"/tmp/distill-run-{os.getpid()}")
+    cand_dir = work / "candidate"
+    bc_dir = work / "bc"
+    cand_dir.mkdir(parents=True, exist_ok=True)
+    bc_dir.mkdir(parents=True, exist_ok=True)
+
+    record = {"gate": "phase3-distill-admission",
+              "encoding": "stored token stream, comments stripped; "
+                          "1 token = 1 word; 1 word = 16 bits; "
+                          "DL(nats) = tokens * 16 * ln 2",
+              "delta_mdl_gate_nats": DELTA_MDL_GATE,
+              "omnic": omnic.bin, "omni_dir": omnic.dir}
+
+    # -- 1. Freeze the corpus -------------------------------------------
+    mem_files = sorted(MEM_DIR.glob("mem_*.omni"))
+    snapshot = []
+    for f in mem_files:
+        snapshot.append({"name": f.name, "sha256": sha256_file(f),
+                         "tokens": len(tokenize(f.read_text()))})
+    snap_material = "\n".join(f"{s['name']}:{s['sha256']}"
+                              for s in snapshot)
+    record["corpus_snapshot"] = {
+        "files": snapshot,
+        "snapshot_sha256": hashlib.sha256(
+            snap_material.encode()).hexdigest()}
+
+    def load(mem):
+        f = MEM_DIR / f"{mem}.omni"
+        if not f.exists():
+            print(f"distill: no such memory file: {f}", file=sys.stderr)
+            return None
+        text = f.read_text()
+        return {"id": mem, "file": f, "text": text,
+                "prog": parse_program(text)}
+
+    pair = [load(m) for m in args.pair]
+    extras = [load(m) for m in args.instance]
+    if any(x is None for x in pair + extras):
+        return 2
+
+    for m in pair + extras:
+        fns = m["prog"]["fns"]
+        if len(fns) != 1 or fns[0]["name"] != "main":
+            print(f"distill: {m['id']} is not a single-main program; "
+                  f"outside this driver's subset", file=sys.stderr)
+            return 2
+        m["fn"] = fns[0]
+
+    # -- 2. Anti-unify the pair; check the instances --------------------
+    state = {"holes": {}}
+    lgg = anti_unify(pair[0]["fn"]["body"], pair[1]["fn"]["body"], state)
+    hole_subs = {}
+    for (a, b), k in state["holes"].items():
+        hole_subs[k] = (a, b)
+    n_holes = len(state["holes"])
+    hole_names = {k: (f"value{k}" if n_holes > 1 else "value")
+                  for k in range(n_holes)}
+
+    instances = []
+    ok = True
+    for m in pair + extras:
+        env = {}
+        if not match_lgg(lgg, m["fn"]["body"], env):
+            ok = False
+        instances.append({"id": m["id"], "instance": ok,
+                            "substitution": {hole_names[k]:
+                                             emit_subst(v, None)
+                                             for k, v in env.items()}})
+        if not ok:
+            break
+    record["anti_unification"] = {
+        "pair": args.pair,
+        "lgg_body": emit(lgg, hole_names),
+        "holes": n_holes,
+        "instances": instances}
+    if not ok:
+        record["verdict"] = -1
+        record["verdict_reason"] = "an instance does not match the LGG"
+        finish(record, args)
+        return 1
+
+    # Free identifiers of the LGG (e.g. ctx) become trailing params.
+    fv = sorted(free_vars(lgg, set()))
+    abs_params = [(hole_names[k], "i64") for k in range(n_holes)] + \
+                 [(v, "i64") for v in fv]
+    abs_name = args.abstraction_name
+
+    def call_for(m):
+        env = {}
+        match_lgg(lgg, m["fn"]["body"], env)
+        call_args = [emit_subst(env[k], None) for k in range(n_holes)] \
+            + fv
+        return f"{abs_name}({', '.join(call_args)})"
+
+    # -- 3. Generate the candidate --------------------------------------
+    attr_block = "\n".join(
+        "#[" + name + ("(" + ", ".join(a) + ")" if a else "") + "]"
+        for name, a in pair[0]["fn"]["attrs"])
+    abs_src = (
+        "// " + "=" * 78 + "\n"
+        f"// {abs_name.upper()} — distilled abstraction (Phase 3 distill "
+        "candidate,\n"
+        "// 2026-12-03). Least general generalization of "
+        + " + ".join(args.pair)
+        + (" + ".join([""] + args.instance) if args.instance else "")
+        + ",\n"
+        "// produced by store/distill.py (Stitch anti-unification).\n"
+        "// Admission is decided by the gate record, not by this file.\n"
+        "// " + "=" * 78 + "\n\n"
+        + attr_block + "\n"
+        f"fn {abs_name}({', '.join(p + ': ' + t for p, t in abs_params)})"
+        f" -> i64 {{\n"
+        f"    return {emit(lgg, hole_names)};\n"
+        "}\n")
+    abs_file = cand_dir / f"{abs_name}.omni"
+    abs_file.write_text(abs_src)
+
+    rewritten = []
+    for m in pair + extras:
+        note = ("// DISTILL CANDIDATE (Phase 3, 2026-12-03): body "
+                f"rewritten to call {abs_name} —\n"
+                f"// distilled-from {args.pair[0]} + {args.pair[1]}"
+                + (f" + {' + '.join(args.instance)}"
+                   if args.instance else "")
+                + " via store/distill.py.\n")
+        src = (header_block(m["text"]) + "\n" + note
+               + f'include "{abs_name}.omni";\n\n'
+               + attr_block + "\n"
+               f"fn main(ctx: i64) -> i64 {{\n"
+               f"    return {call_for(m)};\n"
+               "}\n")
+        f = cand_dir / f"{m['id']}.omni"
+        f.write_text(src)
+        rewritten.append({"id": m["id"], "file": str(f), "source": src})
+    record["candidate"] = {"abstraction": {"name": abs_name,
+                                           "file": str(abs_file),
+                                           "source": abs_src},
+                           "rewritten": rewritten}
+
+    # -- 4. Test 1: dMDL --------------------------------------------------
+    rewrite_names = {f"{m['id']}.omni" for m in pair + extras}
+    tokens_before = sum(s["tokens"] for s in snapshot)
+    untouched = sum(s["tokens"] for s in snapshot
+                    if s["name"] not in rewrite_names)
+    tokens_after = untouched + len(tokenize(abs_src)) + \
+        sum(len(tokenize(r["source"])) for r in rewritten)
+    record["mdl_rewrite_set"] = sorted(rewrite_names)
+    dl_before = tokens_before * NATS_PER_WORD
+    dl_after = tokens_after * NATS_PER_WORD
+    dmdl = dl_before - dl_after
+    record["mdl"] = {"tokens_before": tokens_before,
+                     "tokens_after": tokens_after,
+                     "dl_before_nats": dl_before,
+                     "dl_after_nats": dl_after,
+                     "delta_mdl_nats": dmdl,
+                     "test1_pass": dmdl > DELTA_MDL_GATE}
+
+    # -- 5. Test 2: verifier soundness + behavior -------------------------
+    # Baseline leg: the originals verify and produce their goldens.
+    golden_packed = {}
+    baseline = []
+    for m in pair + extras:
+        c = omnic.compile(m["file"], bc_dir / f"orig_{m['id']}.omni_bc")
+        r = omnic.run(m["file"], 0)
+        golden_packed[m["id"]] = r["value"]
+        baseline.append({"id": m["id"], "compile": c, "run": r})
+    record["baseline_originals"] = baseline
+
+    checks = []
+    abs_c = omnic.compile(abs_file, bc_dir / f"{abs_name}.omni_bc")
+    checks.append({"program": abs_name, "kind": "abstraction",
+                   "compile": abs_c, "run": None,
+                   "pass": abs_c["exit"] == 0})
+    for m, r in zip(pair + extras, rewritten):
+        c = omnic.compile(r["file"], bc_dir / f"new_{m['id']}.omni_bc")
+        run = omnic.run(r["file"], 0)
+        checks.append({"program": m["id"], "kind": "rewritten",
+                       "compile": c, "run": run,
+                       "expected_packed": golden_packed[m["id"]],
+                       "pass": c["exit"] == 0
+                       and run["value"] == golden_packed[m["id"]]})
+    record["soundness"] = {"checks": checks,
+                           "all_pass": all(c["pass"] for c in checks)}
+    record["mdl"]["bc_words_before"] = sum(
+        b["compile"]["bc_words"] or 0 for b in baseline)
+    record["mdl"]["bc_words_after"] = sum(
+        c["compile"]["bc_words"] or 0 for c in checks)
+
+    # Regression: golden_walk set through run_store.sh, candidate store.
+    reg_dir = work / "store"
+    if reg_dir.exists():
+        shutil.rmtree(reg_dir)
+    shutil.copytree(STORE_DIR, reg_dir,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    for r in rewritten:
+        shutil.copy(r["file"], reg_dir / "memories" /
+                    f"{r['id']}.omni")
+    shutil.copy(abs_file, reg_dir / "memories" / f"{abs_name}.omni")
+    cases = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),
+             ("0", "1", 99), ("2", "10", 0), ("3", "0", 7)]
+    env = dict(os.environ, OMNIC=omnic.bin, OMNI_DIR=omnic.dir)
+    reg = []
+    for start, fuel, want in cases:
+        r = subprocess.run(["bash", str(reg_dir / "run_store.sh"),
+                            start, fuel],
+                           capture_output=True, text=True, env=env)
+        got = int(r.stdout.strip()) if r.stdout.strip().lstrip("-") \
+            .isdigit() else None
+        reg.append({"start": start, "fuel": fuel, "expected": want,
+                    "got": got, "pass": got == want})
+    record["regression_golden_walk"] = {
+        "cases": reg, "all_pass": all(c["pass"] for c in reg)}
+
+    # -- 6. Verdict --------------------------------------------------------
+    test2 = record["soundness"]["all_pass"] and \
+        record["regression_golden_walk"]["all_pass"]
+    record["test2_pass"] = test2
+    if record["mdl"]["test1_pass"] and test2:
+        record["verdict"] = 1
+        record["verdict_reason"] = "ADOPT: dMDL > 4 nats and 100% " \
+                                   "verifier soundness, regression 0-diff"
+    else:
+        record["verdict"] = -1
+        failed = []
+        if not record["mdl"]["test1_pass"]:
+            failed.append(f"Test 1 (dMDL {dmdl:.2f} nats <= 4)")
+        if not test2:
+            failed.append("Test 2 (soundness/regression)")
+        record["verdict_reason"] = "REJECT: failed " + " and ".join(failed)
+    finish(record, args)
+    v = record["verdict"]
+    print(f"distill: dMDL = {dmdl:.2f} nats "
+          f"(tokens {tokens_before} -> {tokens_after}); "
+          f"soundness {'PASS' if test2 else 'FAIL'}; "
+          f"verdict {'+1 ADOPT' if v == 1 else '-1 REJECT'}")
+    return 0 if v == 1 else 1
+
+
+def finish(record, args):
+    if args.out:
+        Path(args.out).write_text(json.dumps(record, indent=1))
+        print(f"distill: record written to {args.out}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

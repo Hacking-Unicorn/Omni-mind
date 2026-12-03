@@ -85,8 +85,26 @@ as files, so the golden_walk cases — which cover the same behavior
 (activating a preference memory, and a one-hop +1 walk) — are the
 regression in their place.
 
+## Phase 3 — the distill gate (`distill.py`)
+
+Phase 3 opened on 2026-12-03. `distill.py` is the admission gate
+for consolidation over this store: corpus snapshot by SHA-256,
+Stitch anti-unification of a memory pair, ΔMDL measurement on the
+stored token stream (1 token = 1 word = 16 bits), verifier
+re-check (`omnic compile`) and golden re-run of every rewritten
+program, and the `golden_walk` set above as the regression. A
+candidate is generated and measured in a scratch directory; the
+store is modified only on an ADOPT verdict, which this script
+records but never performs itself.
+
+First run (2026-12-03, `distill-run-2026-12-03.json`):
+anti-unifying `mem_0` + `mem_1` (+ `mem_3` as instance) gives
+`pack_mem(value, ctx)`; soundness passed in full, but
+**ΔMDL = −388.16 nats** (165 → 200 tokens) — **REJECTED**; the
+memories above are the pre-distill originals, unchanged.
+
 ## Out of scope
 
-The ledger as a persistent log, `distill` beyond the identity stub,
-Mode 6.3, pack5, and any change to core Omni or to the v0.1 `mind/`
-files. This prototype adds `store/` only.
+The ledger as a persistent log, Mode 6.3, pack5, and any change
+to core Omni or to the v0.1 `mind/` files. This prototype adds
+`store/` only.
