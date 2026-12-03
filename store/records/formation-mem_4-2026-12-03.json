@@ -1,0 +1,111 @@
+{
+ "tool": "store/form.py",
+ "date": "2026-12-03",
+ "kind": "memory-formation",
+ "designed_path": "learn -> ADOPT -> store, completed host-side (kv_put/db_get do not work via run: M3_CODE_9)",
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 12 nodes verified, graph is a DAG"
+ },
+ "candidate": {
+  "id": "mem_4",
+  "value": 50,
+  "name": "formation proof",
+  "index_basis": "max existing index + 1 (mem_3 precedent; node 2 stays unknown)",
+  "sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+  "source": "// ==============================================================================\n// MEM_4 \u2014 Omni-Mind store memory 4 (\"formation proof\") (Phase 1 prototype)\n// ==============================================================================\n//\n// A store memory is a standalone Omni program. Its main(ctx) returns the\n// same packed result mem_activate returns in mind/memory.omni:\n//\n//   (value + 100) * 10 + (confidence + 1)\n//\n//   Memory 0 (\"greeting\") : value 42, confidence +1 -> 1422.\n//   Memory 1 (\"farewell\") : value 99, confidence +1 -> 1992.\n//   Unknown id            : value 0,  confidence 0  -> 1001.\n//\n// The runner (run_store.sh) activates the final node of a walk by running\n// its mem file and unpacking the value as (packed / 10) - 100.\n//\n// ctx is reserved for future context-sensitive activation and is folded\n// in as + ctx * 0, the same convention as mind/memory.omni.\n//\n// Formed 2026-12-03 by store/form.py \u2014 the learn -> ADOPT ->\n// store formation path completed host-side (the storage\n// intrinsics kv_put / db_get still do not work via `run`).\n// Verified before write (format, compile, golden run) and\n// over the store after write (golden_walk regression);\n// recorded in store/records/formation-mem_4-2026-12-03.json\n// and in store/provenance.json. Deliberately NOT linked\n// into the graph (no edges in links.txt), like mem_3, so\n// the v0.1 golden_walk cases are unaffected.\n// ==============================================================================\n\n#[strict]\n#[cap(AI)]\n#[step_budget(24000)]\n#[mem_budget(8192)]\nfn main(ctx: i64) -> i64 {\n    // Memory 4 (\"formation proof\"): value 50, confidence +1.\n    return (50 + 100) * 10 + (1 + 1) + ctx * 0;\n}\n"
+ },
+ "leg_format": {
+  "pass": true,
+  "candidate_value": 50,
+  "reference_value": 42,
+  "tokens": 55,
+  "why": null
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 62,
+  "stderr": ""
+ },
+ "leg_golden": {
+  "expected_packed": 1502,
+  "runs": {
+   "0": {
+    "exit": 0,
+    "value": 1502,
+    "stdout": "Int(1502)",
+    "stderr": ""
+   },
+   "5": {
+    "exit": 0,
+    "value": 1502,
+    "stdout": "Int(1502)",
+    "stderr": ""
+   }
+  }
+ },
+ "leg_written_file": {
+  "compile": {
+   "exit": 0,
+   "bc_words": 62,
+   "stderr": ""
+  },
+  "run": {
+   "exit": 0,
+   "value": 1502,
+   "stdout": "Int(1502)",
+   "stderr": ""
+  }
+ },
+ "leg_regression": {
+  "golden_walk": {
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "all_pass": true
+  },
+  "direct_activation": 50
+ },
+ "verdict": "FORMED"
+}

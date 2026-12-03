@@ -199,6 +199,236 @@
     "conflicts": 0,
     "reading": "the two stored sources agree on every case where either is opinionated; all remaining cases are unknown (0) on both sides"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-mem_4-2026-12-03.json"
+   },
+   "id": "formation-mem_4",
+   "kind": "formation-record",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "ca5873ee5db93416f26d64695ba093f4609456e14fbb1b80eafec095bfe70b51",
+   "verdict": {
+    "reading": "FORMED",
+    "value": 50,
+    "golden_packed": 1502
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/memories/mem_4.omni"
+   },
+   "id": "mem_4",
+   "kind": "memory",
+   "parents": [
+    "formation-mem_4",
+    "mem_0",
+    "mem_1",
+    "mem_3"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2"
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-mem_5-2026-12-03.json"
+   },
+   "id": "formation-mem_5",
+   "kind": "formation-record",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "812f66ce93724bac748a027ed4506d73c52b5609ffade6dc86848f75a6d53064",
+   "verdict": {
+    "reading": "FORMED",
+    "value": 10,
+    "golden_packed": 1102
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/memories/mem_5.omni"
+   },
+   "id": "mem_5",
+   "kind": "memory",
+   "parents": [
+    "formation-mem_5",
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7"
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-mem_6-2026-12-03.json"
+   },
+   "id": "formation-mem_6",
+   "kind": "formation-record",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "6c7eaf939ee45da994054ad73c48fd8ea618484272925f47285585e96d416fec",
+   "verdict": {
+    "reading": "FORMED",
+    "value": 20,
+    "golden_packed": 1202
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/memories/mem_6.omni"
+   },
+   "id": "mem_6",
+   "kind": "memory",
+   "parents": [
+    "formation-mem_6",
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce"
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-mem_7-2026-12-03.json"
+   },
+   "id": "formation-mem_7",
+   "kind": "formation-record",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "a3c9f7988b639964f752b76b787fe037b73d437d4e36ba0da05a639747f1db30",
+   "verdict": {
+    "reading": "FORMED",
+    "value": 30,
+    "golden_packed": 1302
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/memories/mem_7.omni"
+   },
+   "id": "mem_7",
+   "kind": "memory",
+   "parents": [
+    "formation-mem_7",
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021"
+  },
+  {
+   "artifact": {
+    "file": "store/records/formation-mem_8-2026-12-03.json"
+   },
+   "id": "formation-mem_8",
+   "kind": "formation-record",
+   "parents": [
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6",
+    "mem_7"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "5c4196235f94b16168b754307455ca2552ff687149707607faf52dc27fdb3b39",
+   "verdict": {
+    "reading": "FORMED",
+    "value": 40,
+    "golden_packed": 1402
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/memories/mem_8.omni"
+   },
+   "id": "mem_8",
+   "kind": "memory",
+   "parents": [
+    "formation-mem_8",
+    "mem_0",
+    "mem_1",
+    "mem_3",
+    "mem_4",
+    "mem_5",
+    "mem_6",
+    "mem_7"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "memory-formation",
+    "tool": "store/form.py"
+   },
+   "sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4"
   }
  ],
  "format": "omni-mind-provenance/1"

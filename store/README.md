@@ -18,6 +18,11 @@ store/
     mem_0.omni         — memory 0 ("greeting"): value 42, conf +1 -> 1422
     mem_1.omni         — memory 1 ("farewell"): value 99, conf +1 -> 1992
     mem_3.omni         — memory 3 ("persistence proof"): value 7, conf +1 -> 1072
+    mem_4.omni         — memory 4 ("formation proof"): value 50, conf +1 -> 1502
+    mem_5.omni         — memory 5 ("formation proof (2)"): value 10, conf +1 -> 1102
+    mem_6.omni         — memory 6 ("formation proof (3)"): value 20, conf +1 -> 1202
+    mem_7.omni         — memory 7 ("formation proof (4)"): value 30, conf +1 -> 1302
+    mem_8.omni         — memory 8 ("formation proof (5)"): value 40, conf +1 -> 1402
 ```
 
 Each `mem_<id>.omni` is a standalone program. Its `main(ctx)` returns the
@@ -102,6 +107,27 @@ anti-unifying `mem_0` + `mem_1` (+ `mem_3` as instance) gives
 `pack_mem(value, ctx)`; soundness passed in full, but
 **ΔMDL = −388.16 nats** (165 → 200 tokens) — **REJECTED**; the
 memories above are the pre-distill originals, unchanged.
+
+## Formation (`form.py`)
+
+The learn → ADOPT → store path, completed host-side. `learn.omni`
+judges candidates but never stored them — its header defers storing
+to the `kv_put` / `db_get` intrinsics, which still do not work via
+`run` (M3_CODE_9) — and until 2026-12-03 the only formation event
+in the store's history was the implementer hand-authoring the three
+Phase 1 files. `form.py` is the missing leg, in the repo's host-side
+pattern: it constructs a candidate in exactly the family's format
+(surgery on `mem_0` at the positions that vary — title, body
+comment, value literal — machine-proven by anti-unification:
+exactly one hole), then verifies **before** writing (format,
+`omnic compile` at the family's 62 words, golden run at ctx 0 and
+ctx 5), writes, re-verifies in place, appends the provenance
+nodes, and runs the golden_walk regression over the store. Any
+failure rolls the write back. Indices continue above the highest
+existing index (node 2 stays the golden set's unknown); new
+memories are unlinked and store-only, like `mem_3`. First run
+(2026-12-03): mem_4–mem_8 formed (values 50, 10, 20, 30, 40),
+each recorded in `records/formation-mem_<n>-2026-12-03.json`.
 
 ## Provenance (`provenance.json` + `provenance.py`)
 
