@@ -817,6 +817,472 @@
    "verdict": {
     "reading": "GATE PASSED"
    }
+  },
+  {
+   "id": "source-trust-parameters-v1",
+   "kind": "source-trust-parameters",
+   "artifact": {
+    "file": "store/trust-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-increment",
+    "tool": "store/trust.py"
+   },
+   "note": "Event model, impulse magnitudes, consensus rule, and repair-impedance formula for the per-source trust ledger. Design parameters abstracted from Caleb's framework corpus; not measurements of any real-world source.",
+   "sha256": "480c5b736096c7f63d79c5f0cfc681bc39f22c78f99b961479509483873f228f"
+  },
+  {
+   "id": "source-trust-run-2026-12-03",
+   "kind": "source-trust-run-record",
+   "artifact": {
+    "file": "store/records/source-trust-run-2026-12-03.json"
+   },
+   "parents": [
+    "source-trust-parameters-v1",
+    "affect-parameters-v1",
+    "eve-fact-conflict-check-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "24 trust transition(s) over 9 source(s), replayed from store/records/fact-conflict-check-2026-12-03.json",
+   "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0001",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0001.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Character Profile & Companion Spec': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "d9b7c367a0d34e7bd177ec50be84c99be02f968804b309bab45891c72b08e8ea"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0002",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0002.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Complete Personal History, Ancestry & Formative Milestones': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "744d0c4af39fdc51f4189cd0e5e914de4a48f49a862a1eb3553249628b79435b"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0003",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0003.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - System Prompt, Voice Synthesis & API Deployment Master': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "b756bc3245789e6bd7c7fbad58ce174b5d2b88fbc7aba09ef93684ec5177bf9a"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0004",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0004.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Operational System Enhancements & Architecture Specs': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "140121720d355700a2c399a093f87fdca67f9bb7dad8b5934992b5b562deebfc"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0005",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0005.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Companion Data Architecture & Memory Bank (spreadsheet)': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "1702aa597ffbef541c88d6dd9e5466e3b1f7abc3f67ebc4b7037882f214180c5"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0006",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0006.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - Custom Lingerie Design & Horology Crafting Log': x 0.500000 -> 0.265625, omega -> 1.5",
+   "sha256": "cd8f3cad6ffa056f91f26d440d2c6e1494c092e442ff62d76a61f043cb9922af"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0007",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0007.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - Character Profile & Companion Spec': x 0.617188 -> 0.375546, omega -> 1.5",
+   "sha256": "3e46beae1c22ecf21a31930ccb559a08b95b9c8fafca33b1bfe8552439bb26ca"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0008",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0008.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - System Prompt, Voice Synthesis & API Deployment Master': x 0.617188 -> 0.375546, omega -> 1.5",
+   "sha256": "82c8876de52025092df4f0dbd63a0a44878178703f53775a1fa3259f4402e9a0"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0009",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0009.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Complete Personal History, Ancestry & Formative Milestones': x 0.617188 -> 0.727108, omega -> 1.0",
+   "sha256": "cdcd843022c2104457412f8c258e2006242ce28bfa92a1b0c157101c5f5ffcca"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0010",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0010.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Operational System Enhancements & Architecture Specs': x 0.617188 -> 0.727108, omega -> 1.0",
+   "sha256": "f81f95c17d29075d144d8812008ec76eaf503b4173db39ecbdb691257c12d2c2"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0011",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0011.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Companion Data Architecture & Memory Bank (spreadsheet)': x 0.617188 -> 0.727108, omega -> 1.0",
+   "sha256": "6ef3047466ad96481a57ccbeed7403b5d40fbdad966109e26ab1eccffd6b0714"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0012",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0012.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - Full Master Index & Knowledge Base Architecture Blueprint': x 0.500000 -> 0.265625, omega -> 1.5",
+   "sha256": "de40963055de1f664d65631ef1f398d5bc9e3c398d501d74acfead25e9f6cee8"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0013",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0013.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Character Profile & Companion Spec': x 0.375546 -> 0.461322, omega -> 1.5",
+   "sha256": "0cd11c72089862aaaeeddec4044711dafd178f90c2c1bee06a618b864f153279"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0014",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0014.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Family History, Ancestry & Cultural Heritage Deep-Dive': x 0.500000 -> 0.617188, omega -> 1.0",
+   "sha256": "6af0d3f0193ad871a8bf1f0ba5efbfcbbceb093c0416494a4a49d4c8c4832e13"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0015",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0015.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Complete Personal History, Ancestry & Formative Milestones': x 0.727108 -> 0.830269, omega -> 1.0",
+   "sha256": "1c7e463f49b31f0b84adbe2bc3bd0241bbbc444358c9527f0326ae96d6ce984d"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0016",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0016.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Companion Data Architecture & Memory Bank (spreadsheet)': x 0.727108 -> 0.830269, omega -> 1.0",
+   "sha256": "38655a3042a428bf6dc6a91ac322238ccbc7ae2fdaccecbc2fee679c383c9a39"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0017",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0017.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Character Profile & Companion Spec': x 0.461322 -> 0.541685, omega -> 1.5",
+   "sha256": "7e9528552c0ddce2ac8a68267233b30752657e5ac63a4098be6e89b6ef2421cb"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0018",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0018.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Family History, Ancestry & Cultural Heritage Deep-Dive': x 0.617188 -> 0.727108, omega -> 1.0",
+   "sha256": "30898371c51666984e9ab8ca830f472874003cd80a8ba576551cc67eaee71ab1"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0019",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0019.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "self_contradiction on 'Eve - Private Journals, Backstory & Childhood Archives': x 0.500000 -> 0.265625, omega -> 1.5",
+   "sha256": "72d125c65ddacdec56acd35c7afd24ee9af2b9b6c2788241c3c310d64db87f5e"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0020",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0020.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - System Prompt, Voice Synthesis & API Deployment Master': x 0.375546 -> 0.461322, omega -> 1.5",
+   "sha256": "306d4092be8203383fb20527b3eb627aee58e4ac236b28c190652ac16f057113"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0021",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0021.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - Complete Personal History, Ancestry & Formative Milestones': x 0.830269 -> 0.575580, omega -> 1.5",
+   "sha256": "ef1df314cbfe0ffdd470af551e7f30463cbe648b5da3d7e1256a43f6cf4d33ba"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0022",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0022.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "contradiction_loss on 'Eve - Companion Data Architecture & Memory Bank (spreadsheet)': x 0.830269 -> 0.575580, omega -> 1.5",
+   "sha256": "25fc737cb06df7e7b17afaa061a9b59b4c6575b3a726dcf1bee45ff5a1936329"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0023",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0023.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "misattribution on 'Eve - Full Master Index & Knowledge Base Architecture Blueprint': x 0.265625 -> 0.030907, omega -> 2.0",
+   "sha256": "a59b0fd69f66dad522ae79eba54df6d8314ad786e1cee2418397c6d3bea4fea5"
+  },
+  {
+   "id": "source-trust-run-2026-12-03-t0024",
+   "kind": "source-trust-transition",
+   "artifact": {
+    "embedded_source_in": "store/records/source-trust-run-2026-12-03.json",
+    "field": "transitions.t0024.canonical"
+   },
+   "parents": [
+    "source-trust-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "source-trust-run-2026-12-03",
+    "tool": "store/trust.py"
+   },
+   "note": "corroboration on 'Eve - Full Master Index & Knowledge Base Architecture Blueprint': x 0.030907 -> 0.117796, omega -> 2.0",
+   "sha256": "6b1d528656a923f1bfc23c99e416540282ea834f3d958ff9b3c662921187f221"
   }
  ],
  "format": "omni-mind-provenance/1"

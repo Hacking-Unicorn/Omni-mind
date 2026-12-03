@@ -1,0 +1,1022 @@
+{
+ "format": "omni-mind-source-trust-run/1",
+ "run_id": "source-trust-run-2026-12-03",
+ "date": "2026-12-03",
+ "check_record": "store/records/fact-conflict-check-2026-12-03.json",
+ "check_record_claims": 28,
+ "parameters": "source-trust-parameters-v1",
+ "affect_parameters": "affect-parameters-v1",
+ "events": 24,
+ "transition_order": [
+  "t0001",
+  "t0002",
+  "t0003",
+  "t0004",
+  "t0005",
+  "t0006",
+  "t0007",
+  "t0008",
+  "t0009",
+  "t0010",
+  "t0011",
+  "t0012",
+  "t0013",
+  "t0014",
+  "t0015",
+  "t0016",
+  "t0017",
+  "t0018",
+  "t0019",
+  "t0020",
+  "t0021",
+  "t0022",
+  "t0023",
+  "t0024"
+ ],
+ "transitions": {
+  "t0001": {
+   "id": "t0001",
+   "seq": 1,
+   "source": "Eve - Character Profile & Companion Spec",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c19"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c19\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0001\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":1,\"source\":\"Eve - Character Profile & Companion Spec\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0002": {
+   "id": "t0002",
+   "seq": 2,
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c20"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c20\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0002\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":2,\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0003": {
+   "id": "t0003",
+   "seq": 3,
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c21"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c21\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0003\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":3,\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0004": {
+   "id": "t0004",
+   "seq": 4,
+   "source": "Eve - Operational System Enhancements & Architecture Specs",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c22"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c22\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0004\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":4,\"source\":\"Eve - Operational System Enhancements & Architecture Specs\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0005": {
+   "id": "t0005",
+   "seq": 5,
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c23"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c23\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0005\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":5,\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0006": {
+   "id": "t0006",
+   "seq": 6,
+   "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "conflict_id": "value_fork:(Eve, bust_size)",
+    "claims": [
+     "c24"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.265625,
+   "baseline_after": 0.4945068359375,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.2288818359375,
+    "value": 0.265625,
+    "baseline": 0.4945068359375
+   },
+   "canonical": "{\"baseline_after\":0.4945068359375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c24\"],\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"}},\"event\":\"contradiction_loss\",\"id\":\"t0006\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.4945068359375,\"delta\":-0.2288818359375,\"trit\":-1,\"value\":0.265625,\"zone\":\"beyond\"},\"seq\":6,\"source\":\"Eve - Custom Lingerie Design & Horology Crafting Log\",\"x_after\":0.265625,\"x_before\":0.5}"
+  },
+  "t0007": {
+   "id": "t0007",
+   "seq": 7,
+   "source": "Eve - Character Profile & Companion Spec",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "conflict_id": "value_fork:(Eve, eye_color)",
+    "claims": [
+     "c14"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.3755455017089844,
+   "baseline_after": 0.4979771673679352,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": -0.1224316656589508,
+    "value": 0.3755455017089844,
+    "baseline": 0.4979771673679352
+   },
+   "canonical": "{\"baseline_after\":0.4979771673679352,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c14\"],\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"}},\"event\":\"contradiction_loss\",\"id\":\"t0007\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.4979771673679352,\"delta\":-0.1224316656589508,\"trit\":0,\"value\":0.3755455017089844,\"zone\":\"subthreshold\"},\"seq\":7,\"source\":\"Eve - Character Profile & Companion Spec\",\"x_after\":0.3755455017089844,\"x_before\":0.6171875}"
+  },
+  "t0008": {
+   "id": "t0008",
+   "seq": 8,
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "conflict_id": "value_fork:(Eve, eye_color)",
+    "claims": [
+     "c15"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.3755455017089844,
+   "baseline_after": 0.4979771673679352,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": -0.1224316656589508,
+    "value": 0.3755455017089844,
+    "baseline": 0.4979771673679352
+   },
+   "canonical": "{\"baseline_after\":0.4979771673679352,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c15\"],\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"}},\"event\":\"contradiction_loss\",\"id\":\"t0008\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.4979771673679352,\"delta\":-0.1224316656589508,\"trit\":0,\"value\":0.3755455017089844,\"zone\":\"subthreshold\"},\"seq\":8,\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"x_after\":0.3755455017089844,\"x_before\":0.6171875}"
+  },
+  "t0009": {
+   "id": "t0009",
+   "seq": 9,
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "conflict_id": "value_fork:(Eve, eye_color)",
+    "claims": [
+     "c16"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.7271080017089844,
+   "baseline_after": 0.5026826560497284,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   },
+   "canonical": "{\"baseline_after\":0.5026826560497284,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c16\"],\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0009\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5026826560497284,\"delta\":0.22442534565925598,\"trit\":1,\"value\":0.7271080017089844,\"zone\":\"beyond\"},\"seq\":9,\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"x_after\":0.7271080017089844,\"x_before\":0.6171875}"
+  },
+  "t0010": {
+   "id": "t0010",
+   "seq": 10,
+   "source": "Eve - Operational System Enhancements & Architecture Specs",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "conflict_id": "value_fork:(Eve, eye_color)",
+    "claims": [
+     "c17"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.7271080017089844,
+   "baseline_after": 0.5026826560497284,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   },
+   "canonical": "{\"baseline_after\":0.5026826560497284,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c17\"],\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0010\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5026826560497284,\"delta\":0.22442534565925598,\"trit\":1,\"value\":0.7271080017089844,\"zone\":\"beyond\"},\"seq\":10,\"source\":\"Eve - Operational System Enhancements & Architecture Specs\",\"x_after\":0.7271080017089844,\"x_before\":0.6171875}"
+  },
+  "t0011": {
+   "id": "t0011",
+   "seq": 11,
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "conflict_id": "value_fork:(Eve, eye_color)",
+    "claims": [
+     "c18"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.7271080017089844,
+   "baseline_after": 0.5026826560497284,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   },
+   "canonical": "{\"baseline_after\":0.5026826560497284,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c18\"],\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"}},\"event\":\"corroboration\",\"id\":\"t0011\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5026826560497284,\"delta\":0.22442534565925598,\"trit\":1,\"value\":0.7271080017089844,\"zone\":\"beyond\"},\"seq\":11,\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"x_after\":0.7271080017089844,\"x_before\":0.6171875}"
+  },
+  "t0012": {
+   "id": "t0012",
+   "seq": 12,
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve Companion Knowledge Base",
+     "attribute": "file_count"
+    },
+    "conflict_id": "claim_vs_measurement:(Eve Companion Knowledge Base, file_count)",
+    "claims": [
+     "c25"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.265625,
+   "baseline_after": 0.4945068359375,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.2288818359375,
+    "value": 0.265625,
+    "baseline": 0.4945068359375
+   },
+   "canonical": "{\"baseline_after\":0.4945068359375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c25\"],\"conflict_id\":\"claim_vs_measurement:(Eve Companion Knowledge Base, file_count)\",\"slot\":{\"attribute\":\"file_count\",\"subject\":\"Eve Companion Knowledge Base\"}},\"event\":\"contradiction_loss\",\"id\":\"t0012\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.4945068359375,\"delta\":-0.2288818359375,\"trit\":-1,\"value\":0.265625,\"zone\":\"beyond\"},\"seq\":12,\"source\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"x_after\":0.265625,\"x_before\":0.5}"
+  },
+  "t0013": {
+   "id": "t0013",
+   "seq": 13,
+   "source": "Eve - Character Profile & Companion Spec",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "conflict_id": null,
+    "claims": [
+     "c09"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.5,
+   "impulse_effective": 0.08333333333333333,
+   "impulse_applied": 0.08333333333333331,
+   "x_before": 0.3755455017089844,
+   "baseline_before": 0.4979771673679352,
+   "x_after": 0.4613224808126688,
+   "baseline_after": 0.4971180731517961,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "dead",
+    "delta": -0.035795592339127325,
+    "value": 0.4613224808126688,
+    "baseline": 0.4971180731517961
+   },
+   "canonical": "{\"baseline_after\":0.4971180731517961,\"baseline_before\":0.4979771673679352,\"cause\":{\"claims\":[\"c09\"],\"conflict_id\":null,\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's father\"}},\"event\":\"corroboration\",\"id\":\"t0013\",\"impedance_after\":1.5,\"impedance_before\":1.5,\"impulse_applied\":0.08333333333333331,\"impulse_base\":0.125,\"impulse_effective\":0.08333333333333333,\"projection_after\":{\"baseline\":0.4971180731517961,\"delta\":-0.035795592339127325,\"trit\":0,\"value\":0.4613224808126688,\"zone\":\"dead\"},\"seq\":13,\"source\":\"Eve - Character Profile & Companion Spec\",\"x_after\":0.4613224808126688,\"x_before\":0.3755455017089844}"
+  },
+  "t0014": {
+   "id": "t0014",
+   "seq": 14,
+   "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "conflict_id": null,
+    "claims": [
+     "c10"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.6171875,
+   "baseline_after": 0.50091552734375,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.11627197265625,
+    "value": 0.6171875,
+    "baseline": 0.50091552734375
+   },
+   "canonical": "{\"baseline_after\":0.50091552734375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c10\"],\"conflict_id\":null,\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's father\"}},\"event\":\"corroboration\",\"id\":\"t0014\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.50091552734375,\"delta\":0.11627197265625,\"trit\":0,\"value\":0.6171875,\"zone\":\"subthreshold\"},\"seq\":14,\"source\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"x_after\":0.6171875,\"x_before\":0.5}"
+  },
+  "t0015": {
+   "id": "t0015",
+   "seq": 15,
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "conflict_id": null,
+    "claims": [
+     "c11"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.7271080017089844,
+   "baseline_before": 0.5026826560497284,
+   "x_after": 0.8302689176052809,
+   "baseline_after": 0.5052419237181311,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.32502699388714973,
+    "value": 0.8302689176052809,
+    "baseline": 0.5052419237181311
+   },
+   "canonical": "{\"baseline_after\":0.5052419237181311,\"baseline_before\":0.5026826560497284,\"cause\":{\"claims\":[\"c11\"],\"conflict_id\":null,\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's father\"}},\"event\":\"corroboration\",\"id\":\"t0015\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5052419237181311,\"delta\":0.32502699388714973,\"trit\":1,\"value\":0.8302689176052809,\"zone\":\"beyond\"},\"seq\":15,\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"x_after\":0.8302689176052809,\"x_before\":0.7271080017089844}"
+  },
+  "t0016": {
+   "id": "t0016",
+   "seq": 16,
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "conflict_id": null,
+    "claims": [
+     "c12"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.7271080017089844,
+   "baseline_before": 0.5026826560497284,
+   "x_after": 0.8302689176052809,
+   "baseline_after": 0.5052419237181311,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.32502699388714973,
+    "value": 0.8302689176052809,
+    "baseline": 0.5052419237181311
+   },
+   "canonical": "{\"baseline_after\":0.5052419237181311,\"baseline_before\":0.5026826560497284,\"cause\":{\"claims\":[\"c12\"],\"conflict_id\":null,\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's father\"}},\"event\":\"corroboration\",\"id\":\"t0016\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5052419237181311,\"delta\":0.32502699388714973,\"trit\":1,\"value\":0.8302689176052809,\"zone\":\"beyond\"},\"seq\":16,\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"x_after\":0.8302689176052809,\"x_before\":0.7271080017089844}"
+  },
+  "t0017": {
+   "id": "t0017",
+   "seq": 17,
+   "source": "Eve - Character Profile & Companion Spec",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c01"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.5,
+   "impulse_effective": 0.08333333333333333,
+   "impulse_applied": 0.08333333333333337,
+   "x_before": 0.4613224808126688,
+   "baseline_before": 0.4971180731517961,
+   "x_after": 0.5416847053338643,
+   "baseline_after": 0.49746624996571853,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "dead",
+    "delta": 0.044218455368145726,
+    "value": 0.5416847053338643,
+    "baseline": 0.49746624996571853
+   },
+   "canonical": "{\"baseline_after\":0.49746624996571853,\"baseline_before\":0.4971180731517961,\"cause\":{\"claims\":[\"c01\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"corroboration\",\"id\":\"t0017\",\"impedance_after\":1.5,\"impedance_before\":1.5,\"impulse_applied\":0.08333333333333337,\"impulse_base\":0.125,\"impulse_effective\":0.08333333333333333,\"projection_after\":{\"baseline\":0.49746624996571853,\"delta\":0.044218455368145726,\"trit\":0,\"value\":0.5416847053338643,\"zone\":\"dead\"},\"seq\":17,\"source\":\"Eve - Character Profile & Companion Spec\",\"x_after\":0.5416847053338643,\"x_before\":0.4613224808126688}"
+  },
+  "t0018": {
+   "id": "t0018",
+   "seq": 18,
+   "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c02"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.0,
+   "impulse_effective": 0.125,
+   "impulse_applied": 0.125,
+   "x_before": 0.6171875,
+   "baseline_before": 0.50091552734375,
+   "x_after": 0.7271080017089844,
+   "baseline_after": 0.5026826560497284,
+   "impedance_after": 1.0,
+   "projection_after": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   },
+   "canonical": "{\"baseline_after\":0.5026826560497284,\"baseline_before\":0.50091552734375,\"cause\":{\"claims\":[\"c02\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"corroboration\",\"id\":\"t0018\",\"impedance_after\":1.0,\"impedance_before\":1.0,\"impulse_applied\":0.125,\"impulse_base\":0.125,\"impulse_effective\":0.125,\"projection_after\":{\"baseline\":0.5026826560497284,\"delta\":0.22442534565925598,\"trit\":1,\"value\":0.7271080017089844,\"zone\":\"beyond\"},\"seq\":18,\"source\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"x_after\":0.7271080017089844,\"x_before\":0.6171875}"
+  },
+  "t0019": {
+   "id": "t0019",
+   "seq": 19,
+   "source": "Eve - Private Journals, Backstory & Childhood Archives",
+   "event": "self_contradiction",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c03",
+     "c06"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.5,
+   "baseline_before": 0.5,
+   "x_after": 0.265625,
+   "baseline_after": 0.4945068359375,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.2288818359375,
+    "value": 0.265625,
+    "baseline": 0.4945068359375
+   },
+   "canonical": "{\"baseline_after\":0.4945068359375,\"baseline_before\":0.5,\"cause\":{\"claims\":[\"c03\",\"c06\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"self_contradiction\",\"id\":\"t0019\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.4945068359375,\"delta\":-0.2288818359375,\"trit\":-1,\"value\":0.265625,\"zone\":\"beyond\"},\"seq\":19,\"source\":\"Eve - Private Journals, Backstory & Childhood Archives\",\"x_after\":0.265625,\"x_before\":0.5}"
+  },
+  "t0020": {
+   "id": "t0020",
+   "seq": 20,
+   "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c04"
+    ]
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 1.5,
+   "impulse_effective": 0.08333333333333333,
+   "impulse_applied": 0.08333333333333331,
+   "x_before": 0.3755455017089844,
+   "baseline_before": 0.4979771673679352,
+   "x_after": 0.4613224808126688,
+   "baseline_after": 0.4971180731517961,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "dead",
+    "delta": -0.035795592339127325,
+    "value": 0.4613224808126688,
+    "baseline": 0.4971180731517961
+   },
+   "canonical": "{\"baseline_after\":0.4971180731517961,\"baseline_before\":0.4979771673679352,\"cause\":{\"claims\":[\"c04\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"corroboration\",\"id\":\"t0020\",\"impedance_after\":1.5,\"impedance_before\":1.5,\"impulse_applied\":0.08333333333333331,\"impulse_base\":0.125,\"impulse_effective\":0.08333333333333333,\"projection_after\":{\"baseline\":0.4971180731517961,\"delta\":-0.035795592339127325,\"trit\":0,\"value\":0.4613224808126688,\"zone\":\"dead\"},\"seq\":20,\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"x_after\":0.4613224808126688,\"x_before\":0.3755455017089844}"
+  },
+  "t0021": {
+   "id": "t0021",
+   "seq": 21,
+   "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c05"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.8302689176052809,
+   "baseline_before": 0.5052419237181311,
+   "x_after": 0.575579730487334,
+   "baseline_after": 0.5057914378335155,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.06978829265381847,
+    "value": 0.575579730487334,
+    "baseline": 0.5057914378335155
+   },
+   "canonical": "{\"baseline_after\":0.5057914378335155,\"baseline_before\":0.5052419237181311,\"cause\":{\"claims\":[\"c05\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"contradiction_loss\",\"id\":\"t0021\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.5057914378335155,\"delta\":0.06978829265381847,\"trit\":0,\"value\":0.575579730487334,\"zone\":\"subthreshold\"},\"seq\":21,\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"x_after\":0.575579730487334,\"x_before\":0.8302689176052809}"
+  },
+  "t0022": {
+   "id": "t0022",
+   "seq": 22,
+   "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+   "event": "contradiction_loss",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "value_fork:(Eve's mother, ancestry)",
+    "claims": [
+     "c07"
+    ]
+   },
+   "impulse_base": -0.25,
+   "impedance_before": 1.0,
+   "impulse_effective": -0.25,
+   "impulse_applied": -0.25,
+   "x_before": 0.8302689176052809,
+   "baseline_before": 0.5052419237181311,
+   "x_after": 0.575579730487334,
+   "baseline_after": 0.5057914378335155,
+   "impedance_after": 1.5,
+   "projection_after": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.06978829265381847,
+    "value": 0.575579730487334,
+    "baseline": 0.5057914378335155
+   },
+   "canonical": "{\"baseline_after\":0.5057914378335155,\"baseline_before\":0.5052419237181311,\"cause\":{\"claims\":[\"c07\"],\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"contradiction_loss\",\"id\":\"t0022\",\"impedance_after\":1.5,\"impedance_before\":1.0,\"impulse_applied\":-0.25,\"impulse_base\":-0.25,\"impulse_effective\":-0.25,\"projection_after\":{\"baseline\":0.5057914378335155,\"delta\":0.06978829265381847,\"trit\":0,\"value\":0.575579730487334,\"zone\":\"subthreshold\"},\"seq\":22,\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"x_after\":0.575579730487334,\"x_before\":0.8302689176052809}"
+  },
+  "t0023": {
+   "id": "t0023",
+   "seq": 23,
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "event": "misattribution",
+   "cause": {
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "conflict_id": "index_misattribution:(Eve's mother, ancestry)",
+    "claims": [
+     "c08"
+    ],
+    "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive"
+   },
+   "impulse_base": -0.375,
+   "impedance_before": 1.5,
+   "impulse_effective": -0.375,
+   "impulse_applied": -0.265625,
+   "x_before": 0.265625,
+   "baseline_before": 0.4945068359375,
+   "x_after": 0.03090667724609375,
+   "baseline_after": 0.48364120721817017,
+   "impedance_after": 2.0,
+   "projection_after": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.4527345299720764,
+    "value": 0.03090667724609375,
+    "baseline": 0.48364120721817017
+   },
+   "canonical": "{\"baseline_after\":0.48364120721817017,\"baseline_before\":0.4945068359375,\"cause\":{\"about_document\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"claims\":[\"c08\"],\"conflict_id\":\"index_misattribution:(Eve's mother, ancestry)\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"}},\"event\":\"misattribution\",\"id\":\"t0023\",\"impedance_after\":2.0,\"impedance_before\":1.5,\"impulse_applied\":-0.265625,\"impulse_base\":-0.375,\"impulse_effective\":-0.375,\"projection_after\":{\"baseline\":0.48364120721817017,\"delta\":-0.4527345299720764,\"trit\":-1,\"value\":0.03090667724609375,\"zone\":\"beyond\"},\"seq\":23,\"source\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"x_after\":0.03090667724609375,\"x_before\":0.265625}"
+  },
+  "t0024": {
+   "id": "t0024",
+   "seq": 24,
+   "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "event": "corroboration",
+   "cause": {
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "conflict_id": null,
+    "kind": "verified_attribution",
+    "claims": [
+     "c13"
+    ],
+    "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive"
+   },
+   "impulse_base": 0.125,
+   "impedance_before": 2.0,
+   "impulse_effective": 0.0625,
+   "impulse_applied": 0.0625,
+   "x_before": 0.03090667724609375,
+   "baseline_before": 0.48364120721817017,
+   "x_after": 0.11779633536934853,
+   "baseline_after": 0.4750667180342134,
+   "impedance_after": 2.0,
+   "projection_after": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.3572703826648649,
+    "value": 0.11779633536934853,
+    "baseline": 0.4750667180342134
+   },
+   "canonical": "{\"baseline_after\":0.4750667180342134,\"baseline_before\":0.48364120721817017,\"cause\":{\"about_document\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"claims\":[\"c13\"],\"conflict_id\":null,\"kind\":\"verified_attribution\",\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's father\"}},\"event\":\"corroboration\",\"id\":\"t0024\",\"impedance_after\":2.0,\"impedance_before\":2.0,\"impulse_applied\":0.0625,\"impulse_base\":0.125,\"impulse_effective\":0.0625,\"projection_after\":{\"baseline\":0.4750667180342134,\"delta\":-0.3572703826648649,\"trit\":-1,\"value\":0.11779633536934853,\"zone\":\"beyond\"},\"seq\":24,\"source\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"x_after\":0.11779633536934853,\"x_before\":0.03090667724609375}"
+  }
+ },
+ "sources": {
+  "Eve - Character Profile & Companion Spec": {
+   "x": 0.5416847053338643,
+   "baseline": 0.49746624996571853,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 3,
+   "projection": {
+    "trit": 0,
+    "zone": "dead",
+    "delta": 0.044218455368145726,
+    "value": 0.5416847053338643,
+    "baseline": 0.49746624996571853
+   }
+  },
+  "Eve - Companion Data Architecture & Memory Bank (spreadsheet)": {
+   "x": 0.575579730487334,
+   "baseline": 0.5057914378335155,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 3,
+   "projection": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.06978829265381847,
+    "value": 0.575579730487334,
+    "baseline": 0.5057914378335155
+   }
+  },
+  "Eve - Complete Personal History, Ancestry & Formative Milestones": {
+   "x": 0.575579730487334,
+   "baseline": 0.5057914378335155,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 3,
+   "projection": {
+    "trit": 0,
+    "zone": "subthreshold",
+    "delta": 0.06978829265381847,
+    "value": 0.575579730487334,
+    "baseline": 0.5057914378335155
+   }
+  },
+  "Eve - Custom Lingerie Design & Horology Crafting Log": {
+   "x": 0.265625,
+   "baseline": 0.4945068359375,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 0,
+   "projection": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.2288818359375,
+    "value": 0.265625,
+    "baseline": 0.4945068359375
+   }
+  },
+  "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive": {
+   "x": 0.7271080017089844,
+   "baseline": 0.5026826560497284,
+   "omega": 1.0,
+   "damages": 0,
+   "repairs": 2,
+   "projection": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   }
+  },
+  "Eve - Full Master Index & Knowledge Base Architecture Blueprint": {
+   "x": 0.11779633536934853,
+   "baseline": 0.4750667180342134,
+   "omega": 2.0,
+   "damages": 2,
+   "repairs": 1,
+   "projection": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.3572703826648649,
+    "value": 0.11779633536934853,
+    "baseline": 0.4750667180342134
+   }
+  },
+  "Eve - Operational System Enhancements & Architecture Specs": {
+   "x": 0.7271080017089844,
+   "baseline": 0.5026826560497284,
+   "omega": 1.0,
+   "damages": 0,
+   "repairs": 2,
+   "projection": {
+    "trit": 1,
+    "zone": "beyond",
+    "delta": 0.22442534565925598,
+    "value": 0.7271080017089844,
+    "baseline": 0.5026826560497284
+   }
+  },
+  "Eve - Private Journals, Backstory & Childhood Archives": {
+   "x": 0.265625,
+   "baseline": 0.4945068359375,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 0,
+   "projection": {
+    "trit": -1,
+    "zone": "beyond",
+    "delta": -0.2288818359375,
+    "value": 0.265625,
+    "baseline": 0.4945068359375
+   }
+  },
+  "Eve - System Prompt, Voice Synthesis & API Deployment Master": {
+   "x": 0.4613224808126688,
+   "baseline": 0.4971180731517961,
+   "omega": 1.5,
+   "damages": 1,
+   "repairs": 2,
+   "projection": {
+    "trit": 0,
+    "zone": "dead",
+    "delta": -0.035795592339127325,
+    "value": 0.4613224808126688,
+    "baseline": 0.4971180731517961
+   }
+  }
+ },
+ "gate": {
+  "1": {
+   "pass": true,
+   "measured": {
+    "index_x": 0.11779633536934853,
+    "family_history_x": 0.7271080017089844,
+    "margin": 0.6093116663396358,
+    "required_margin": 0.25,
+    "index_trit": -1,
+    "family_history_trit": 1
+   }
+  },
+  "2": {
+   "pass": true,
+   "measured": {
+    "damage_displacement": 0.0054931640625,
+    "repair_displacement": 0.0018310546875,
+    "ratio": 3.0,
+    "configured_ratio": 3.0
+   }
+  },
+  "3": {
+   "pass": true,
+   "measured": {
+    "fresh_delta_x": 0.1171875,
+    "scarred_delta_x": 0.08599558845162392,
+    "scarred_impedance": 2.0,
+    "fresh_applied": 0.125,
+    "scarred_applied": 0.0625,
+    "scarred_effective": 0.0625
+   }
+  },
+  "4": {
+   "pass": true,
+   "measured": {
+    "family_history_x": 0.7271080017089844,
+    "journals_x": 0.265625,
+    "index_x": 0.11779633536934853,
+    "journals_minus_index": 0.14782866463065147,
+    "omegas": {
+     "family_history": 1.0,
+     "journals": 1.5,
+     "index": 2.0
+    },
+    "trits": {
+     "family_history": 1,
+     "journals": -1,
+     "index": -1
+    }
+   }
+  },
+  "5": {
+   "pass": true,
+   "measured": {
+    "canonical_bytes": 24294,
+    "events": 24,
+    "transitions": 24
+   }
+  }
+ }
+}

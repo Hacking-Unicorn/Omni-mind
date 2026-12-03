@@ -1,0 +1,512 @@
+{
+ "format": "omni-mind-fact-conflict-check/1",
+ "date": "2026-12-03",
+ "fixture": "/home/hatch/workspace/omni-mind-work/store/fixtures/eve-facts.json",
+ "fixture_format": "omni-mind-fact-claims/1",
+ "claims": 28,
+ "slots": [
+  {
+   "subject": "Eve",
+   "attribute": "ancestry_blend",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c27",
+     "value": "Japanese/Czech",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c28",
+     "value": "Japanese/Thai/Czech/Russian",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "Japanese/Czech": [
+     "c27"
+    ],
+    "Japanese/Thai/Czech/Russian": [
+     "c28"
+    ]
+   },
+   "source_trust": {
+    "annotated_by": "store/trust.py",
+    "at": "report time (post-replay ledger state)",
+    "semantics": "annotation only; the slot's state and trit are fact_conflicts' own and are not modified by trust",
+    "by_value": {
+     "Japanese/Czech": [
+      {
+       "claim": "c27",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "trust_trit": 1,
+       "trust_value": 0.7271080017089844,
+       "trust_baseline": 0.5026826560497284
+      }
+     ],
+     "Japanese/Thai/Czech/Russian": [
+      {
+       "claim": "c28",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c19",
+     "value": "28A",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c20",
+     "value": "28A",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c21",
+     "value": "28A",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c22",
+     "value": "28A",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c23",
+     "value": "28A",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    },
+    {
+     "id": "c24",
+     "value": "30B",
+     "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "28A": [
+     "c19",
+     "c20",
+     "c21",
+     "c22",
+     "c23"
+    ],
+    "30B": [
+     "c24"
+    ]
+   },
+   "source_trust": {
+    "annotated_by": "store/trust.py",
+    "at": "report time (post-replay ledger state)",
+    "semantics": "annotation only; the slot's state and trit are fact_conflicts' own and are not modified by trust",
+    "by_value": {
+     "28A": [
+      {
+       "claim": "c19",
+       "source": "Eve - Character Profile & Companion Spec",
+       "trust_trit": 0,
+       "trust_value": 0.5416847053338643,
+       "trust_baseline": 0.49746624996571853
+      },
+      {
+       "claim": "c20",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      },
+      {
+       "claim": "c21",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "trust_trit": 0,
+       "trust_value": 0.4613224808126688,
+       "trust_baseline": 0.4971180731517961
+      },
+      {
+       "claim": "c22",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "trust_trit": 1,
+       "trust_value": 0.7271080017089844,
+       "trust_baseline": 0.5026826560497284
+      },
+      {
+       "claim": "c23",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      }
+     ],
+     "30B": [
+      {
+       "claim": "c24",
+       "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "trust_trit": -1,
+       "trust_value": 0.265625,
+       "trust_baseline": 0.4945068359375
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c14",
+     "value": "gray-amber",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c15",
+     "value": "gray-amber",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c16",
+     "value": "hazel-green",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c17",
+     "value": "hazel-green",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "kind": "assertion"
+    },
+    {
+     "id": "c18",
+     "value": "hazel-green",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "gray-amber": [
+     "c14",
+     "c15"
+    ],
+    "hazel-green": [
+     "c16",
+     "c17",
+     "c18"
+    ]
+   },
+   "source_trust": {
+    "annotated_by": "store/trust.py",
+    "at": "report time (post-replay ledger state)",
+    "semantics": "annotation only; the slot's state and trit are fact_conflicts' own and are not modified by trust",
+    "by_value": {
+     "gray-amber": [
+      {
+       "claim": "c14",
+       "source": "Eve - Character Profile & Companion Spec",
+       "trust_trit": 0,
+       "trust_value": 0.5416847053338643,
+       "trust_baseline": 0.49746624996571853
+      },
+      {
+       "claim": "c15",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "trust_trit": 0,
+       "trust_value": 0.4613224808126688,
+       "trust_baseline": 0.4971180731517961
+      }
+     ],
+     "hazel-green": [
+      {
+       "claim": "c16",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      },
+      {
+       "claim": "c17",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "trust_trit": 1,
+       "trust_value": 0.7271080017089844,
+       "trust_baseline": 0.5026826560497284
+      },
+      {
+       "claim": "c18",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c25",
+     "value": 33,
+     "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+     "kind": "assertion"
+    },
+    {
+     "id": "c26",
+     "value": 45,
+     "source": "Recursive Drive folder listing, measured by this run",
+     "kind": "measurement"
+    }
+   ],
+   "distinct_values": {
+    "33": [
+     "c25"
+    ],
+    "45": [
+     "c26"
+    ]
+   },
+   "source_trust": {
+    "annotated_by": "store/trust.py",
+    "at": "report time (post-replay ledger state)",
+    "semantics": "annotation only; the slot's state and trit are fact_conflicts' own and are not modified by trust",
+    "by_value": {
+     "33": [
+      {
+       "claim": "c25",
+       "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "trust_trit": -1,
+       "trust_value": 0.11779633536934853,
+       "trust_baseline": 0.4750667180342134
+      }
+     ]
+    }
+   }
+  },
+  {
+   "subject": "Eve's father",
+   "attribute": "ancestry",
+   "state": "agreed",
+   "trit": 1,
+   "claims": [
+    {
+     "id": "c09",
+     "value": "Japanese & Thai",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c10",
+     "value": "Japanese & Thai",
+     "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+     "kind": "assertion"
+    },
+    {
+     "id": "c11",
+     "value": "Japanese & Thai",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c12",
+     "value": "Japanese & Thai",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "Japanese & Thai": [
+     "c09",
+     "c10",
+     "c11",
+     "c12"
+    ]
+   }
+  },
+  {
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "state": "contested",
+   "trit": 0,
+   "claims": [
+    {
+     "id": "c01",
+     "value": "French & Czech",
+     "source": "Eve - Character Profile & Companion Spec",
+     "kind": "assertion"
+    },
+    {
+     "id": "c02",
+     "value": "French & Czech",
+     "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+     "kind": "assertion"
+    },
+    {
+     "id": "c03",
+     "value": "French & Czech",
+     "source": "Eve - Private Journals, Backstory & Childhood Archives",
+     "kind": "assertion"
+    },
+    {
+     "id": "c04",
+     "value": "French & Czech",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "kind": "assertion"
+    },
+    {
+     "id": "c05",
+     "value": "Czech & Russian",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "kind": "assertion"
+    },
+    {
+     "id": "c06",
+     "value": "Czech & Russian",
+     "source": "Eve - Private Journals, Backstory & Childhood Archives",
+     "kind": "assertion"
+    },
+    {
+     "id": "c07",
+     "value": "Czech & Russian",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "kind": "assertion"
+    }
+   ],
+   "distinct_values": {
+    "French & Czech": [
+     "c01",
+     "c02",
+     "c03",
+     "c04"
+    ],
+    "Czech & Russian": [
+     "c05",
+     "c06",
+     "c07"
+    ]
+   },
+   "source_trust": {
+    "annotated_by": "store/trust.py",
+    "at": "report time (post-replay ledger state)",
+    "semantics": "annotation only; the slot's state and trit are fact_conflicts' own and are not modified by trust",
+    "by_value": {
+     "French & Czech": [
+      {
+       "claim": "c01",
+       "source": "Eve - Character Profile & Companion Spec",
+       "trust_trit": 0,
+       "trust_value": 0.5416847053338643,
+       "trust_baseline": 0.49746624996571853
+      },
+      {
+       "claim": "c02",
+       "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "trust_trit": 1,
+       "trust_value": 0.7271080017089844,
+       "trust_baseline": 0.5026826560497284
+      },
+      {
+       "claim": "c03",
+       "source": "Eve - Private Journals, Backstory & Childhood Archives",
+       "trust_trit": -1,
+       "trust_value": 0.265625,
+       "trust_baseline": 0.4945068359375
+      },
+      {
+       "claim": "c04",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "trust_trit": 0,
+       "trust_value": 0.4613224808126688,
+       "trust_baseline": 0.4971180731517961
+      }
+     ],
+     "Czech & Russian": [
+      {
+       "claim": "c05",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      },
+      {
+       "claim": "c06",
+       "source": "Eve - Private Journals, Backstory & Childhood Archives",
+       "trust_trit": -1,
+       "trust_value": 0.265625,
+       "trust_baseline": 0.4945068359375
+      },
+      {
+       "claim": "c07",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "trust_trit": 0,
+       "trust_value": 0.575579730487334,
+       "trust_baseline": 0.5057914378335155
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "attributions": [
+  {
+   "claim": "c08",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "index": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "attributed_value": "Czech & Russian",
+   "document_values": [
+    "French & Czech"
+   ],
+   "state": "misattribution"
+  },
+  {
+   "claim": "c13",
+   "slot": {
+    "subject": "Eve's father",
+    "attribute": "ancestry"
+   },
+   "index": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "attributed_value": "Japanese & Thai",
+   "document_values": [
+    "Japanese & Thai"
+   ],
+   "state": "verified"
+  }
+ ],
+ "conflicts": 6,
+ "minted": [
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-ancestry-blend-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-bust-size-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-eye-color-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-companion-knowledge-base-file-count-claim_vs_measurement.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-s-mother-ancestry-value_fork.json",
+  "/home/hatch/workspace/omni-mind-work/store/records/fact-conflicts/fact-conflict-eve-s-mother-ancestry-index_misattribution.json"
+ ]
+}
