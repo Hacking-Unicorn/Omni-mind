@@ -703,6 +703,9 @@ def regression():
                                      dir=REPO) as td:
         root = Path(td)
         sstore = copy_store(root)
+        # conflicts.py's driver includes mind/graph.omni, resolved
+        # from the scratch root — give the scratch its own copy.
+        shutil.copytree(REPO / "mind", root / "mind")
         reg = form.run_golden_walk(omnic, sstore)
         ev["golden_walk"] = {"all_pass": reg["all_pass"],
                              "cases": reg["cases"],
