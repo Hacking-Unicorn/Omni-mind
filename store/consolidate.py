@@ -13,13 +13,18 @@ framework's scheduling contribution, under Mind's discipline
   1. SCORES every stored memory for replay priority
      (store/consolidate-parameters.json is the frozen definition):
      tier 1, a recorded per-memory surprise/salience trace if one
-     exists in the store's records (searched at schedule time over
-     an enumerated source list — as of 2026-12-03 none exists for
-     any memory, and every score entry says so); tier 2, a
-     leave-one-out prediction error computed at schedule time by
-     Increment 3's own scorer (store/surprise.py) against the
-     family model of the remaining memories, recorded in full and
-     labelled computed, never passed off as a recorded trace.
+     exists — searched first among the provenance DAG's
+     `formation-trace` nodes (Increment 6: gated formation now
+     persists its full decision as a trace bound to the memory,
+     content-addressed and DAG-verifiable; the schedule entry
+     cites the node it consumed), then over the enumerated record
+     sources below (Increment 5's search, unchanged — as of
+     2026-12-03 it finds nothing for any memory, and every tier-2
+     entry still says so); tier 2, a leave-one-out prediction
+     error computed at schedule time by Increment 3's own scorer
+     (store/surprise.py) against the family model of the remaining
+     memories, recorded in full and labelled computed, never
+     passed off as a recorded trace.
   2. ORDERS the corpus highest-score-first (ties by insertion
      order) — the dream cycle's high-|IPE|-first replay — with
      plain insertion order kept as the control.
@@ -87,8 +92,57 @@ def load_parameters(path=PARAMS_FILE):
 
 
 # ---------------------------------------------------------------------------
-# Tier 1 — search the store's records for a recorded per-memory trace.
+# Tier 1 — a recorded per-memory trace. Primary source (Increment
+# 6): the provenance DAG's formation-trace nodes. Fallback: the
+# record-file search below (Increment 5's, unchanged).
 # ---------------------------------------------------------------------------
+
+def search_dag_trace(store_dir, mem_id):
+    """A recorded trace, DAG form: a `formation-trace` node in the
+    store's provenance DAG bound to mem_id (the node's `memory`
+    field), whose artifact is the trace record the gated formation
+    persisted. The score is READ from that record — never
+    recomputed — and the returned citation names the node and the
+    artifact, so a schedule entry that consumed the trace says
+    exactly which provenance record fed it. The record's binding
+    is checked as read (record's memory field must equal mem_id).
+    Content integrity of the record is the DAG's own business
+    (provenance.py verify hashes every artifact); consumption
+    here follows the record, as Increment 5's tier 1 followed the
+    record files it read."""
+    store_dir = Path(store_dir)
+    dag_path = store_dir / "provenance.json"
+    if not dag_path.exists():
+        return {"found": False}
+    try:
+        dag = json.loads(dag_path.read_text())
+    except Exception:
+        return {"found": False}
+    for node in dag.get("artifacts", []):
+        if node.get("kind") != "formation-trace" \
+                or node.get("memory") != mem_id:
+            continue
+        art = node.get("artifact", {})
+        if "file" not in art:
+            continue
+        rec_path = store_dir.parent / art["file"]
+        try:
+            rec = json.loads(rec_path.read_text())
+        except Exception:
+            continue
+        if rec.get("memory") != mem_id \
+                or not isinstance(rec.get("surprise_score"),
+                                  (int, float)):
+            continue
+        return {"found": True, "node": node["id"],
+                "artifact": art["file"], "key": "surprise_score",
+                "score": rec["surprise_score"],
+                "components": rec.get("components"),
+                "threshold": rec.get("threshold"),
+                "projection_trit":
+                    (rec.get("projection") or {}).get("trit"),
+                "decision": rec.get("decision")}
+    return {"found": False}
 
 TRACE_SOURCES = [
     ("records/formation-mem_*.json",
@@ -191,7 +245,15 @@ def score_memories(store_dir, omnic):
     entries = []
     for idx in sorted(fam):
         m = fam[idx]
-        trace = search_recorded_trace(store_dir, m["id"])
+        # Tier 1, primary: the DAG's formation-trace nodes
+        # (Increment 6); fallback: the record-file search
+        # (Increment 5's, unchanged). A memory with neither falls
+        # to tier 2 with the fallback search's result recorded —
+        # byte-identical to Increment 5's entries for the eight
+        # pre-trace memories.
+        trace = search_dag_trace(store_dir, m["id"])
+        if not trace["found"]:
+            trace = search_recorded_trace(store_dir, m["id"])
         if trace["found"]:
             entries.append({
                 "memory": m["id"], "value": m["value"],
