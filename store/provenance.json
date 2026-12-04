@@ -1760,6 +1760,238 @@
    },
    "note": "advisory leaning on (Eve's mother, ancestry) [index_misattribution]: trit -1, favored 'French & Czech', margin 0.609312 \u2014 NOT a verdict; the slot remains contested (trit 0)",
    "sha256": "f21f9e29ae734efdde5ccdae8f83e68f3138a37fbff987f1ae24b52f4453b638"
+  },
+  {
+   "id": "subtree-consolidation-parameters-v1",
+   "kind": "subtree-consolidation-parameters",
+   "artifact": {
+    "file": "store/subtree-consolidate-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-increment",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "Corpus rule, per-instance savings definition, tier-1/tier-2 scheduling score, insertion order, and the shared-subtree replay definition for the subtree consolidation test. Design parameters; not measurements.",
+   "sha256": "a663cd9e8d071939a53cb2b83bfa0ac1477e211cebfb2de47c0b68de85f6f6d4"
+  },
+  {
+   "id": "subtree-consolidation-schedule-2026-12-03",
+   "kind": "subtree-consolidation-schedule",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-schedule-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-parameters-v1",
+    "consolidation-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "The derived corpus and its measured savings table, every member's score with its origin, and the two replay orders (scheduled: leave-one-out subtree prediction error, descending; control: git insertion order).",
+   "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+  },
+  {
+   "id": "subtree-consolidation-replay-control-k1-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-control-k1-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "control replay, prefix k=1 (programs/agent.omni): delta-MDL 0.0000 nats, soundness PASS, verdict -1",
+   "sha256": "06e7c12455f0ff3a1ec356902dcb28bf793ae3951e26888f39b99acd65c54204"
+  },
+  {
+   "id": "subtree-consolidation-replay-control-k2-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-control-k2-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "control replay, prefix k=2 (programs/agent.omni + programs/agent2.omni): delta-MDL 2151.5288 nats, soundness PASS, verdict 1",
+   "sha256": "efa40694b5fdfaddf847abeae4d456ae10387678a86949b41e8a3768e95372ae"
+  },
+  {
+   "id": "subtree-consolidation-replay-control-k3-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-control-k3-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "control replay, prefix k=3 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni): delta-MDL 2739.3177 nats, soundness PASS, verdict 1",
+   "sha256": "37847fa55451d56b7e8bfda8a91aa0c8ff7135777bb74d45aec29de57712eb3d"
+  },
+  {
+   "id": "subtree-consolidation-replay-control-k4-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-control-k4-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "control replay, prefix k=4 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni): delta-MDL 3515.6425 nats, soundness PASS, verdict 1",
+   "sha256": "8f4ebf818a7bc819d2c8f132ba210f730605deb5c40af4f0ed3b27d44d9eea3e"
+  },
+  {
+   "id": "subtree-consolidation-replay-control-k5-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-control-k5-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "control replay, prefix k=5 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
+   "sha256": "c778f1b09150eca9b36d500036badda9c19c82340f0ef5d0638180c4a41f5844"
+  },
+  {
+   "id": "subtree-consolidation-replay-scheduled-k1-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-scheduled-k1-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=1 (programs/agent2.omni): delta-MDL 0.0000 nats, soundness PASS, verdict -1",
+   "sha256": "7a7f8b42dd01b39b667e814312d397f6b0d0fb67447fa65e5e4122e8c6aa93ae"
+  },
+  {
+   "id": "subtree-consolidation-replay-scheduled-k2-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-scheduled-k2-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=2 (programs/agent2.omni + programs/mlp.omni): delta-MDL 554.5177 nats, soundness PASS, verdict 1",
+   "sha256": "cf507a8ddaffc72604072d79da9f9a65268898d69b8eeb8bd69c452eafe513d6"
+  },
+  {
+   "id": "subtree-consolidation-replay-scheduled-k3-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-scheduled-k3-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=3 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni): delta-MDL 1297.5715 nats, soundness PASS, verdict 1",
+   "sha256": "02a9d353ee17e5ea5a324bad0f3a53b8cb5bc4c0bd7f96643985d66659fcab52"
+  },
+  {
+   "id": "subtree-consolidation-replay-scheduled-k4-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-scheduled-k4-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=4 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + programs/agent.omni): delta-MDL 3515.6425 nats, soundness PASS, verdict 1",
+   "sha256": "1f21870113ef54e7885051d8dd98711f64c87387cc4952afc049654fb3f6faf2"
+  },
+  {
+   "id": "subtree-consolidation-replay-scheduled-k5-2026-12-03",
+   "kind": "subtree-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-replay-scheduled-k5-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=5 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + programs/agent.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
+   "sha256": "d7dc251cc14104375aaa772b1c853c698c7e803e348feb9fd1c38ae7228b77ec"
+  },
+  {
+   "id": "subtree-consolidation-run-2026-12-03",
+   "kind": "subtree-consolidation-run-record",
+   "artifact": {
+    "file": "store/records/subtree-consolidation-run-2026-12-03.json"
+   },
+   "parents": [
+    "subtree-consolidation-schedule-2026-12-03",
+    "subtree-consolidation-replay-control-k1-2026-12-03",
+    "subtree-consolidation-replay-control-k2-2026-12-03",
+    "subtree-consolidation-replay-control-k3-2026-12-03",
+    "subtree-consolidation-replay-control-k4-2026-12-03",
+    "subtree-consolidation-replay-control-k5-2026-12-03",
+    "subtree-consolidation-replay-scheduled-k1-2026-12-03",
+    "subtree-consolidation-replay-scheduled-k2-2026-12-03",
+    "subtree-consolidation-replay-scheduled-k3-2026-12-03",
+    "subtree-consolidation-replay-scheduled-k4-2026-12-03",
+    "subtree-consolidation-replay-scheduled-k5-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "subtree-consolidation-run-2026-12-03",
+    "tool": "store/subtree_consolidate.py"
+   },
+   "sha256": "6879bc78b3d9dd5d52a63b095842239c83777be277f58e181425bffb8619c834",
+   "verdict": {
+    "reading": "see record"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
