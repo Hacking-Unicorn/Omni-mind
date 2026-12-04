@@ -1,0 +1,2652 @@
+{
+ "format": "omni-mind-english-render/1",
+ "run_id": "english-render-2026-12-04",
+ "date": "2026-12-04",
+ "tool": "store/english.py",
+ "parameters": "english-parameters-v1",
+ "source_eligible": false,
+ "source_note": "A rendering is a view of state, not evidence. This record must never be ingested as a source for the claims it renders (brief section 1).",
+ "inputs": [
+  {
+   "node": "eve-fact-conflict-check-2026-12-03",
+   "path": "store/records/fact-conflict-check-2026-12-03.json",
+   "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+  },
+  {
+   "node": "eve-facts-fixture",
+   "path": "store/fixtures/eve-facts.json",
+   "sha256": "654f3d5ca8e528737f71c759068483b8e18387f0b95b216c744d5a5bca3fe7a6"
+  },
+  {
+   "node": "source-trust-run-2026-12-03",
+   "path": "store/records/source-trust-run-2026-12-03.json",
+   "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+  },
+  {
+   "node": "trust-adjudication-run-2026-12-03",
+   "path": "store/records/trust-adjudication-run-2026-12-03.json",
+   "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+  },
+  {
+   "node": "subtree-consolidation-schedule-2026-12-03",
+   "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+   "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+  },
+  {
+   "node": "distill-run-2026-12-03-grown",
+   "path": "store/distill-run-2026-12-03-grown.json",
+   "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+  }
+ ],
+ "views": {
+  "verdict": {
+   "sentences": [
+    {
+     "view": "verdict",
+     "kind": "contested_slot:value_fork",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "ancestry_blend"
+     },
+     "text": "The sources disagree about the ancestry blend of Eve: \u201cJapanese/Czech\u201d \u2014 stated by Eve - Operational System Enhancements & Architecture Specs (\u201cEurasian heritage (Japanese/Czech ancestry)\u201d); \u201cJapanese/Thai/Czech/Russian\u201d \u2014 stated by Eve - Companion Data Architecture & Memory Bank (spreadsheet) (\u201cJapanese/Thai/Czech/Russian ancestry\u201d). The slot is unresolved (trit 0).",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry_blend",
+       "rendered": "ancestry blend",
+       "kind": "display"
+      },
+      "clauses": {
+       "raw": null,
+       "rendered": "\u201cJapanese/Czech\u201d \u2014 stated by Eve - Operational System Enhancements & Architecture Specs (\u201cEurasian heritage (Japanese/Czech ancestry)\u201d); \u201cJapanese/Thai/Czech/Russian\u201d \u2014 stated by Eve - Companion Data Architecture & Memory Bank (spreadsheet) (\u201cJapanese/Thai/Czech/Russian ancestry\u201d)",
+       "kind": "template"
+      }
+     },
+     "clause_fills": [
+      {
+       "value": {
+        "raw": "Japanese/Czech",
+        "rendered": "Japanese/Czech",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Operational System Enhancements & Architecture Specs",
+        "rendered": "Eve - Operational System Enhancements & Architecture Specs",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "Eurasian heritage (Japanese/Czech ancestry)",
+        "rendered": "Eurasian heritage (Japanese/Czech ancestry)",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 1,
+        "rendered": "",
+        "kind": "template"
+       }
+      },
+      {
+       "value": {
+        "raw": "Japanese/Thai/Czech/Russian",
+        "rendered": "Japanese/Thai/Czech/Russian",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+        "rendered": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "Japanese/Thai/Czech/Russian ancestry",
+        "rendered": "Japanese/Thai/Czech/Russian ancestry",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 1,
+        "rendered": "",
+        "kind": "template"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/records/fact-conflicts/fact-conflict-eve-ancestry-blend-value_fork.json",
+        "sha256": "e44fe30e82c408cb65e334a38e99ca686804539662d7b7b7dbd01ada986007ae"
+       }
+      ],
+      "claims": [
+       "c27",
+       "c28"
+      ]
+     },
+     "id": "V1"
+    },
+    {
+     "view": "verdict",
+     "kind": "contested_slot:value_fork",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "bust_size"
+     },
+     "text": "The sources disagree about the bust size of Eve: \u201c28A\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cBust Size: 28A cup (petite, proportional, small bust)\u201d) (5 claims in total); \u201c30B\u201d \u2014 stated by Eve - Custom Lingerie Design & Horology Crafting Log (\u201cAll designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust\u201d). The slot is unresolved (trit 0).",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "bust_size",
+       "rendered": "bust size",
+       "kind": "display"
+      },
+      "clauses": {
+       "raw": null,
+       "rendered": "\u201c28A\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cBust Size: 28A cup (petite, proportional, small bust)\u201d) (5 claims in total); \u201c30B\u201d \u2014 stated by Eve - Custom Lingerie Design & Horology Crafting Log (\u201cAll designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust\u201d)",
+       "kind": "template"
+      }
+     },
+     "clause_fills": [
+      {
+       "value": {
+        "raw": "28A",
+        "rendered": "28A",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Character Profile & Companion Spec",
+        "rendered": "Eve - Character Profile & Companion Spec",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "Bust Size: 28A cup (petite, proportional, small bust)",
+        "rendered": "Bust Size: 28A cup (petite, proportional, small bust)",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 5,
+        "rendered": " (5 claims in total)",
+        "kind": "template"
+       }
+      },
+      {
+       "value": {
+        "raw": "30B",
+        "rendered": "30B",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Custom Lingerie Design & Horology Crafting Log",
+        "rendered": "Eve - Custom Lingerie Design & Horology Crafting Log",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "All designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust",
+        "rendered": "All designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 1,
+        "rendered": "",
+        "kind": "template"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/records/fact-conflicts/fact-conflict-eve-bust-size-value_fork.json",
+        "sha256": "bc59f122d851826481fe1eb121209b4932f7221598ed3e2ed1a5448f43c78bfd"
+       }
+      ],
+      "claims": [
+       "c19",
+       "c20",
+       "c21",
+       "c22",
+       "c23",
+       "c24"
+      ]
+     },
+     "id": "V2"
+    },
+    {
+     "view": "verdict",
+     "kind": "contested_slot:value_fork",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "eye_color"
+     },
+     "text": "The sources disagree about the eye color of Eve: \u201cgray-amber\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cexpressive gray-amber eyes\u201d) (2 claims in total); \u201chazel-green\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cstriking hazel-green eyes\u201d) (3 claims in total). The slot is unresolved (trit 0).",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "eye_color",
+       "rendered": "eye color",
+       "kind": "display"
+      },
+      "clauses": {
+       "raw": null,
+       "rendered": "\u201cgray-amber\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cexpressive gray-amber eyes\u201d) (2 claims in total); \u201chazel-green\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cstriking hazel-green eyes\u201d) (3 claims in total)",
+       "kind": "template"
+      }
+     },
+     "clause_fills": [
+      {
+       "value": {
+        "raw": "gray-amber",
+        "rendered": "gray-amber",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Character Profile & Companion Spec",
+        "rendered": "Eve - Character Profile & Companion Spec",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "expressive gray-amber eyes",
+        "rendered": "expressive gray-amber eyes",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 2,
+        "rendered": " (2 claims in total)",
+        "kind": "template"
+       }
+      },
+      {
+       "value": {
+        "raw": "hazel-green",
+        "rendered": "hazel-green",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+        "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "striking hazel-green eyes",
+        "rendered": "striking hazel-green eyes",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 3,
+        "rendered": " (3 claims in total)",
+        "kind": "template"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/records/fact-conflicts/fact-conflict-eve-eye-color-value_fork.json",
+        "sha256": "08f4693ef054ccb4f25d6c6bfc48c8ec01bbd51223e8398a84332cfe830f3a71"
+       }
+      ],
+      "claims": [
+       "c14",
+       "c15",
+       "c16",
+       "c17",
+       "c18"
+      ]
+     },
+     "id": "V3"
+    },
+    {
+     "view": "verdict",
+     "kind": "contested_slot:claim_vs_measurement",
+     "slot": {
+      "subject": "Eve Companion Knowledge Base",
+      "attribute": "file_count"
+     },
+     "text": "The sources disagree about the file count of Eve Companion Knowledge Base: \u201c33\u201d \u2014 stated by Eve - Full Master Index & Knowledge Base Architecture Blueprint (\u201cAll 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base\u201d); \u201c45\u201d \u2014 measured by the checking run (Recursive Drive folder listing, measured by this run: \u201c45 files total: 11 at the folder root, 34 across the 7 subfolders\u201d). The slot is unresolved (trit 0).",
+     "fills": {
+      "subject": {
+       "raw": "Eve Companion Knowledge Base",
+       "rendered": "Eve Companion Knowledge Base",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "file_count",
+       "rendered": "file count",
+       "kind": "display"
+      },
+      "clauses": {
+       "raw": null,
+       "rendered": "\u201c33\u201d \u2014 stated by Eve - Full Master Index & Knowledge Base Architecture Blueprint (\u201cAll 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base\u201d); \u201c45\u201d \u2014 measured by the checking run (Recursive Drive folder listing, measured by this run: \u201c45 files total: 11 at the folder root, 34 across the 7 subfolders\u201d)",
+       "kind": "template"
+      }
+     },
+     "clause_fills": [
+      {
+       "value": {
+        "raw": "33",
+        "rendered": "33",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+        "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "All 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base",
+        "rendered": "All 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 1,
+        "rendered": "",
+        "kind": "template"
+       }
+      },
+      {
+       "value": {
+        "raw": "45",
+        "rendered": "45",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Recursive Drive folder listing, measured by this run",
+        "rendered": "Recursive Drive folder listing, measured by this run",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "45 files total: 11 at the folder root, 34 across the 7 subfolders",
+        "rendered": "45 files total: 11 at the folder root, 34 across the 7 subfolders",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 1,
+        "rendered": "",
+        "kind": "template"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/records/fact-conflicts/fact-conflict-eve-companion-knowledge-base-file-count-claim_vs_measurement.json",
+        "sha256": "0f1dcde61be73fdbc0836ad97b8e47404237b1a7e1cb80868a9012f18addaea9"
+       }
+      ],
+      "claims": [
+       "c25",
+       "c26"
+      ]
+     },
+     "id": "V4"
+    },
+    {
+     "view": "verdict",
+     "kind": "agreed_slot",
+     "slot": {
+      "subject": "Eve's father",
+      "attribute": "ancestry"
+     },
+     "text": "The sources agree on the ancestry of Eve's father: \u201cJapanese & Thai\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cJapanese & Thai mix father\u201d).",
+     "fills": {
+      "subject": {
+       "raw": "Eve's father",
+       "rendered": "Eve's father",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "value": {
+       "raw": "Japanese & Thai",
+       "rendered": "Japanese & Thai",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Character Profile & Companion Spec",
+       "rendered": "Eve - Character Profile & Companion Spec",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": "Japanese & Thai mix father",
+       "rendered": "Japanese & Thai mix father",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03",
+       "eve-facts-fixture"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/fixtures/eve-facts.json",
+        "sha256": "654f3d5ca8e528737f71c759068483b8e18387f0b95b216c744d5a5bca3fe7a6"
+       }
+      ],
+      "claims": [
+       "c09",
+       "c10",
+       "c11",
+       "c12"
+      ]
+     },
+     "id": "V5"
+    },
+    {
+     "view": "verdict",
+     "kind": "contested_slot:value_fork",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "text": "The sources disagree about the ancestry of Eve's mother: \u201cFrench & Czech\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cJapanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)\u201d) (4 claims in total); \u201cCzech & Russian\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cHer mother is of Czech and Russian descent\u201d) (3 claims in total). The slot is unresolved (trit 0).",
+     "fills": {
+      "subject": {
+       "raw": "Eve's mother",
+       "rendered": "Eve's mother",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "clauses": {
+       "raw": null,
+       "rendered": "\u201cFrench & Czech\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cJapanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)\u201d) (4 claims in total); \u201cCzech & Russian\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cHer mother is of Czech and Russian descent\u201d) (3 claims in total)",
+       "kind": "template"
+      }
+     },
+     "clause_fills": [
+      {
+       "value": {
+        "raw": "French & Czech",
+        "rendered": "French & Czech",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Character Profile & Companion Spec",
+        "rendered": "Eve - Character Profile & Companion Spec",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "Japanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)",
+        "rendered": "Japanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 4,
+        "rendered": " (4 claims in total)",
+        "kind": "template"
+       }
+      },
+      {
+       "value": {
+        "raw": "Czech & Russian",
+        "rendered": "Czech & Russian",
+        "kind": "recorded"
+       },
+       "source": {
+        "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+        "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+        "kind": "recorded"
+       },
+       "quote_anchor": {
+        "raw": "Her mother is of Czech and Russian descent",
+        "rendered": "Her mother is of Czech and Russian descent",
+        "kind": "quote_anchor"
+       },
+       "ellipsis": {
+        "raw": false,
+        "rendered": "",
+        "kind": "template"
+       },
+       "count_clause": {
+        "raw": 3,
+        "rendered": " (3 claims in total)",
+        "kind": "template"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       },
+       {
+        "path": "store/records/fact-conflicts/fact-conflict-eve-s-mother-ancestry-value_fork.json",
+        "sha256": "db26d648f2110df4790d6c621a5c2134b84ff3d96b28e8ec3b5cac198928d0f2"
+       }
+      ],
+      "claims": [
+       "c01",
+       "c02",
+       "c03",
+       "c04",
+       "c05",
+       "c06",
+       "c07"
+      ]
+     },
+     "id": "V6"
+    },
+    {
+     "view": "verdict",
+     "kind": "attribution:misattribution",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "text": "Attribution check: Eve - Full Master Index & Knowledge Base Architecture Blueprint attributes \u201cCzech & Russian\u201d to Eve - Family History, Ancestry & Cultural Heritage Deep-Dive for the ancestry of Eve's mother; but Eve - Family History, Ancestry & Cultural Heritage Deep-Dive states \u201cFrench & Czech\u201d \u2014 the attribution does not check out (index_misattribution).",
+     "fills": {
+      "index": {
+       "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "recorded"
+      },
+      "attributed_value": {
+       "raw": "Czech & Russian",
+       "rendered": "Czech & Russian",
+       "kind": "recorded"
+      },
+      "about_document": {
+       "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "subject": {
+       "raw": "Eve's mother",
+       "rendered": "Eve's mother",
+       "kind": "recorded"
+      },
+      "document_values": {
+       "raw": [
+        "French & Czech"
+       ],
+       "rendered": "French & Czech",
+       "kind": "display"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       }
+      ],
+      "claims": [
+       "c08"
+      ]
+     },
+     "id": "V7"
+    },
+    {
+     "view": "verdict",
+     "kind": "attribution:verified",
+     "slot": {
+      "subject": "Eve's father",
+      "attribute": "ancestry"
+     },
+     "text": "Attribution check: Eve - Full Master Index & Knowledge Base Architecture Blueprint attributes \u201cJapanese & Thai\u201d to Eve - Family History, Ancestry & Cultural Heritage Deep-Dive for the ancestry of Eve's father; Eve - Family History, Ancestry & Cultural Heritage Deep-Dive states \u201cJapanese & Thai\u201d \u2014 the attribution checks out.",
+     "fills": {
+      "index": {
+       "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "recorded"
+      },
+      "attributed_value": {
+       "raw": "Japanese & Thai",
+       "rendered": "Japanese & Thai",
+       "kind": "recorded"
+      },
+      "about_document": {
+       "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "subject": {
+       "raw": "Eve's father",
+       "rendered": "Eve's father",
+       "kind": "recorded"
+      },
+      "document_values": {
+       "raw": [
+        "Japanese & Thai"
+       ],
+       "rendered": "Japanese & Thai",
+       "kind": "display"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "eve-fact-conflict-check-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/fact-conflict-check-2026-12-03.json",
+        "sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+       }
+      ],
+      "claims": [
+       "c13"
+      ]
+     },
+     "id": "V8"
+    }
+   ]
+  },
+  "trust": {
+   "sentences": [
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Character Profile & Companion Spec",
+     "text": "Eve - Character Profile & Companion Spec: trust state 0.541685 against a baseline of 0.497466 (trit 0); 1 damage event and 3 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Character Profile & Companion Spec",
+       "rendered": "Eve - Character Profile & Companion Spec",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.5416847053338643,
+       "rendered": "0.541685",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.49746624996571853,
+       "rendered": "0.497466",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 3,
+       "rendered": "3",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 3,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T1"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+     "text": "Eve - Companion Data Architecture & Memory Bank (spreadsheet): trust state 0.57558 against a baseline of 0.505791 (trit 0); 1 damage event and 3 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "rendered": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.575579730487334,
+       "rendered": "0.57558",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.5057914378335155,
+       "rendered": "0.505791",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 3,
+       "rendered": "3",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 3,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T2"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+     "text": "Eve - Complete Personal History, Ancestry & Formative Milestones: trust state 0.57558 against a baseline of 0.505791 (trit 0); 1 damage event and 3 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.575579730487334,
+       "rendered": "0.57558",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.5057914378335155,
+       "rendered": "0.505791",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 3,
+       "rendered": "3",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 3,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T3"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+     "text": "Eve - Custom Lingerie Design & Horology Crafting Log: trust state 0.265625 against a baseline of 0.494507 (trit -1); 1 damage event and 0 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "rendered": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.265625,
+       "rendered": "0.265625",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.4945068359375,
+       "rendered": "0.494507",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": -1,
+       "rendered": "-1",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 0,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T4"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+     "text": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive: trust state 0.727108 against a baseline of 0.502683 (trit +1); 0 damage events and 2 repairs on its ledger; repair impedance \u03a9 is 1 \u2014 unscarred.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.7271080017089844,
+       "rendered": "0.727108",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.5026826560497284,
+       "rendered": "0.502683",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 1,
+       "rendered": "+1",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 0,
+       "rendered": "events",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 2,
+       "rendered": "2",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 2,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.0,
+       "rendered": "1",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.0,
+       "rendered": " \u2014 unscarred",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T5"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+     "text": "Eve - Full Master Index & Knowledge Base Architecture Blueprint: trust state 0.117796 against a baseline of 0.475067 (trit -1); 2 damage events and 1 repair on its ledger; repair impedance \u03a9 is 2 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.11779633536934853,
+       "rendered": "0.117796",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.4750667180342134,
+       "rendered": "0.475067",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": -1,
+       "rendered": "-1",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 2,
+       "rendered": "2",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 2,
+       "rendered": "events",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 1,
+       "rendered": "repair",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 2.0,
+       "rendered": "2",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 2.0,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T6"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Operational System Enhancements & Architecture Specs",
+     "text": "Eve - Operational System Enhancements & Architecture Specs: trust state 0.727108 against a baseline of 0.502683 (trit +1); 0 damage events and 2 repairs on its ledger; repair impedance \u03a9 is 1 \u2014 unscarred.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Operational System Enhancements & Architecture Specs",
+       "rendered": "Eve - Operational System Enhancements & Architecture Specs",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.7271080017089844,
+       "rendered": "0.727108",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.5026826560497284,
+       "rendered": "0.502683",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 1,
+       "rendered": "+1",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 0,
+       "rendered": "events",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 2,
+       "rendered": "2",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 2,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.0,
+       "rendered": "1",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.0,
+       "rendered": " \u2014 unscarred",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T7"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - Private Journals, Backstory & Childhood Archives",
+     "text": "Eve - Private Journals, Backstory & Childhood Archives: trust state 0.265625 against a baseline of 0.494507 (trit -1); 1 damage event and 0 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - Private Journals, Backstory & Childhood Archives",
+       "rendered": "Eve - Private Journals, Backstory & Childhood Archives",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.265625,
+       "rendered": "0.265625",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.4945068359375,
+       "rendered": "0.494507",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": -1,
+       "rendered": "-1",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 0,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T8"
+    },
+    {
+     "view": "trust",
+     "kind": "trust_ledger",
+     "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+     "text": "Eve - System Prompt, Voice Synthesis & API Deployment Master: trust state 0.461322 against a baseline of 0.497118 (trit 0); 1 damage event and 2 repairs on its ledger; repair impedance \u03a9 is 1.5 \u2014 scarred: damage has raised the cost of repair.",
+     "fills": {
+      "source": {
+       "raw": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "rendered": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "kind": "recorded"
+      },
+      "x": {
+       "raw": 0.4613224808126688,
+       "rendered": "0.461322",
+       "kind": "number"
+      },
+      "baseline": {
+       "raw": 0.4971180731517961,
+       "rendered": "0.497118",
+       "kind": "number"
+      },
+      "trit": {
+       "raw": 0,
+       "rendered": "0",
+       "kind": "trit"
+      },
+      "damages": {
+       "raw": 1,
+       "rendered": "1",
+       "kind": "recorded"
+      },
+      "damage_word": {
+       "raw": 1,
+       "rendered": "event",
+       "kind": "template"
+      },
+      "repairs": {
+       "raw": 2,
+       "rendered": "2",
+       "kind": "recorded"
+      },
+      "repair_word": {
+       "raw": 2,
+       "rendered": "repairs",
+       "kind": "template"
+      },
+      "omega": {
+       "raw": 1.5,
+       "rendered": "1.5",
+       "kind": "number"
+      },
+      "scar_clause": {
+       "raw": 1.5,
+       "rendered": " \u2014 scarred: damage has raised the cost of repair",
+       "kind": "template"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/source-trust-run-2026-12-03.json",
+        "sha256": "7ebc1b3208b51033e6fb3f856d4986382e6657c9259bfc14378986cf8b00a464"
+       }
+      ],
+      "claims": []
+     },
+     "id": "T9"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L1",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "ancestry_blend"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201cJapanese/Czech\u201d for the ancestry blend of Eve. The trust balance is 0.727108 against 0.57558 (margin 0.151528; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry_blend",
+       "rendered": "ancestry blend",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 0.15152827122165036,
+       "rendered": "0.151528",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": "Japanese/Czech",
+       "rendered": "Japanese/Czech",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 0.7271080017089844,
+       "rendered": "0.727108",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 0.575579730487334,
+       "rendered": "0.57558",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": null,
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L1",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c27",
+       "c28"
+      ]
+     },
+     "id": "T10"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L2",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "bust_size"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201c28A\u201d for the bust size of Eve. The trust balance is 2.881275 against 0.265625 (margin 2.61565; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "bust_size",
+       "rendered": "bust size",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 2.6156496488301855,
+       "rendered": "2.61565",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": "28A",
+       "rendered": "28A",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 2.8812746488301855,
+       "rendered": "2.881275",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 0.265625,
+       "rendered": "0.265625",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": null,
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L2",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c19",
+       "c20",
+       "c21",
+       "c22",
+       "c23",
+       "c24"
+      ]
+     },
+     "id": "T11"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L3",
+     "slot": {
+      "subject": "Eve",
+      "attribute": "eye_color"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201chazel-green\u201d for the eye color of Eve. The trust balance is 1.878267 against 1.003007 (margin 0.87526; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve",
+       "rendered": "Eve",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "eye_color",
+       "rendered": "eye color",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 0.8752602765371194,
+       "rendered": "0.87526",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": "hazel-green",
+       "rendered": "hazel-green",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 1.8782674626836524,
+       "rendered": "1.878267",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 1.003007186146533,
+       "rendered": "1.003007",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": null,
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L3",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c14",
+       "c15",
+       "c16",
+       "c17",
+       "c18"
+      ]
+     },
+     "id": "T12"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L4",
+     "slot": {
+      "subject": "Eve Companion Knowledge Base",
+      "attribute": "file_count"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201c45\u201d for the file count of Eve Companion Knowledge Base. The trust balance is 1 against 0.117796 (margin 0.882204; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve Companion Knowledge Base",
+       "rendered": "Eve Companion Knowledge Base",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "file_count",
+       "rendered": "file count",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 0.8822036646306515,
+       "rendered": "0.882204",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": 45,
+       "rendered": "45",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 1.0,
+       "rendered": "1",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 0.11779633536934853,
+       "rendered": "0.117796",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": null,
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L4",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c25",
+       "c26"
+      ]
+     },
+     "id": "T13"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L5",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201cFrench & Czech\u201d for the ancestry of Eve's mother. The trust balance is 1.99574 against 1.416784 (margin 0.578956; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve's mother",
+       "rendered": "Eve's mother",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 0.5789557268808494,
+       "rendered": "0.578956",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": "French & Czech",
+       "rendered": "French & Czech",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 1.9957401878555174,
+       "rendered": "1.99574",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 1.416784460974668,
+       "rendered": "1.416784",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": "",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": null,
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L5",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c01",
+       "c02",
+       "c03",
+       "c04",
+       "c05",
+       "c06",
+       "c07"
+      ]
+     },
+     "id": "T14"
+    },
+    {
+     "view": "trust",
+     "kind": "advisory_leaning",
+     "leaning_id": "L6",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "text": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201cFrench & Czech\u201d for the ancestry of Eve's mother (the index-attribution item: Eve - Full Master Index & Knowledge Base Architecture Blueprint against Eve - Family History, Ancestry & Cultural Heritage Deep-Dive). The trust balance is 0.727108 against 0.117796 (margin 0.609312; dead zone 0.125). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+     "fills": {
+      "subject": {
+       "raw": "Eve's mother",
+       "rendered": "Eve's mother",
+       "kind": "recorded"
+      },
+      "attribute": {
+       "raw": "ancestry",
+       "rendered": "ancestry",
+       "kind": "display"
+      },
+      "margin": {
+       "raw": 0.6093116663396358,
+       "rendered": "0.609312",
+       "kind": "number"
+      },
+      "dead_zone": {
+       "raw": 0.125,
+       "rendered": "0.125",
+       "kind": "number"
+      },
+      "favored_value": {
+       "raw": "French & Czech",
+       "rendered": "French & Czech",
+       "kind": "recorded"
+      },
+      "favored_balance": {
+       "raw": 0.7271080017089844,
+       "rendered": "0.727108",
+       "kind": "number"
+      },
+      "other_balance": {
+       "raw": 0.11779633536934853,
+       "rendered": "0.117796",
+       "kind": "number"
+      },
+      "kind_clause": {
+       "raw": null,
+       "rendered": " (the index-attribution item: Eve - Full Master Index & Knowledge Base Architecture Blueprint against Eve - Family History, Ancestry & Cultural Heritage Deep-Dive)",
+       "kind": "template"
+      }
+     },
+     "kind_clause_fills": {
+      "index": {
+       "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "recorded"
+      },
+      "about_document": {
+       "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "trust-adjudication-run-2026-12-03",
+       "trust-adjudication-run-2026-12-03-L6",
+       "source-trust-run-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/trust-adjudication-run-2026-12-03.json",
+        "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+       }
+      ],
+      "claims": [
+       "c02",
+       "c08"
+      ]
+     },
+     "id": "T15"
+    }
+   ]
+  },
+  "filing": {
+   "sentences": [
+    {
+     "view": "filing",
+     "kind": "program_membership",
+     "member": "mode63/mlp_tuned.omni",
+     "text": "mode63/mlp_tuned.omni files under neuron: it carries neuron (56 tokens); rewriting it against that shared part saves 53 tokens, which is 587.788809 nats at the store's encoding of 16 bits per token.",
+     "fills": {
+      "member": {
+       "raw": "mode63/mlp_tuned.omni",
+       "rendered": "mode63/mlp_tuned.omni",
+       "kind": "recorded"
+      },
+      "subtree_names": {
+       "raw": [
+        "neuron"
+       ],
+       "rendered": "neuron",
+       "kind": "display"
+      },
+      "carry_clauses": {
+       "raw": null,
+       "rendered": "neuron (56 tokens)",
+       "kind": "template"
+      },
+      "that_those": {
+       "raw": 1,
+       "rendered": "that",
+       "kind": "template"
+      },
+      "part_word": {
+       "raw": 1,
+       "rendered": "part",
+       "kind": "template"
+      },
+      "saving": {
+       "raw": 53,
+       "rendered": "53",
+       "kind": "recorded"
+      },
+      "nats": {
+       "raw": {
+        "tokens": 53,
+        "bits_per_token": 16
+       },
+       "rendered": "587.788809",
+       "kind": "derived",
+       "rule": "tokens * bits_per_token * ln 2 (english-parameters nats_encoding)"
+      }
+     },
+     "carry_fills": [
+      {
+       "name": {
+        "raw": "neuron",
+        "rendered": "neuron",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 56,
+        "rendered": "56",
+        "kind": "recorded"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "subtree-consolidation-schedule-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+        "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F1"
+    },
+    {
+     "view": "filing",
+     "kind": "program_membership",
+     "member": "programs/agent.omni",
+     "text": "programs/agent.omni files under neuron, pid_output, spread_of: it carries neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens); rewriting it against those shared parts saves 203 tokens, which is 2251.342042 nats at the store's encoding of 16 bits per token.",
+     "fills": {
+      "member": {
+       "raw": "programs/agent.omni",
+       "rendered": "programs/agent.omni",
+       "kind": "recorded"
+      },
+      "subtree_names": {
+       "raw": [
+        "neuron",
+        "pid_output",
+        "spread_of"
+       ],
+       "rendered": "neuron, pid_output, spread_of",
+       "kind": "display"
+      },
+      "carry_clauses": {
+       "raw": null,
+       "rendered": "neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens)",
+       "kind": "template"
+      },
+      "that_those": {
+       "raw": 3,
+       "rendered": "those",
+       "kind": "template"
+      },
+      "part_word": {
+       "raw": 3,
+       "rendered": "parts",
+       "kind": "template"
+      },
+      "saving": {
+       "raw": 203,
+       "rendered": "203",
+       "kind": "recorded"
+      },
+      "nats": {
+       "raw": {
+        "tokens": 203,
+        "bits_per_token": 16
+       },
+       "rendered": "2251.342042",
+       "kind": "derived",
+       "rule": "tokens * bits_per_token * ln 2 (english-parameters nats_encoding)"
+      }
+     },
+     "carry_fills": [
+      {
+       "name": {
+        "raw": "neuron",
+        "rendered": "neuron",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 56,
+        "rendered": "56",
+        "kind": "recorded"
+       }
+      },
+      {
+       "name": {
+        "raw": "pid_output",
+        "rendered": "pid_output",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 70,
+        "rendered": "70",
+        "kind": "recorded"
+       }
+      },
+      {
+       "name": {
+        "raw": "spread_of",
+        "rendered": "spread_of",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 83,
+        "rendered": "83",
+        "kind": "recorded"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "subtree-consolidation-schedule-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+        "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F2"
+    },
+    {
+     "view": "filing",
+     "kind": "program_membership",
+     "member": "programs/agent2.omni",
+     "text": "programs/agent2.omni files under neuron, pid_output, spread_of: it carries neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens); rewriting it against those shared parts saves 203 tokens, which is 2251.342042 nats at the store's encoding of 16 bits per token.",
+     "fills": {
+      "member": {
+       "raw": "programs/agent2.omni",
+       "rendered": "programs/agent2.omni",
+       "kind": "recorded"
+      },
+      "subtree_names": {
+       "raw": [
+        "neuron",
+        "pid_output",
+        "spread_of"
+       ],
+       "rendered": "neuron, pid_output, spread_of",
+       "kind": "display"
+      },
+      "carry_clauses": {
+       "raw": null,
+       "rendered": "neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens)",
+       "kind": "template"
+      },
+      "that_those": {
+       "raw": 3,
+       "rendered": "those",
+       "kind": "template"
+      },
+      "part_word": {
+       "raw": 3,
+       "rendered": "parts",
+       "kind": "template"
+      },
+      "saving": {
+       "raw": 203,
+       "rendered": "203",
+       "kind": "recorded"
+      },
+      "nats": {
+       "raw": {
+        "tokens": 203,
+        "bits_per_token": 16
+       },
+       "rendered": "2251.342042",
+       "kind": "derived",
+       "rule": "tokens * bits_per_token * ln 2 (english-parameters nats_encoding)"
+      }
+     },
+     "carry_fills": [
+      {
+       "name": {
+        "raw": "neuron",
+        "rendered": "neuron",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 56,
+        "rendered": "56",
+        "kind": "recorded"
+       }
+      },
+      {
+       "name": {
+        "raw": "pid_output",
+        "rendered": "pid_output",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 70,
+        "rendered": "70",
+        "kind": "recorded"
+       }
+      },
+      {
+       "name": {
+        "raw": "spread_of",
+        "rendered": "spread_of",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 83,
+        "rendered": "83",
+        "kind": "recorded"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "subtree-consolidation-schedule-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+        "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F3"
+    },
+    {
+     "view": "filing",
+     "kind": "program_membership",
+     "member": "programs/mlp.omni",
+     "text": "programs/mlp.omni files under neuron: it carries neuron (56 tokens); rewriting it against that shared part saves 53 tokens, which is 587.788809 nats at the store's encoding of 16 bits per token.",
+     "fills": {
+      "member": {
+       "raw": "programs/mlp.omni",
+       "rendered": "programs/mlp.omni",
+       "kind": "recorded"
+      },
+      "subtree_names": {
+       "raw": [
+        "neuron"
+       ],
+       "rendered": "neuron",
+       "kind": "display"
+      },
+      "carry_clauses": {
+       "raw": null,
+       "rendered": "neuron (56 tokens)",
+       "kind": "template"
+      },
+      "that_those": {
+       "raw": 1,
+       "rendered": "that",
+       "kind": "template"
+      },
+      "part_word": {
+       "raw": 1,
+       "rendered": "part",
+       "kind": "template"
+      },
+      "saving": {
+       "raw": 53,
+       "rendered": "53",
+       "kind": "recorded"
+      },
+      "nats": {
+       "raw": {
+        "tokens": 53,
+        "bits_per_token": 16
+       },
+       "rendered": "587.788809",
+       "kind": "derived",
+       "rule": "tokens * bits_per_token * ln 2 (english-parameters nats_encoding)"
+      }
+     },
+     "carry_fills": [
+      {
+       "name": {
+        "raw": "neuron",
+        "rendered": "neuron",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 56,
+        "rendered": "56",
+        "kind": "recorded"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "subtree-consolidation-schedule-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+        "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F4"
+    },
+    {
+     "view": "filing",
+     "kind": "program_membership",
+     "member": "programs/pid_sim.omni",
+     "text": "programs/pid_sim.omni files under pid_output: it carries pid_output (70 tokens); rewriting it against that shared part saves 70 tokens, which is 776.324842 nats at the store's encoding of 16 bits per token.",
+     "fills": {
+      "member": {
+       "raw": "programs/pid_sim.omni",
+       "rendered": "programs/pid_sim.omni",
+       "kind": "recorded"
+      },
+      "subtree_names": {
+       "raw": [
+        "pid_output"
+       ],
+       "rendered": "pid_output",
+       "kind": "display"
+      },
+      "carry_clauses": {
+       "raw": null,
+       "rendered": "pid_output (70 tokens)",
+       "kind": "template"
+      },
+      "that_those": {
+       "raw": 1,
+       "rendered": "that",
+       "kind": "template"
+      },
+      "part_word": {
+       "raw": 1,
+       "rendered": "part",
+       "kind": "template"
+      },
+      "saving": {
+       "raw": 70,
+       "rendered": "70",
+       "kind": "recorded"
+      },
+      "nats": {
+       "raw": {
+        "tokens": 70,
+        "bits_per_token": 16
+       },
+       "rendered": "776.324842",
+       "kind": "derived",
+       "rule": "tokens * bits_per_token * ln 2 (english-parameters nats_encoding)"
+      }
+     },
+     "carry_fills": [
+      {
+       "name": {
+        "raw": "pid_output",
+        "rendered": "pid_output",
+        "kind": "recorded"
+       },
+       "block": {
+        "raw": 70,
+        "rendered": "70",
+        "kind": "recorded"
+       }
+      }
+     ],
+     "trace": {
+      "nodes": [
+       "subtree-consolidation-schedule-2026-12-03"
+      ],
+      "records": [
+       {
+        "path": "store/records/subtree-consolidation-schedule-2026-12-03.json",
+        "sha256": "3818b0d45b1572562336189b75ffbb37217a302f538d37f40676e5fa8e579b31"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F5"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_0.omni",
+     "text": "mem_0.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_0.omni",
+       "rendered": "mem_0.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F6"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_1.omni",
+     "text": "mem_1.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_1.omni",
+       "rendered": "mem_1.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F7"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_3.omni",
+     "text": "mem_3.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_3.omni",
+       "rendered": "mem_3.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F8"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_4.omni",
+     "text": "mem_4.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_4.omni",
+       "rendered": "mem_4.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F9"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_5.omni",
+     "text": "mem_5.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_5.omni",
+       "rendered": "mem_5.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F10"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_6.omni",
+     "text": "mem_6.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_6.omni",
+       "rendered": "mem_6.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F11"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_7.omni",
+     "text": "mem_7.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_7.omni",
+       "rendered": "mem_7.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F12"
+    },
+    {
+     "view": "filing",
+     "kind": "memory_membership",
+     "member": "mem_8.omni",
+     "text": "mem_8.omni is an instance of pack_mem. The pack_mem family's measured compression gain is 55.451774 nats across its 8 instances (distill verdict: ADOPT).",
+     "fills": {
+      "member": {
+       "raw": "mem_8.omni",
+       "rendered": "mem_8.omni",
+       "kind": "recorded"
+      },
+      "family": {
+       "raw": "pack_mem",
+       "rendered": "pack_mem",
+       "kind": "recorded"
+      },
+      "total_nats": {
+       "raw": 55.451774444794864,
+       "rendered": "55.451774",
+       "kind": "number"
+      },
+      "count": {
+       "raw": 8,
+       "rendered": "8",
+       "kind": "recorded"
+      }
+     },
+     "trace": {
+      "nodes": [
+       "distill-run-2026-12-03-grown"
+      ],
+      "records": [
+       {
+        "path": "store/distill-run-2026-12-03-grown.json",
+        "sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc"
+       }
+      ],
+      "claims": []
+     },
+     "id": "F13"
+    }
+   ]
+  }
+ },
+ "not_rendered": [
+  {
+   "item": "store/curriculum/divmod.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/frac_add.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/frac_mul.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/frac_norm.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/gcd.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/isqrt.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/linear_solve.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/pow.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/quad_disc.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  },
+  {
+   "item": "store/curriculum/quad_eval.omni",
+   "reason": "no compression membership is recorded for this citizen; none is rendered"
+  }
+ ],
+ "counts": {
+  "verdict": 8,
+  "trust": 15,
+  "filing": 13
+ }
+}

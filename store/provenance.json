@@ -2834,6 +2834,44 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "id": "english-parameters-v1",
+   "kind": "english-parameters",
+   "artifact": {
+    "file": "store/english-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "english-render-increment",
+    "tool": "store/english.py"
+   },
+   "note": "Governed parameters for the English skill: the closed relation vocabulary (brief section 2.2, Nova's ruling: the proposed six) and the rendering surface rules + templates (brief section 4). Frozen before the first render.",
+   "sha256": "d0c416181463c38935447cde00241f5b5d8a31272abf3a6517e6868aa3ec1a06"
+  },
+  {
+   "id": "english-render-2026-12-04",
+   "kind": "english-render-record",
+   "artifact": {
+    "file": "store/records/english-render-2026-12-04.json"
+   },
+   "parents": [
+    "english-parameters-v1",
+    "eve-fact-conflict-check-2026-12-03",
+    "eve-facts-fixture",
+    "source-trust-run-2026-12-03",
+    "trust-adjudication-run-2026-12-03",
+    "subtree-consolidation-schedule-2026-12-03",
+    "distill-run-2026-12-03-grown"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "english-render-2026-12-04",
+    "tool": "store/english.py"
+   },
+   "note": "36 rendered sentences over the current store state (verdict/trust/filing views); read-only over every record it renders; source_eligible: false \u2014 a rendering is never a source.",
+   "sha256": "2f214b70f21c491d0ef16e71e7b1c03920866e23b5a3c95302b7fa81da53cf73"
   }
  ],
  "format": "omni-mind-provenance/1"
