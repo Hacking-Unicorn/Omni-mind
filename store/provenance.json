@@ -2642,6 +2642,54 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-frac_mul-2026-12-04.json"
+   },
+   "id": "curriculum-frac_mul-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "c414d5e672388afabeea6d485a2792524c605f96e6dc1b1f82ca499b9e2283e6",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 10,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/frac_mul.omni"
+   },
+   "id": "lesson-frac_mul",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-frac_mul-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "a9fd79884a409ff1208cdd684223e5e01913d99a88fd65c9001e20b3aad6a48d",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 5,
+    "title": "fractions: multiply",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
