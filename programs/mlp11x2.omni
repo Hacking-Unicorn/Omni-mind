@@ -1,0 +1,131 @@
+// ==============================================================================
+// MLP11X2 — a two-layer composite neural network in Pure Omni (EXACT task)
+// ==============================================================================
+//
+// A two-layer network over FIVE sensor inputs, built by composing
+// the adopted mlp11 network's hidden layer as its first layer.
+// The rule it is built for — fault iff EXACTLY two sensors read
+// >= 8 — is the family's first non-monotone rule: no single-layer
+// network of the family's idiom can represent it (every hinge is
+// non-decreasing in each sensor, so every single-layer score is;
+// EXACT is not), which is why this program has a second layer at
+// all, and why the second layer subtracts.
+//
+//   main(x0, x1, x2, x3, x4) -> (y + 1) * 200 + (score + 50)
+//
+//   x0..x4 : five sensor readings, each clamped to [-10, 10].
+//   y      : the classification, +1 = fault, -1 = healthy
+//            (0 = borderline).
+//   score  : the raw evidence, clamped to [-50, 50] for the packing.
+//
+// The network (units in theta order):
+//   Layer 1 — the adopted mlp11's pair bank, biases verbatim:
+//     p0 = ReLU(x0 + x1 + b0)      // pair (0,1)
+//     p1 = ReLU(x0 + x2 + b1)      // pair (0,2)
+//     p2 = ReLU(x0 + x3 + b2)      // pair (0,3)
+//     p3 = ReLU(x0 + x4 + b3)      // pair (0,4)
+//     p4 = ReLU(x1 + x2 + b4)      // pair (1,2)
+//     p5 = ReLU(x1 + x3 + b5)      // pair (1,3)
+//     p6 = ReLU(x1 + x4 + b6)      // pair (1,4)
+//     p7 = ReLU(x2 + x3 + b7)      // pair (2,3)
+//     p8 = ReLU(x2 + x4 + b8)      // pair (2,4)
+//     p9 = ReLU(x3 + x4 + b9)      // pair (3,4)
+//   Layer 2 — excess detectors over the layer-1 payments:
+//     q_j = ReLU(p_j + c_j)                       (j = 0..9)
+//   The count wire — twice the number of hot pairs:
+//     cnt2 = (p0 + ... + p9) - (q0 + ... + q9)
+//          = sum_j min(p_j, 2) = 2 * C(k, 2) for k hot sensors,
+//          in {0, 2, 6, 12, 20} — because a firing pair pays
+//          >= 2 (the pair-sum fact), min(p_j, 2) is exactly
+//          twice its firing indicator.
+//   The window over the count wire (a hat: 0, 2, 0, -6, -14
+//   at cnt2 = 0, 2, 6, 12, 20):
+//     hat = ReLU(cnt2 + w0) - ReLU(cnt2 + w1) - ReLU(cnt2 + w2)
+//   score = hat + t
+//   y = sign(score)
+//
+// Theta order: (b0, b1, b2, b3, b4, b5, b6, b7, b8, b9,
+//               c0, c1, c2, c3, c4, c5, c6, c7, c8, c9,
+//               w0, w1, w2, t) — 24 parameters. Layer-1 biases
+// follow the family's pair rule (-16, 0); the layer-2 and
+// window hinges are 1-input hinges, so (-8, 0) by the family's
+// declared rule ((-8n, 0) for an n-input hinge); the threshold
+// range is (-12, 0).
+//
+// The literals below are the UNTUNED reference theta (pair
+// biases -14, excess biases -2, window biases 0, -2, -4,
+// t -3), written 2026-12-03 for the EXACT experiment
+// (mode63/exact.py). If a 0-error theta for this architecture
+// on the EXACT task is discovered — by the standing tuner or
+// by construction — and the adoption gate passes, the winning
+// theta replaces these literals and this header gains an
+// adoption note, exactly as mlp.omni's did.
+//
+// Examples at the reference theta (omnic run mlp11x2.omni <x0..x4>):
+//   main(8, 8, 0, 0, 0)       -> 49   (healthy, score -1)
+//   main(10, 10, 0, 0, 0)     -> 49   (healthy, score -1)
+//   main(8, 8, 8, 0, 0)       -> 47   (healthy, score -3)
+//   main(0, 0, 0, 0, 0)       -> 47   (healthy, score -3)
+//   main(7, 7, 7, 7, 7)       -> 47   (healthy, score -3)
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron(a: i64, b: i64, bias: i64) -> i64 {
+    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).
+    return imax(a + b + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn main(x0: i64, x1: i64, x2: i64, x3: i64, x4: i64) -> i64 {
+    let a0: i64 = std_clamp(x0, -10, 10);
+    let a1: i64 = std_clamp(x1, -10, 10);
+    let a2: i64 = std_clamp(x2, -10, 10);
+    let a3: i64 = std_clamp(x3, -10, 10);
+    let a4: i64 = std_clamp(x4, -10, 10);
+    // Layer 1: ten ReLU pair detectors — the adopted mlp11's
+    // hidden layer, its witness biases reused verbatim.
+    let p0: i64 = neuron(a0, a1, -14);
+    let p1: i64 = neuron(a0, a2, -14);
+    let p2: i64 = neuron(a0, a3, -14);
+    let p3: i64 = neuron(a0, a4, -14);
+    let p4: i64 = neuron(a1, a2, -14);
+    let p5: i64 = neuron(a1, a3, -14);
+    let p6: i64 = neuron(a1, a4, -14);
+    let p7: i64 = neuron(a2, a3, -14);
+    let p8: i64 = neuron(a2, a4, -14);
+    let p9: i64 = neuron(a3, a4, -14);
+    // Layer 2: ten excess detectors over the layer-1 payments.
+    let q0: i64 = neuron(p0, 0, -2);
+    let q1: i64 = neuron(p1, 0, -2);
+    let q2: i64 = neuron(p2, 0, -2);
+    let q3: i64 = neuron(p3, 0, -2);
+    let q4: i64 = neuron(p4, 0, -2);
+    let q5: i64 = neuron(p5, 0, -2);
+    let q6: i64 = neuron(p6, 0, -2);
+    let q7: i64 = neuron(p7, 0, -2);
+    let q8: i64 = neuron(p8, 0, -2);
+    let q9: i64 = neuron(p9, 0, -2);
+    // The count wire: total payment minus total excess is
+    // twice the number of hot pairs.
+    let psum: i64 = p0 + p1 + p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+    let qsum: i64 = q0 + q1 + q2 + q3 + q4 + q5 + q6 + q7 + q8 + q9;
+    let cnt2: i64 = psum - qsum;
+    // The window over the count wire, then the threshold.
+    let wlo: i64 = neuron(cnt2, 0, 0);
+    let wmid: i64 = neuron(cnt2, 0, -2);
+    let whi: i64 = neuron(cnt2, 0, -4);
+    let score: i64 = wlo - wmid - whi + (-3);
+    let y: trit = egate(score);
+    // Pack the classification and the raw score into one i64.
+    let s: i64 = std_clamp(score, -50, 50);
+    return (y + 1) * 200 + (s + 50);
+}
