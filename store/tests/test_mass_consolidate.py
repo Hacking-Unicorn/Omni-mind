@@ -158,8 +158,20 @@ class TestRegistrationCopiedDag(unittest.TestCase):
         try:
             dag_copy = tmp / "provenance.json"
             shutil.copy(mc.DAG_FILE, dag_copy)
-            before = len(json.loads(dag_copy.read_text())
-                         ["artifacts"])
+            # State-independence: the real DAG may already carry
+            # this increment's nodes (registration is idempotent
+            # — the official gate run landed them). Strip this
+            # increment's nodes from the copy so the mechanics
+            # are exercised against a pre-registration state in
+            # any environment.
+            dag0 = json.loads(dag_copy.read_text())
+            mine = {mc.PARAMS_ID, mc.SCHEDULE_ID, mc.RUN_ID} | \
+                {mc.step_node_id(lab, k) for lab in mc.LABELS
+                 for k in range(1, 6)}
+            dag0["artifacts"] = [a for a in dag0["artifacts"]
+                                 if a["id"] not in mine]
+            dag_copy.write_text(json.dumps(dag0, indent=1) + "\n")
+            before = len(dag0["artifacts"])
             schedule = tmp / "schedule.json"
             schedule.write_text(json.dumps(
                 {"orders": {"mass": EXPECTED_MASS}}) + "\n")

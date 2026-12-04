@@ -1,0 +1,356 @@
+{
+ "format": "omni-mind-mass-consolidation-schedule/1",
+ "id": "mass-consolidation-schedule-2026-12-03",
+ "date": "2026-12-03",
+ "tool": "store/mass_consolidate.py",
+ "parameters": "mass-consolidation-parameters-v1",
+ "scan": {
+  "subtrees": {
+   "neuron": {
+    "name": "neuron",
+    "params": "a: i64, b: i64, bias: i64",
+    "ret": "i64",
+    "body_token_count": 12,
+    "carriers": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "block_tokens_by_carrier": {
+     "programs/agent.omni": 56,
+     "programs/agent2.omni": 56,
+     "programs/mlp.omni": 56,
+     "mode63/mlp_tuned.omni": 56
+    },
+    "step_budget_by_carrier": {
+     "programs/agent.omni": 100000,
+     "programs/agent2.omni": 100000,
+     "programs/mlp.omni": 24000,
+     "mode63/mlp_tuned.omni": 24000
+    }
+   },
+   "pid_output": {
+    "name": "pid_output",
+    "params": "err: i64, prev_err: i64, integ: i64",
+    "ret": "i64",
+    "body_token_count": 26,
+    "carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "block_tokens_by_carrier": {
+     "programs/agent.omni": 70,
+     "programs/agent2.omni": 70,
+     "programs/pid_sim.omni": 70
+    },
+    "step_budget_by_carrier": {
+     "programs/agent.omni": 100000,
+     "programs/agent2.omni": 100000,
+     "programs/pid_sim.omni": 100000
+    }
+   },
+   "spread_of": {
+    "name": "spread_of",
+    "params": "a: i64, b: i64, c: i64",
+    "ret": "i64",
+    "body_token_count": 39,
+    "carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni"
+    ],
+    "block_tokens_by_carrier": {
+     "programs/agent.omni": 83,
+     "programs/agent2.omni": 83
+    },
+    "step_budget_by_carrier": {
+     "programs/agent.omni": 100000,
+     "programs/agent2.omni": 100000
+    }
+   }
+  },
+  "corpus": [
+   "mode63/mlp_tuned.omni",
+   "programs/agent.omni",
+   "programs/agent2.omni",
+   "programs/mlp.omni",
+   "programs/pid_sim.omni"
+  ],
+  "artifact_tokens": {
+   "mode63/mlp_tuned.omni": 235,
+   "programs/agent.omni": 541,
+   "programs/agent2.omni": 594,
+   "programs/mlp.omni": 252,
+   "programs/pid_sim.omni": 304
+  },
+  "artifact_sha256": {
+   "mode63/mlp_tuned.omni": "f5e2cc59e57aaab0da92a41abcbb7e4e56d990b933cf11d9403d06aba22f0fde",
+   "programs/agent.omni": "e18f37e7004a2ed5066b03ba5a999d2a57cd7a45e3d014b96621828735177e95",
+   "programs/agent2.omni": "2ccadd95df86e134110f2bffb3f1499ef287128d85f856f785ab14248e9b2ecf",
+   "programs/mlp.omni": "c1f5dce05c151c1c14f4631a87772ae327ef5a6feaa841ef3dd468916ae36111",
+   "programs/pid_sim.omni": "3f9ecd84b1d4d3025e27f5b8651a22d6d28964dfa966d830d220edf9c1ed1d2d"
+  }
+ },
+ "savings": [
+  {
+   "member": "mode63/mlp_tuned.omni",
+   "tokens": 235,
+   "subtrees_carried": [
+    "neuron"
+   ],
+   "block_tokens": {
+    "neuron": 56
+   },
+   "step_budget": {
+    "neuron": 24000
+   },
+   "rewritten_tokens": 182,
+   "saving": 53
+  },
+  {
+   "member": "programs/agent.omni",
+   "tokens": 541,
+   "subtrees_carried": [
+    "neuron",
+    "pid_output",
+    "spread_of"
+   ],
+   "block_tokens": {
+    "neuron": 56,
+    "pid_output": 70,
+    "spread_of": 83
+   },
+   "step_budget": {
+    "neuron": 100000,
+    "pid_output": 100000,
+    "spread_of": 100000
+   },
+   "rewritten_tokens": 338,
+   "saving": 203
+  },
+  {
+   "member": "programs/agent2.omni",
+   "tokens": 594,
+   "subtrees_carried": [
+    "neuron",
+    "pid_output",
+    "spread_of"
+   ],
+   "block_tokens": {
+    "neuron": 56,
+    "pid_output": 70,
+    "spread_of": 83
+   },
+   "step_budget": {
+    "neuron": 100000,
+    "pid_output": 100000,
+    "spread_of": 100000
+   },
+   "rewritten_tokens": 391,
+   "saving": 203
+  },
+  {
+   "member": "programs/mlp.omni",
+   "tokens": 252,
+   "subtrees_carried": [
+    "neuron"
+   ],
+   "block_tokens": {
+    "neuron": 56
+   },
+   "step_budget": {
+    "neuron": 24000
+   },
+   "rewritten_tokens": 199,
+   "saving": 53
+  },
+  {
+   "member": "programs/pid_sim.omni",
+   "tokens": 304,
+   "subtrees_carried": [
+    "pid_output"
+   ],
+   "block_tokens": {
+    "pid_output": 70
+   },
+   "step_budget": {
+    "pid_output": 100000
+   },
+   "rewritten_tokens": 234,
+   "saving": 70
+  }
+ ],
+ "scores": [
+  {
+   "member": "mode63/mlp_tuned.omni",
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.7617021276595745,
+   "predicted_mass": 56,
+   "model_subtrees": [
+    "neuron",
+    "pid_output",
+    "spread_of"
+   ],
+   "total_tokens": 235
+  },
+  {
+   "member": "programs/agent.omni",
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.7670979667282809,
+   "predicted_mass": 126,
+   "model_subtrees": [
+    "neuron",
+    "pid_output"
+   ],
+   "total_tokens": 541
+  },
+  {
+   "member": "programs/agent2.omni",
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.7878787878787878,
+   "predicted_mass": 126,
+   "model_subtrees": [
+    "neuron",
+    "pid_output"
+   ],
+   "total_tokens": 594
+  },
+  {
+   "member": "programs/mlp.omni",
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.7777777777777778,
+   "predicted_mass": 56,
+   "model_subtrees": [
+    "neuron",
+    "pid_output",
+    "spread_of"
+   ],
+   "total_tokens": 252
+  },
+  {
+   "member": "programs/pid_sim.omni",
+   "origin": "computed-at-schedule-time",
+   "recorded_trace": {
+    "found": false,
+    "searched": [
+     "records/formation-mem_*.json",
+     "records/surprise-gate-run-2026-12-03.json",
+     "records/affect-run-2026-12-03.json",
+     "records/distill-run-2026-12-03.json",
+     "records/distill-run-2026-12-03-grown.json",
+     "records/source-trust-run-2026-12-03.json"
+    ]
+   },
+   "score": 0.7697368421052632,
+   "predicted_mass": 70,
+   "model_subtrees": [
+    "neuron",
+    "pid_output",
+    "spread_of"
+   ],
+   "total_tokens": 304
+  }
+ ],
+ "git_entry": [
+  {
+   "member": "mode63/mlp_tuned.omni",
+   "first_commit": "62bf15a",
+   "first_commit_ts": 1795549077
+  },
+  {
+   "member": "programs/agent.omni",
+   "first_commit": "331a253",
+   "first_commit_ts": 1795530381
+  },
+  {
+   "member": "programs/agent2.omni",
+   "first_commit": "331a253",
+   "first_commit_ts": 1795530381
+  },
+  {
+   "member": "programs/mlp.omni",
+   "first_commit": "331a253",
+   "first_commit_ts": 1795530381
+  },
+  {
+   "member": "programs/pid_sim.omni",
+   "first_commit": "331a253",
+   "first_commit_ts": 1795530381
+  }
+ ],
+ "insertion_order": [
+  "programs/agent.omni",
+  "programs/agent2.omni",
+  "programs/mlp.omni",
+  "programs/pid_sim.omni",
+  "mode63/mlp_tuned.omni"
+ ],
+ "orders": {
+  "mass": [
+   "programs/agent.omni",
+   "programs/agent2.omni",
+   "programs/pid_sim.omni",
+   "programs/mlp.omni",
+   "mode63/mlp_tuned.omni"
+  ],
+  "scheduled": [
+   "programs/agent2.omni",
+   "programs/mlp.omni",
+   "programs/pid_sim.omni",
+   "programs/agent.omni",
+   "mode63/mlp_tuned.omni"
+  ],
+  "control": [
+   "programs/agent.omni",
+   "programs/agent2.omni",
+   "programs/mlp.omni",
+   "programs/pid_sim.omni",
+   "mode63/mlp_tuned.omni"
+  ]
+ }
+}

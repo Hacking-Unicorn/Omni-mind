@@ -1,0 +1,94 @@
+{
+ "format": "omni-mind-mass-consolidation-step/1",
+ "id": "mass-consolidation-replay-mass-k1-2026-12-03",
+ "date": "2026-12-03",
+ "label": "mass",
+ "k": 1,
+ "prefix": [
+  "programs/agent.omni"
+ ],
+ "extractable_subtrees": [],
+ "donors": {},
+ "abstraction_tokens": {},
+ "rewritten_tokens": {
+  "programs/agent.omni": 541
+ },
+ "tokens_before": 1926,
+ "tokens_after": 1926,
+ "delta_mdl_nats": 0.0,
+ "soundness_all_pass": true,
+ "soundness_checks": {
+  "member:programs/agent.omni": {
+   "compile_exit": 0,
+   "runs": [
+    {
+     "args": [
+      10,
+      10,
+      10
+     ],
+     "expected": 2200100,
+     "got": 2200100,
+     "pass": true
+    },
+    {
+     "args": [
+      0,
+      0,
+      0
+     ],
+     "expected": 10000,
+     "got": 10000,
+     "pass": true
+    },
+    {
+     "args": [
+      10,
+      0,
+      0
+     ],
+     "expected": 7010,
+     "got": 7010,
+     "pass": true
+    },
+    {
+     "args": [
+      5,
+      5,
+      5
+     ],
+     "expected": 8500,
+     "got": 8500,
+     "pass": true
+    },
+    {
+     "args": [
+      10,
+      -10,
+      0
+     ],
+     "expected": 1008520,
+     "got": 1008520,
+     "pass": true
+    },
+    {
+     "args": [
+      -8,
+      0,
+      0
+     ],
+     "expected": 12408,
+     "got": 12408,
+     "pass": true
+    }
+   ],
+   "pass": true
+  }
+ },
+ "baseline_all_pass": true,
+ "verdict": -1,
+ "abstraction_sources": {},
+ "rewritten_sources": {
+  "programs/agent.omni": "// ==============================================================================\n// AGENT \u2014 a complete autonomous agent in Pure Omni\n// ==============================================================================\n//\n// A full sense-decide-act loop in a single program. This is not one\n// algorithm; it is a system. It reads three sensors, classifies the\n// system's health with a neural network, decides how serious the\n// situation is, computes a control action with a PID controller, and\n// reports everything packed into one number. Five functions, five\n// stages, one program.\n//\n//   main(temp, vib, pres) -> mode*1000000 + (y+1)*100000 + (control+100)*100 + spread\n//\n//   temp, vib, pres : three sensor readings (temperature, vibration,\n//                     pressure), each clamped to [-10, 10].\n//\n//   mode    : 0 = normal, 1 = caution, 2 = emergency.\n//   y       : the health classification, +1 = fault, -1 = healthy,\n//             0 = borderline. Packed as y+1 (0, 1, or 2).\n//   control : the control output, -99..99. Packed as control+100.\n//   spread  : max - min of the three readings, 0..20. A wide spread\n//             means the sensors disagree, which is itself a warning sign.\n//\n// The five stages:\n//\n//   1. SENSE \u2014 validate the readings and measure their spread. A wide\n//      spread means the sensors disagree, which is a warning even when\n//      no single reading looks bad.\n//   2. CLASSIFY \u2014 the MLP from mlp.omni: two ReLU detectors (temp+\n//      vibration, vibration+pressure) whose combined evidence decides\n//      fault vs. healthy. Reuses the `neuron` helper.\n//   3. DECIDE \u2014 pick a mode. Fault means emergency (mode 2). Otherwise,\n//      a wide spread (over 12) means caution (mode 1). Otherwise normal\n//      (mode 0).\n//   4. CONTROL \u2014 drive the temperature toward 0 with one PID step\n//      (from pid_sim.omni, via the `pid_output` helper). The mode\n//      scales it: emergency overrides to -99 (full safe shutdown),\n//      caution halves it (gentle), normal runs it at full strength.\n//   5. REPORT \u2014 pack mode, health, control, and spread into one i64.\n//      The caller splits it with / and %.\n//\n// This is the deepest program in the series: it composes the MLP, the\n// PID controller, and the sensor statistics into a single agent, and the\n// decision in stage 3 changes what stage 4 does. That coupling \u2014 the\n// classifier steering the controller \u2014 is what makes it a system rather\n// than a bag of functions.\n//\n// NOTE (2026-12-03): stage 2's classifier is this file's own inline\n// copy (classify_score below), NOT the programs/mlp.omni program.\n// mlp.omni was adopted to the 3-neuron network at theta\n// (-12, -14, -14, -3) on 2026-12-03; this copy remains the 2-neuron\n// network at theta (-8, -8, -5) BY DECISION \u2014 it is a separate,\n// self-contained classifier, and its documented 6/6 behaviour below is\n// unchanged. Extending the adoption to this copy is a separate decision.\n//\n// Examples (run with: omnic run agent.omni <temp> <vib> <pres>):\n//   main(10, 10, 10)  -> 2200100  (fault, emergency, control -99)\n//   main(0, 0, 0)     -> 10000    (healthy, normal, control 0)\n//   main(10, 0, 0)    -> 7010     (healthy, normal, control -30)\n//   main(5, 5, 5)     -> 8500     (healthy, normal, control -15)\n//   main(10, -10, 0)  -> 1008520  (healthy but spread 20, caution,\n//                                  control -15 at half strength)\n//   main(-8, 0, 0)    -> 12408    (healthy, normal, control +24, heat)\n// ==============================================================================\n\ninclude \"std/math.omni\";\ninclude \"std/trit.omni\";\n\n// One ReLU neuron: ReLU(a + b + bias).\n#[strict]\n#[cap(AI)]\n#[step_budget(100000)]\n#[mem_budget(8192)]\nfn neuron(a: i64, b: i64, bias: i64) -> i64 {\n    return imax(a + b + bias, 0);\n}\n\n// The MLP classifier score: two ReLU detectors, combined evidence\n// minus a threshold. Positive means fault, negative means healthy.\n#[strict]\n#[cap(AI)]\n#[step_budget(100000)]\n#[mem_budget(8192)]\nfn classify_score(x0: i64, x1: i64, x2: i64) -> i64 {\n    let h0: i64 = neuron(x0, x1, -8);\n    let h1: i64 = neuron(x1, x2, -8);\n    return h0 + h1 - 5;\n}\n\n// One PID step: P + I + D with output saturation. Gains Kp=Ki=Kd=1.\n#[strict]\n#[cap(AI)]\n#[step_budget(100000)]\n#[mem_budget(8192)]\nfn pid_output(err: i64, prev_err: i64, integ: i64) -> i64 {\n    let out: i64 = std_clamp(err + integ + (err - prev_err), -99, 99);\n    return out;\n}\n\n// The spread of three readings: max - min. A wide spread means the\n// sensors disagree.\n#[strict]\n#[cap(AI)]\n#[step_budget(100000)]\n#[mem_budget(8192)]\nfn spread_of(a: i64, b: i64, c: i64) -> i64 {\n    let hi: i64 = imax(imax(a, b), c);\n    let lo: i64 = imin(imin(a, b), c);\n    return hi - lo;\n}\n\n#[strict]\n#[cap(AI)]\n#[step_budget(100000)]\n#[mem_budget(8192)]\nfn main(temp: i64, vib: i64, pres: i64) -> i64 {\n    let t: i64 = std_clamp(temp, -10, 10);\n    let v: i64 = std_clamp(vib, -10, 10);\n    let p: i64 = std_clamp(pres, -10, 10);\n    // Stage 1: sense. How much do the sensors disagree?\n    let spread: i64 = spread_of(t, v, p);\n    // Stage 2: classify. Fault (+1) or healthy (-1)?\n    let score: i64 = classify_score(t, v, p);\n    let y: trit = egate(score);\n    // Stage 3: decide the mode. Fault means emergency. Otherwise a\n    // wide spread means caution. Otherwise normal.\n    let mode: i64 = if_pos y { 2 } else { if_pos (spread - 12) { 1 } else { 0 } };\n    // Stage 4: control. Drive the temperature toward 0 with one PID\n    // step. The mode scales it: emergency overrides to full safe\n    // shutdown (-99), caution halves it, normal runs it at full strength.\n    let err: i64 = 0 - t;\n    let integ: i64 = std_clamp(err, -10, 10);\n    let out_pid: i64 = pid_output(err, 0, integ);\n    let control: i64 = if_pos (mode - 1) { -99 } else { if_pos mode { out_pid / 2 } else { out_pid } };\n    // Stage 5: report. Pack mode, health, control, and spread.\n    return mode * 1000000 + (y + 1) * 100000 + (control + 100) * 100 + spread;\n}\n"
+ }
+}

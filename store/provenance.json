@@ -2281,6 +2281,40 @@
    },
    "note": "scheduled replay, prefix k=5 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + programs/agent.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
    "sha256": "24e3219b77ac6fa3bfa9c6a0e2eb59e063fa535ec81ae4ec281ed44658e0ce50"
+  },
+  {
+   "id": "mass-consolidation-run-2026-12-03",
+   "kind": "mass-consolidation-run-record",
+   "artifact": {
+    "file": "store/records/mass-consolidation-run-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03",
+    "mass-consolidation-replay-control-k1-2026-12-03",
+    "mass-consolidation-replay-control-k2-2026-12-03",
+    "mass-consolidation-replay-control-k3-2026-12-03",
+    "mass-consolidation-replay-control-k4-2026-12-03",
+    "mass-consolidation-replay-control-k5-2026-12-03",
+    "mass-consolidation-replay-mass-k1-2026-12-03",
+    "mass-consolidation-replay-mass-k2-2026-12-03",
+    "mass-consolidation-replay-mass-k3-2026-12-03",
+    "mass-consolidation-replay-mass-k4-2026-12-03",
+    "mass-consolidation-replay-mass-k5-2026-12-03",
+    "mass-consolidation-replay-scheduled-k1-2026-12-03",
+    "mass-consolidation-replay-scheduled-k2-2026-12-03",
+    "mass-consolidation-replay-scheduled-k3-2026-12-03",
+    "mass-consolidation-replay-scheduled-k4-2026-12-03",
+    "mass-consolidation-replay-scheduled-k5-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "sha256": "8799922dbe96ca1531135adfe9f906967e7dcfb1c309c60586a19631e0574fef",
+   "verdict": {
+    "reading": "see record"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
