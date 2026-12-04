@@ -1,0 +1,39 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 1,
+ "lesson_title": "divmod (floor division)",
+ "program": "divmod",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/divmod.omni",
+ "source_sha256": "851ad658a7ca04797cb2f98245904cd6b58b033b519dd1bfde71831764566031",
+ "golden_file": "store/curriculum/divmod.goldens.json",
+ "golden_cases": 22,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 126 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 585,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 22,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 22,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 22,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

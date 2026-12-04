@@ -2315,6 +2315,68 @@
    "verdict": {
     "reading": "see record"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-numerics-batch-1-2026-12-04.json"
+   },
+   "id": "curriculum-numerics-batch-1",
+   "kind": "curriculum-batch-record",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "d6bc4c9cd759fa666c5f92c1429c114cc5a9557938fbf632c0d702988963333c"
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-divmod-2026-12-04.json"
+   },
+   "id": "curriculum-divmod-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "29b9788c35e652c9718ea1acc44a7f0a730ae1c61afac989998e67df668f8a93",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 22,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/divmod.omni"
+   },
+   "id": "lesson-divmod",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-divmod-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "851ad658a7ca04797cb2f98245904cd6b58b033b519dd1bfde71831764566031",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 1,
+    "title": "divmod (floor division)",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

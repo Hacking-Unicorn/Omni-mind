@@ -1,0 +1,31 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-batch",
+ "batch": "curriculum/numerics-batch-1",
+ "registration": "store/curriculum/REGISTRATION.md (committed before any lesson result)",
+ "gate": "adopt iff compile exit 0 AND 0 mismatches vs the python-int oracle over the full golden set on rust-wasm + rust-rustflag + pure-run, AND the written file re-verifies identically",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "programs": [
+  "divmod",
+  "gcd",
+  "pow",
+  "isqrt",
+  "frac_norm",
+  "frac_add",
+  "frac_mul",
+  "linear_solve",
+  "quad_eval",
+  "quad_disc"
+ ],
+ "lessons": {
+  "1": "divmod (floor division)",
+  "2": "gcd (Euclid)",
+  "3": "pow (by squaring)",
+  "4": "isqrt (integer floor sqrt)",
+  "5": "fractions: multiply",
+  "6": "linear solve over the rationals",
+  "7": "quadratic discriminant (evaluation only)"
+ }
+}
