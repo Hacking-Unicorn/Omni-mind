@@ -2377,6 +2377,102 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-gcd-2026-12-04.json"
+   },
+   "id": "curriculum-gcd-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "ad1399e3539c2b186b94adac0f35eefea857f953b1e8290bd905db88c4318fe7",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 18,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/gcd.omni"
+   },
+   "id": "lesson-gcd",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-gcd-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "a99880f8661a817ad11aa185496cbd9cd6669a18d688c75dd4f1b16454fa72e3",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 2,
+    "title": "gcd (Euclid)",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-pow-2026-12-04.json"
+   },
+   "id": "curriculum-pow-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "a5c4ac25a401696e24be2ac56b9e6d2d1783e96f04291ca14f7e67da51662e36",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 19,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/pow.omni"
+   },
+   "id": "lesson-pow",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-pow-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "4943b6b589871ede2b0503d8c6455d2157e0fee45d2b5b80654f148d585bb7cd",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 3,
+    "title": "pow (by squaring)",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

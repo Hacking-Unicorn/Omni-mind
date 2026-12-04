@@ -1,0 +1,39 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 3,
+ "lesson_title": "pow (by squaring)",
+ "program": "pow",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/pow.omni",
+ "source_sha256": "4943b6b589871ede2b0503d8c6455d2157e0fee45d2b5b80654f148d585bb7cd",
+ "golden_file": "store/curriculum/pow.goldens.json",
+ "golden_cases": 19,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 131 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 335,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 19,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 19,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 19,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}
