@@ -145,6 +145,8 @@ class Fixture(unittest.TestCase):
         cls.record, cls.ledger, cls.params = load_all()
         cls.leanings, cls.states = adjudicate.adjudicate_record(
             cls.record, cls.ledger, cls.params)
+        cls.adversarial = adjudicate.adversarial_measurement(
+            cls.ledger, cls.params)
         cls.by_key = {
             (b["slot"]["subject"], b["slot"]["attribute"],
              b["item_kind"]): b for b in cls.leanings}
