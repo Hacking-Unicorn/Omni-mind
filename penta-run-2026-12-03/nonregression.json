@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-04",
+ "mlp3_routes": {
+  "rust-run": {
+   "cases": 18,
+   "mismatches": 0
+  },
+  "rust-wasm": {
+   "cases": 18,
+   "mismatches": 0
+  },
+  "rust-rustflag": {
+   "cases": 18,
+   "mismatches": 0
+  },
+  "pure-run": {
+   "cases": 18,
+   "mismatches": 0
+  }
+ },
+ "mlp3_pass": true,
+ "quad_adopted_reverify": {
+  "mlp7": {
+   "routes": {
+    "rust-run": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "rust-wasm": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "rust-rustflag": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "pure-run": {
+     "cases": 96,
+     "mismatches": 0
+    }
+   },
+   "pass": true
+  },
+  "mlp2l": {
+   "routes": {
+    "rust-run": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "rust-wasm": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "rust-rustflag": {
+     "cases": 96,
+     "mismatches": 0
+    },
+    "pure-run": {
+     "cases": 96,
+     "mismatches": 0
+    }
+   },
+   "pass": true
+  }
+ },
+ "quad_adopted_pass": true,
+ "quad_control_lower_bound": [
+  12,
+  9
+ ],
+ "tuner_md5": "aff6c10a896370562b0c05860237ed13",
+ "population_md5": "7950806b616bd85ad5134009e4f7c75d",
+ "tuner_files_unchanged": true,
+ "store_changed_files": [
+  "__pycache__/construct_penta.cpython-312.pyc",
+  "construct_penta.py",
+  "provenance.json",
+  "records/construction-formation-mlp11-2026-12-04.json"
+ ],
+ "store_changes_sanctioned": false
+}

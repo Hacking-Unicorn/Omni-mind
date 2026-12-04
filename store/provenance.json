@@ -2872,6 +2872,284 @@
    },
    "note": "36 rendered sentences over the current store state (verdict/trust/filing views); read-only over every record it renders; source_eligible: false \u2014 a rendering is never a source.",
    "sha256": "2f214b70f21c491d0ef16e71e7b1c03920866e23b5a3c95302b7fa81da53cf73"
+  },
+  {
+   "artifact": {
+    "git_blob": "474064511edbd65d7ae302aa0278104f04e3e387:programs/mlp7.omni"
+   },
+   "id": "mlp7-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "neuron-growth",
+    "tool": "mode63/neurongrowth.py"
+   },
+   "sha256": "6a6c44017b6d231431a63c8d6abb8bcd5e0c7f1f0720c0d53b7d57ebcc632deb"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp7-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp7",
+   "kind": "formation-record",
+   "parents": [
+    "mlp7-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "784a09a1db09133f74ed5fbd3848b6e4e90159faae5c876acd52cb0c732230e8",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -28,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp7.omni"
+   },
+   "id": "mlp7-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp7",
+    "mlp7-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "30dc7df0ab0abe85774c4ceed99261eb4f7322412a45ea5f136484bb36ae055c",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
+  },
+  {
+   "artifact": {
+    "git_blob": "474064511edbd65d7ae302aa0278104f04e3e387:programs/mlp2l.omni"
+   },
+   "id": "mlp2l-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "neuron-growth",
+    "tool": "mode63/neurongrowth.py"
+   },
+   "sha256": "5b5470b4d18a4af6002683fad89ba24557114124c6c770b474fdcea608281cad"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp2l-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp2l",
+   "kind": "formation-record",
+   "parents": [
+    "mlp2l-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "7b177190f1d9eaa9d210190c26bff3d8d0247f2fc89f779d5ace070d4f206fe9",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     0,
+     0,
+     0,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp2l.omni"
+   },
+   "id": "mlp2l-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp2l",
+    "mlp2l-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "5ec646c49237fc16e434b3a5b67a48cc96de0e281ab3f43f2864474db713303d",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
+  },
+  {
+   "artifact": {
+    "git_blob": "a9e7efb1a56ed01253987de3ee9fe85f40d57720:programs/mlp11.omni"
+   },
+   "id": "mlp11-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "penta",
+    "tool": "mode63/penta.py"
+   },
+   "sha256": "23209ba6be5b1bb9e1c56454fd7fa1a8b69a7a26857d096437875e4f53cdb54a"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp11-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp11",
+   "kind": "formation-record",
+   "parents": [
+    "mlp11-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "penta",
+    "tool": "store/construct_penta.py"
+   },
+   "sha256": "470d799947c1a274f4855da4563c9e3d7e41826e4f6a82ac598945e05c63e662",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -35,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp11.omni"
+   },
+   "id": "mlp11-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp11",
+    "mlp11-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "penta",
+    "tool": "store/construct_penta.py"
+   },
+   "sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
+  },
+  {
+   "artifact": {
+    "git_blob": "7b51ea043ab8ecaa5afe18079f6f32debaa622a0:programs/mlp11t.omni"
+   },
+   "id": "mlp11t-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trio",
+    "tool": "mode63/trio.py"
+   },
+   "sha256": "3254e5607c21197c0abfd71bd0bd155030af026b614a9b9aab1f9b5691308ef4"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp11t-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp11t",
+   "kind": "formation-record",
+   "parents": [
+    "mlp11t-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "trio",
+    "tool": "store/construct_trio.py"
+   },
+   "sha256": "97ec6144cb52dfff0399f490aa3604596a33f59dccd5a395934c3ba462c8a547",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -22,
+     -35,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp11t.omni"
+   },
+   "id": "mlp11t-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp11t",
+    "mlp11t-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "trio",
+    "tool": "store/construct_trio.py"
+   },
+   "sha256": "3f5e695097ddf5ea712407857e5223f2a488640bdb61e87d4a565cbe18241652",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

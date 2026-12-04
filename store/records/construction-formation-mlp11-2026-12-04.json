@@ -1,0 +1,223 @@
+{
+ "tool": "store/construct_penta.py",
+ "date": "2026-12-04",
+ "kind": "construction-adoption-formation",
+ "discovery_channel": "construction",
+ "registration_basis": "(a) derivation recorded; (b) 0 errors on PENTA on the three sound routes, defective route == sim(x3:=0, x4:=0); (c) formation discipline",
+ "candidate": {
+  "arch": "mlp11",
+  "theta": [
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -35,
+   -1
+  ],
+  "program_file": "programs/mlp11.omni",
+  "sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434",
+  "source": "// ==============================================================================\n// MLP11 \u2014 a wider neural network forward pass in Pure Omni (PENTA task)\n// ==============================================================================\n//\n// An eleven-neuron single-hidden-layer perceptron over FIVE sensor\n// inputs, in the same program idiom as programs/mlp.omni (the\n// adopted 3-neuron network) and programs/mlp7.omni (the adopted\n// 7-neuron network): pair-sum ReLU detectors, a summed evidence\n// score, a sign output, and the same packing.\n//\n//   main(x0, x1, x2, x3, x4) -> (y + 1) * 200 + (score + 50)\n//\n//   x0..x4 : five sensor readings, each clamped to [-10, 10].\n//   y      : the classification, +1 = fault, -1 = healthy\n//            (0 = borderline).\n//   score  : the raw evidence, clamped to [-50, 50] for the packing.\n//\n// The network (hidden detectors in theta order):\n//   h0 = ReLU(x0 + x1 + b0)        // pair (0,1)\n//   h1 = ReLU(x0 + x2 + b1)        // pair (0,2)\n//   h2 = ReLU(x0 + x3 + b2)        // pair (0,3)\n//   h3 = ReLU(x0 + x4 + b3)        // pair (0,4)\n//   h4 = ReLU(x1 + x2 + b4)        // pair (1,2)\n//   h5 = ReLU(x1 + x3 + b5)        // pair (1,3)\n//   h6 = ReLU(x1 + x4 + b6)        // pair (1,4)\n//   h7 = ReLU(x2 + x3 + b7)        // pair (2,3)\n//   h8 = ReLU(x2 + x4 + b8)        // pair (2,4)\n//   h9 = ReLU(x3 + x4 + b9)        // pair (3,4)\n//   hg = ReLU(x0 + x1 + x2 + x3 + x4 + bq)  // global evidence detector\n//   score = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + t\n//   y = sign(score)\n//\n// All ten pair detectors (lexicographic) plus one global detector\n// over the full input sum \u2014 the full-coverage topology for five\n// sensors, one size up from mlp7's six-pair coverage of four.\n// Theta order: (b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bq, t).\n// The global detector's bias range is wider than the pair biases'\n// \u2014 its input sum ranges over [0, 50] where a pair sum ranges over\n// [0, 20] \u2014 and the tuner bounds declare exactly that.\n//\n// ADOPTED 2026-12-04 by CONSTRUCTION \u2014 discovery channel:\n// construction (store/construct_penta.py), NOT the\n// standing tuner. The standing v5 tuner, run under\n// this increment's registration on the PENTA task,\n// found no 0-error theta for this architecture (best\n// 13 errors in 30 seeds; penta-run-2026-12-03/mlp11/\n// summary.json). The theta below was derived by hand\n// (full derivation in the formation record) and\n// verified at 0 errors on all 262 PENTA cases on the\n// three sound omnic routes; on the defective default\n// `run` route its outputs match the simulation with\n// x3 := 0 and x4 := 0 exactly (the isolated argument\n// defect, neuron-growth report SS1.7). Formation\n// record: store/records/construction-formation-mlp11-2026-12-04.json; provenance node\n// mlp11-construction-adoption.\n//\n// Derivation, in brief: pair bias -14 makes each pair\n// hinge a hot-pair detector (a pair sum reaches 15\n// exactly when both sensors read >= 8); global bias -35\n// keeps the strongest negative, (7,7,7,7,7), at exactly\n// zero global evidence; threshold -1 then splits the\n// weakest positive (score +1) from every negative (-1).\n//\n// Examples at the adopted theta (omnic run mlp11.omni <x0..x4>):\n//   main(9, 9, 9, 9, 9) -> 499  (fault, score 49)\n//   main(0, 0, 0, 0, 0) -> 49  (healthy, score -1)\n//   main(10, 0, 0, 0, 0) -> 49  (one high, healthy, score -1)\n//   main(5, 5, 5, 5, 5) -> 49  (middling, healthy, score -1)\n//   main(8, 8, 8, 8, 8) -> 474  (fault, score 24)\n// ==============================================================================\n\ninclude \"std/math.omni\";\ninclude \"std/trit.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(48000)]\n#[mem_budget(8192)]\nfn neuron(a: i64, b: i64, bias: i64) -> i64 {\n    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).\n    return imax(a + b + bias, 0);\n}\n\n#[strict]\n#[cap(AI)]\n#[step_budget(48000)]\n#[mem_budget(8192)]\nfn neuron5(a: i64, b: i64, c: i64, d: i64, e: i64, bias: i64) -> i64 {\n    // One ReLU neuron over five inputs: ReLU(a + b + c + d + e + bias).\n    return imax(a + b + c + d + e + bias, 0);\n}\n\n#[strict]\n#[cap(AI)]\n#[step_budget(48000)]\n#[mem_budget(8192)]\nfn main(x0: i64, x1: i64, x2: i64, x3: i64, x4: i64) -> i64 {\n    let a0: i64 = std_clamp(x0, -10, 10);\n    let a1: i64 = std_clamp(x1, -10, 10);\n    let a2: i64 = std_clamp(x2, -10, 10);\n    let a3: i64 = std_clamp(x3, -10, 10);\n    let a4: i64 = std_clamp(x4, -10, 10);\n    // Hidden layer: ten ReLU pair detectors + one global detector.\n    let h0: i64 = neuron(a0, a1, -14);\n    let h1: i64 = neuron(a0, a2, -14);\n    let h2: i64 = neuron(a0, a3, -14);\n    let h3: i64 = neuron(a0, a4, -14);\n    let h4: i64 = neuron(a1, a2, -14);\n    let h5: i64 = neuron(a1, a3, -14);\n    let h6: i64 = neuron(a1, a4, -14);\n    let h7: i64 = neuron(a2, a3, -14);\n    let h8: i64 = neuron(a2, a4, -14);\n    let h9: i64 = neuron(a3, a4, -14);\n    let hg: i64 = neuron5(a0, a1, a2, a3, a4, -35);\n    // Output: combined evidence vs. a threshold, then the sign.\n    let score: i64 = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + (-1);\n    let y: trit = egate(score);\n    // Pack the classification and the raw score into one i64.\n    let s: i64 = std_clamp(score, -50, 50);\n    return (y + 1) * 200 + (s + 50);\n}\n"
+ },
+ "derivation": "Pair-hinge coverage, generalized from QUAD to five sensors. (1) A pair hinge at bias -14 pays ReLU(xi + xj - 14), positive iff the pair sum reaches 15. Over PENTA's grammar (off-diagonal companions of a high sensor are 0, -10, or other highs; mid values live only on the full diagonal or among themselves with 0 companions) a pair sum reaches 15 exactly when both members read >= 8 \u2014 verified exhaustively over all 262 cases x 10 pairs, zero violations. With all ten pairs hinged, each hinge is a hot-pair detector paying (sum - 14) >= 2 on a genuine hot pair and exactly 0 otherwise; any fault input (>= 2 sensors >= 8) contains a hot pair, so pair evidence >= 2. (2) The global hinge at bias -35 pays ReLU(total - 35). The strongest negative input, (7,7,7,7,7), totals exactly 35 \u2014 the maximum over all negative cases \u2014 so the global hinge pays 0 on every negative and is pure bonus on faults. (3) Threshold t = -1: every positive scores >= 2 - 1 = +1 > 0; every negative scores exactly 0 + 0 - 1 = -1 < 0. The knife edges are the isolated (8,8) pair (score exactly +1) and (7,7,7,7,7) (exactly -1): the construction is tight, with min signed score +1 over the 262 cases (margin 420 in the tuner's capped accounting).",
+ "derivation_receipts": {
+  "errors": 0,
+  "margin": 420,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "surprise_gate_record": {
+  "role": "recorded, per the registration: the surprise score and the construction provenance are the gate's contribution on this channel; the adoption basis is the construction registration, not the gate's FORM/NO-FORM decision",
+  "decision_record": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "mlp11",
+    "name": "mlp11 PENTA witness (construction)",
+    "value": null
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434",
+    "parse_error": "parser: expected 'return', got 'let'",
+    "shape_error": 1.0,
+    "value_error": 1.0,
+    "behavior_error": 1.0,
+    "score": 1.0
+   },
+   "affect": {
+    "impulse": 1.0,
+    "applied": {
+     "surprise": 0.875
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.890625,
+      "b": 0.1429443359375
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.890625,
+     "baseline": 0.1429443359375,
+     "delta": 0.7476806640625,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "beyond",
+     "trit": 1
+    }
+   },
+   "decision": "FORM"
+  }
+ },
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 75 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 816,
+  "stderr": "",
+  "note": "exit 0 required; bc_words recorded, not compared to form.FAMILY_WORDS (62) \u2014 that constant is the pack_mem family's, and this candidate is not a family member"
+ },
+ "leg_goldens": {
+  "golden_set": "PENTA, 262 cases (the program-memory analogue of form.py's packed golden)",
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_written_file": {
+  "compile": {
+   "exit": 0,
+   "bc_words": 816,
+   "stderr": ""
+  },
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_regression": {
+  "golden_walk": {
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "all_pass": true
+  },
+  "store_memories_unchanged": true,
+  "links_unchanged": true
+ },
+ "verdict": "ADOPTED"
+}

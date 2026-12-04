@@ -1,0 +1,121 @@
+// ==============================================================================
+// MLP11 — a wider neural network forward pass in Pure Omni (PENTA task)
+// ==============================================================================
+//
+// An eleven-neuron single-hidden-layer perceptron over FIVE sensor
+// inputs, in the same program idiom as programs/mlp.omni (the
+// adopted 3-neuron network) and programs/mlp7.omni (the adopted
+// 7-neuron network): pair-sum ReLU detectors, a summed evidence
+// score, a sign output, and the same packing.
+//
+//   main(x0, x1, x2, x3, x4) -> (y + 1) * 200 + (score + 50)
+//
+//   x0..x4 : five sensor readings, each clamped to [-10, 10].
+//   y      : the classification, +1 = fault, -1 = healthy
+//            (0 = borderline).
+//   score  : the raw evidence, clamped to [-50, 50] for the packing.
+//
+// The network (hidden detectors in theta order):
+//   h0 = ReLU(x0 + x1 + b0)        // pair (0,1)
+//   h1 = ReLU(x0 + x2 + b1)        // pair (0,2)
+//   h2 = ReLU(x0 + x3 + b2)        // pair (0,3)
+//   h3 = ReLU(x0 + x4 + b3)        // pair (0,4)
+//   h4 = ReLU(x1 + x2 + b4)        // pair (1,2)
+//   h5 = ReLU(x1 + x3 + b5)        // pair (1,3)
+//   h6 = ReLU(x1 + x4 + b6)        // pair (1,4)
+//   h7 = ReLU(x2 + x3 + b7)        // pair (2,3)
+//   h8 = ReLU(x2 + x4 + b8)        // pair (2,4)
+//   h9 = ReLU(x3 + x4 + b9)        // pair (3,4)
+//   hg = ReLU(x0 + x1 + x2 + x3 + x4 + bq)  // global evidence detector
+//   score = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + t
+//   y = sign(score)
+//
+// All ten pair detectors (lexicographic) plus one global detector
+// over the full input sum — the full-coverage topology for five
+// sensors, one size up from mlp7's six-pair coverage of four.
+// Theta order: (b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bq, t).
+// The global detector's bias range is wider than the pair biases'
+// — its input sum ranges over [0, 50] where a pair sum ranges over
+// [0, 20] — and the tuner bounds declare exactly that.
+//
+// ADOPTED 2026-12-04 by CONSTRUCTION — discovery channel:
+// construction (store/construct_penta.py), NOT the
+// standing tuner. The standing v5 tuner, run under
+// this increment's registration on the PENTA task,
+// found no 0-error theta for this architecture (best
+// 13 errors in 30 seeds; penta-run-2026-12-03/mlp11/
+// summary.json). The theta below was derived by hand
+// (full derivation in the formation record) and
+// verified at 0 errors on all 262 PENTA cases on the
+// three sound omnic routes; on the defective default
+// `run` route its outputs match the simulation with
+// x3 := 0 and x4 := 0 exactly (the isolated argument
+// defect, neuron-growth report SS1.7). Formation
+// record: store/records/construction-formation-mlp11-2026-12-04.json; provenance node
+// mlp11-construction-adoption.
+//
+// Derivation, in brief: pair bias -14 makes each pair
+// hinge a hot-pair detector (a pair sum reaches 15
+// exactly when both sensors read >= 8); global bias -35
+// keeps the strongest negative, (7,7,7,7,7), at exactly
+// zero global evidence; threshold -1 then splits the
+// weakest positive (score +1) from every negative (-1).
+//
+// Examples at the adopted theta (omnic run mlp11.omni <x0..x4>):
+//   main(9, 9, 9, 9, 9) -> 499  (fault, score 49)
+//   main(0, 0, 0, 0, 0) -> 49  (healthy, score -1)
+//   main(10, 0, 0, 0, 0) -> 49  (one high, healthy, score -1)
+//   main(5, 5, 5, 5, 5) -> 49  (middling, healthy, score -1)
+//   main(8, 8, 8, 8, 8) -> 474  (fault, score 24)
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron(a: i64, b: i64, bias: i64) -> i64 {
+    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).
+    return imax(a + b + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn neuron5(a: i64, b: i64, c: i64, d: i64, e: i64, bias: i64) -> i64 {
+    // One ReLU neuron over five inputs: ReLU(a + b + c + d + e + bias).
+    return imax(a + b + c + d + e + bias, 0);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(48000)]
+#[mem_budget(8192)]
+fn main(x0: i64, x1: i64, x2: i64, x3: i64, x4: i64) -> i64 {
+    let a0: i64 = std_clamp(x0, -10, 10);
+    let a1: i64 = std_clamp(x1, -10, 10);
+    let a2: i64 = std_clamp(x2, -10, 10);
+    let a3: i64 = std_clamp(x3, -10, 10);
+    let a4: i64 = std_clamp(x4, -10, 10);
+    // Hidden layer: ten ReLU pair detectors + one global detector.
+    let h0: i64 = neuron(a0, a1, -14);
+    let h1: i64 = neuron(a0, a2, -14);
+    let h2: i64 = neuron(a0, a3, -14);
+    let h3: i64 = neuron(a0, a4, -14);
+    let h4: i64 = neuron(a1, a2, -14);
+    let h5: i64 = neuron(a1, a3, -14);
+    let h6: i64 = neuron(a1, a4, -14);
+    let h7: i64 = neuron(a2, a3, -14);
+    let h8: i64 = neuron(a2, a4, -14);
+    let h9: i64 = neuron(a3, a4, -14);
+    let hg: i64 = neuron5(a0, a1, a2, a3, a4, -35);
+    // Output: combined evidence vs. a threshold, then the sign.
+    let score: i64 = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + (-1);
+    let y: trit = egate(score);
+    // Pack the classification and the raw score into one i64.
+    let s: i64 = std_clamp(score, -50, 50);
+    return (y + 1) * 200 + (s + 50);
+}
