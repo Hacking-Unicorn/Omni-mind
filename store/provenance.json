@@ -3150,6 +3150,92 @@
     "reading": "ADOPTED",
     "discovery_channel": "construction"
    }
+  },
+  {
+   "artifact": {
+    "git_blob": "914e80c539be93311f0ddd982008907b4634e2c4:programs/mlp11x2.omni"
+   },
+   "id": "mlp11x2-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "exact",
+    "tool": "mode63/exact.py"
+   },
+   "sha256": "0c492e8a1a3b75ac3c1bad0dffa9dbc896e3f329a455e8e0d77562c8606da121"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp11x2-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp11x2",
+   "kind": "formation-record",
+   "parents": [
+    "mlp11x2-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "exact",
+    "tool": "store/construct_exact.py"
+   },
+   "sha256": "d0c8b7659abea4f9be90389953ebbeda3ecf61d6ac5f6793dd131e2f9f4fe42b",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     0,
+     -2,
+     -4,
+     -1
+    ],
+    "composes": "mlp11-construction-adoption",
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp11x2.omni"
+   },
+   "id": "mlp11x2-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp11x2",
+    "mlp11x2-pre-construction",
+    "mlp11-construction-adoption"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "exact",
+    "tool": "store/construct_exact.py"
+   },
+   "sha256": "8586986b3ee84b5f4f29480e5be32146a5b94faf1ba51eddd99835eb792821e3",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "composes": "mlp11-construction-adoption"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

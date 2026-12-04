@@ -1,0 +1,216 @@
+{
+ "tool": "store/construct_exact.py",
+ "date": "2026-12-04",
+ "kind": "construction-adoption-formation",
+ "discovery_channel": "construction",
+ "registration_basis": "(a) derivation recorded; (b) 0 errors on EXACT on the three sound routes, defective route == sim(x3:=0, x4:=0); (c) formation discipline",
+ "composition": {
+  "arch": "mlp11",
+  "program_file": "programs/mlp11.omni",
+  "formation_record": "store/records/construction-formation-mlp11-2026-12-04.json",
+  "provenance_node": "mlp11-construction-adoption",
+  "component_reused": "the hidden pair-hinge layer: the ten pair biases (-14 x10) of mlp11's adopted witness theta, verbatim, as this program's layer 1",
+  "not_reused": "mlp11's global hinge and threshold \u2014 its output stage, which is not part of the hidden layer being composed"
+ },
+ "derivation": "Composition over a proven obstruction. (0) The obstruction: every unit of the family's single-layer idiom is ReLU(subset-sum + bias), non-decreasing in each sensor, so every single-layer score is non-decreasing in each sensor \u2014 but EXACT is not: (8,8,0,0,0) is a fault and (8,8,8,0,0), the same case with one sensor raised, is not. No single-layer theta separates EXACT (the pre-registration's lemma and theorem); depth of positive composition cannot escape it either, so the construction introduces a sign change in exactly two places, each shown forced in the pre-registration. (1) COMPOSITION: layer 1 is the adopted mlp11's pair-hinge bank, its witness biases -14 x10 reused verbatim as a component (the citizen: programs/mlp11.omni at its adopted theta; formation record store/records/construction-formation-mlp11-2026-12-04.json; provenance node mlp11-construction-adoption \u2014 also a structural parent of this adoption's provenance node. mlp11's global hinge and threshold are its output stage and are not part of the composed component.) By the pair-sum fact a pair hinge fires iff both members read >= 8, paying >= 2, so a case with k hot sensors fires exactly C(k,2) hinges \u2014 the pair-count claim, verified exhaustively over all 262 cases before the witness was built on it (zero violations; firing counts {0,0,1,3,6,10} for k = 0..5). EXACT is therefore exactly 'pair-count == 1'. (2) THE COUNT WIRE: the payment sum does not determine k ((10,10,0,0,0) and (8,8,8,0,0) both pay P = 6, labels opposite), so layer 2 forms the count: with excess hinges q_j = ReLU(p_j - 2), p_j - q_j = min(p_j, 2) = 2 on a firing pair (payments are >= 2) and 0 on a silent one, hence cnt2 = P - Q = 2*C(k,2) in {0, 2, 6, 12, 20} \u2014 verified exhaustively over all 262 cases, zero violations. (3) THE WINDOW: hat(cnt2) = ReLU(cnt2) - ReLU(cnt2 - 2) - ReLU(cnt2 - 4) takes values {0, 2, 0, -6, -14} at the attainable counts \u2014 2 exactly at cnt2 = 2, <= 0 elsewhere (one subtracted hinge plateaus at 2; the second, at -4, pulls the plateau down). Threshold t = -1: the score is +1 exactly when k = 2 and <= -1 for every other k (k in {0,1,3} at exactly -1; k = 4 at -7; k = 5 at -15). The knife edges are the isolated pair (8,8,0,0,0) at exactly +1 and the triple (8,8,8,0,0) at exactly -1: min signed score +1 over the 262 cases (margin 310 in the tuner's capped accounting).",
+ "derivation_receipts": {
+  "errors": 0,
+  "margin": 310,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "surprise_gate_record": {
+  "role": "recorded, per the registration: the surprise score and the construction provenance are the gate's contribution on this channel; the adoption basis is the construction registration, not the gate's FORM/NO-FORM decision",
+  "decision_record": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "mlp11x2",
+    "name": "mlp11x2 EXACT witness (construction)",
+    "value": null
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "8586986b3ee84b5f4f29480e5be32146a5b94faf1ba51eddd99835eb792821e3",
+    "parse_error": "parser: expected 'return', got 'let'",
+    "shape_error": 1.0,
+    "value_error": 1.0,
+    "behavior_error": 1.0,
+    "score": 1.0
+   },
+   "affect": {
+    "impulse": 1.0,
+    "applied": {
+     "surprise": 0.875
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.890625,
+      "b": 0.1429443359375
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.890625,
+     "baseline": 0.1429443359375,
+     "delta": 0.7476806640625,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "beyond",
+     "trit": 1
+    }
+   },
+   "decision": "FORM"
+  }
+ },
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 81 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 965,
+  "stderr": "",
+  "note": "exit 0 required; bc_words recorded, not compared to form.FAMILY_WORDS (62) \u2014 that constant is the pack_mem family's, and this candidate is not a family member"
+ },
+ "leg_goldens": {
+  "golden_set": "EXACT, 262 cases (the program-memory analogue of form.py's packed golden)",
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_written_file": {
+  "compile": {
+   "exit": 0,
+   "bc_words": 965,
+   "stderr": ""
+  },
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_regression": {
+  "golden_walk": {
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "all_pass": true
+  },
+  "store_memories_unchanged": true,
+  "links_unchanged": true
+ },
+ "verdict": "ADOPTED",
+ "leg_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 84 nodes verified, graph is a DAG"
+ },
+ "candidate_sha256": "8586986b3ee84b5f4f29480e5be32146a5b94faf1ba51eddd99835eb792821e3"
+}
