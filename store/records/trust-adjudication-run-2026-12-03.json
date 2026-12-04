@@ -1,0 +1,810 @@
+{
+ "format": "omni-mind-trust-adjudication-run/1",
+ "run_id": "trust-adjudication-run-2026-12-03",
+ "date": "2026-12-03",
+ "check_record": "store/records/fact-conflict-check-2026-12-03.json",
+ "check_record_claims": 28,
+ "parameters": "trust-adjudication-parameters-v1",
+ "trust_source": "store/trust.py replay of the check record (Increment 4 ledger, report-time states)",
+ "leaning_order": [
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5",
+  "L6"
+ ],
+ "leanings": {
+  "L1": {
+   "item_kind": "value_fork",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "ancestry_blend"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "value_fork:(Eve, ancestry_blend)",
+   "conflict_record": "fact-conflict-eve-ancestry-blend-value_fork.json",
+   "sides": [
+    {
+     "value": "Japanese/Czech",
+     "role": "assertion",
+     "balance": 0.7271080017089844,
+     "contributions": [
+      {
+       "claim": "c27",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "kind": "assertion",
+       "weight": 0.7271080017089844,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 1
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": "Japanese/Thai/Czech/Russian",
+     "role": "assertion",
+     "balance": 0.575579730487334,
+     "contributions": [
+      {
+       "claim": "c28",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 0.15152827122165036,
+   "dead_zone": 0.125,
+   "leaning_trit": 1,
+   "favored_value": "Japanese/Czech",
+   "favored_side": "A",
+   "favored_role": "assertion",
+   "trust_states_used": {
+    "Eve - Operational System Enhancements & Architecture Specs": {
+     "x": 0.7271080017089844,
+     "baseline": 0.5026826560497284,
+     "omega": 1.0,
+     "trit": 1
+    },
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    }
+   },
+   "id": "L1",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"conflict_id\":\"value_fork:(Eve, ancestry_blend)\",\"conflict_record\":\"fact-conflict-eve-ancestry-blend-value_fork.json\",\"dead_zone\":0.125,\"favored_role\":\"assertion\",\"favored_side\":\"A\",\"favored_value\":\"Japanese/Czech\",\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L1\",\"item_kind\":\"value_fork\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":1,\"margin\":0.15152827122165036,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":0.7271080017089844,\"contributions\":[{\"claim\":\"c27\",\"kind\":\"assertion\",\"source\":\"Eve - Operational System Enhancements & Architecture Specs\",\"source_trust_trit\":1,\"weight\":0.7271080017089844,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"assertion\",\"value\":\"Japanese/Czech\"},{\"balance\":0.575579730487334,\"contributions\":[{\"claim\":\"c28\",\"kind\":\"assertion\",\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"}],\"label\":\"B\",\"role\":\"assertion\",\"value\":\"Japanese/Thai/Czech/Russian\"}],\"slot\":{\"attribute\":\"ancestry_blend\",\"subject\":\"Eve\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Operational System Enhancements & Architecture Specs\":{\"baseline\":0.5026826560497284,\"omega\":1.0,\"trit\":1,\"x\":0.7271080017089844}}}"
+  },
+  "L2": {
+   "item_kind": "value_fork",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "bust_size"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "value_fork:(Eve, bust_size)",
+   "conflict_record": "fact-conflict-eve-bust-size-value_fork.json",
+   "sides": [
+    {
+     "value": "28A",
+     "role": "assertion",
+     "balance": 2.8812746488301855,
+     "contributions": [
+      {
+       "claim": "c19",
+       "source": "Eve - Character Profile & Companion Spec",
+       "kind": "assertion",
+       "weight": 0.5416847053338643,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c20",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c21",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "kind": "assertion",
+       "weight": 0.4613224808126688,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c22",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "kind": "assertion",
+       "weight": 0.7271080017089844,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 1
+      },
+      {
+       "claim": "c23",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": "30B",
+     "role": "assertion",
+     "balance": 0.265625,
+     "contributions": [
+      {
+       "claim": "c24",
+       "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "kind": "assertion",
+       "weight": 0.265625,
+       "weight_kind": "source-trust",
+       "source_trust_trit": -1
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 2.6156496488301855,
+   "dead_zone": 0.125,
+   "leaning_trit": 1,
+   "favored_value": "28A",
+   "favored_side": "A",
+   "favored_role": "assertion",
+   "trust_states_used": {
+    "Eve - Character Profile & Companion Spec": {
+     "x": 0.5416847053338643,
+     "baseline": 0.49746624996571853,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Complete Personal History, Ancestry & Formative Milestones": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master": {
+     "x": 0.4613224808126688,
+     "baseline": 0.4971180731517961,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Operational System Enhancements & Architecture Specs": {
+     "x": 0.7271080017089844,
+     "baseline": 0.5026826560497284,
+     "omega": 1.0,
+     "trit": 1
+    },
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Custom Lingerie Design & Horology Crafting Log": {
+     "x": 0.265625,
+     "baseline": 0.4945068359375,
+     "omega": 1.5,
+     "trit": -1
+    }
+   },
+   "id": "L2",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"conflict_id\":\"value_fork:(Eve, bust_size)\",\"conflict_record\":\"fact-conflict-eve-bust-size-value_fork.json\",\"dead_zone\":0.125,\"favored_role\":\"assertion\",\"favored_side\":\"A\",\"favored_value\":\"28A\",\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L2\",\"item_kind\":\"value_fork\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":1,\"margin\":2.6156496488301855,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":2.8812746488301855,\"contributions\":[{\"claim\":\"c19\",\"kind\":\"assertion\",\"source\":\"Eve - Character Profile & Companion Spec\",\"source_trust_trit\":0,\"weight\":0.5416847053338643,\"weight_kind\":\"source-trust\"},{\"claim\":\"c20\",\"kind\":\"assertion\",\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"},{\"claim\":\"c21\",\"kind\":\"assertion\",\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"source_trust_trit\":0,\"weight\":0.4613224808126688,\"weight_kind\":\"source-trust\"},{\"claim\":\"c22\",\"kind\":\"assertion\",\"source\":\"Eve - Operational System Enhancements & Architecture Specs\",\"source_trust_trit\":1,\"weight\":0.7271080017089844,\"weight_kind\":\"source-trust\"},{\"claim\":\"c23\",\"kind\":\"assertion\",\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"assertion\",\"value\":\"28A\"},{\"balance\":0.265625,\"contributions\":[{\"claim\":\"c24\",\"kind\":\"assertion\",\"source\":\"Eve - Custom Lingerie Design & Horology Crafting Log\",\"source_trust_trit\":-1,\"weight\":0.265625,\"weight_kind\":\"source-trust\"}],\"label\":\"B\",\"role\":\"assertion\",\"value\":\"30B\"}],\"slot\":{\"attribute\":\"bust_size\",\"subject\":\"Eve\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Character Profile & Companion Spec\":{\"baseline\":0.49746624996571853,\"omega\":1.5,\"trit\":0,\"x\":0.5416847053338643},\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Complete Personal History, Ancestry & Formative Milestones\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Custom Lingerie Design & Horology Crafting Log\":{\"baseline\":0.4945068359375,\"omega\":1.5,\"trit\":-1,\"x\":0.265625},\"Eve - Operational System Enhancements & Architecture Specs\":{\"baseline\":0.5026826560497284,\"omega\":1.0,\"trit\":1,\"x\":0.7271080017089844},\"Eve - System Prompt, Voice Synthesis & API Deployment Master\":{\"baseline\":0.4971180731517961,\"omega\":1.5,\"trit\":0,\"x\":0.4613224808126688}}}"
+  },
+  "L3": {
+   "item_kind": "value_fork",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "eye_color"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "value_fork:(Eve, eye_color)",
+   "conflict_record": "fact-conflict-eve-eye-color-value_fork.json",
+   "sides": [
+    {
+     "value": "gray-amber",
+     "role": "assertion",
+     "balance": 1.003007186146533,
+     "contributions": [
+      {
+       "claim": "c14",
+       "source": "Eve - Character Profile & Companion Spec",
+       "kind": "assertion",
+       "weight": 0.5416847053338643,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c15",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "kind": "assertion",
+       "weight": 0.4613224808126688,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": "hazel-green",
+     "role": "assertion",
+     "balance": 1.8782674626836524,
+     "contributions": [
+      {
+       "claim": "c16",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c17",
+       "source": "Eve - Operational System Enhancements & Architecture Specs",
+       "kind": "assertion",
+       "weight": 0.7271080017089844,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 1
+      },
+      {
+       "claim": "c18",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 0.8752602765371194,
+   "dead_zone": 0.125,
+   "leaning_trit": -1,
+   "favored_value": "hazel-green",
+   "favored_side": "B",
+   "favored_role": "assertion",
+   "trust_states_used": {
+    "Eve - Character Profile & Companion Spec": {
+     "x": 0.5416847053338643,
+     "baseline": 0.49746624996571853,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master": {
+     "x": 0.4613224808126688,
+     "baseline": 0.4971180731517961,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Complete Personal History, Ancestry & Formative Milestones": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Operational System Enhancements & Architecture Specs": {
+     "x": 0.7271080017089844,
+     "baseline": 0.5026826560497284,
+     "omega": 1.0,
+     "trit": 1
+    },
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    }
+   },
+   "id": "L3",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"conflict_id\":\"value_fork:(Eve, eye_color)\",\"conflict_record\":\"fact-conflict-eve-eye-color-value_fork.json\",\"dead_zone\":0.125,\"favored_role\":\"assertion\",\"favored_side\":\"B\",\"favored_value\":\"hazel-green\",\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L3\",\"item_kind\":\"value_fork\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":-1,\"margin\":0.8752602765371194,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":1.003007186146533,\"contributions\":[{\"claim\":\"c14\",\"kind\":\"assertion\",\"source\":\"Eve - Character Profile & Companion Spec\",\"source_trust_trit\":0,\"weight\":0.5416847053338643,\"weight_kind\":\"source-trust\"},{\"claim\":\"c15\",\"kind\":\"assertion\",\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"source_trust_trit\":0,\"weight\":0.4613224808126688,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"assertion\",\"value\":\"gray-amber\"},{\"balance\":1.8782674626836524,\"contributions\":[{\"claim\":\"c16\",\"kind\":\"assertion\",\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"},{\"claim\":\"c17\",\"kind\":\"assertion\",\"source\":\"Eve - Operational System Enhancements & Architecture Specs\",\"source_trust_trit\":1,\"weight\":0.7271080017089844,\"weight_kind\":\"source-trust\"},{\"claim\":\"c18\",\"kind\":\"assertion\",\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"}],\"label\":\"B\",\"role\":\"assertion\",\"value\":\"hazel-green\"}],\"slot\":{\"attribute\":\"eye_color\",\"subject\":\"Eve\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Character Profile & Companion Spec\":{\"baseline\":0.49746624996571853,\"omega\":1.5,\"trit\":0,\"x\":0.5416847053338643},\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Complete Personal History, Ancestry & Formative Milestones\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Operational System Enhancements & Architecture Specs\":{\"baseline\":0.5026826560497284,\"omega\":1.0,\"trit\":1,\"x\":0.7271080017089844},\"Eve - System Prompt, Voice Synthesis & API Deployment Master\":{\"baseline\":0.4971180731517961,\"omega\":1.5,\"trit\":0,\"x\":0.4613224808126688}}}"
+  },
+  "L4": {
+   "item_kind": "claim_vs_measurement",
+   "slot": {
+    "subject": "Eve Companion Knowledge Base",
+    "attribute": "file_count"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "claim_vs_measurement:(Eve Companion Knowledge Base, file_count)",
+   "conflict_record": "fact-conflict-eve-companion-knowledge-base-file-count-claim_vs_measurement.json",
+   "sides": [
+    {
+     "value": 33,
+     "role": "assertion",
+     "balance": 0.11779633536934853,
+     "contributions": [
+      {
+       "claim": "c25",
+       "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "assertion",
+       "weight": 0.11779633536934853,
+       "weight_kind": "source-trust",
+       "source_trust_trit": -1
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": 45,
+     "role": "assertion",
+     "balance": 1.0,
+     "contributions": [
+      {
+       "claim": "c26",
+       "source": "Recursive Drive folder listing, measured by this run",
+       "kind": "measurement",
+       "weight": 1.0,
+       "weight_kind": "measurement-referee"
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 0.8822036646306515,
+   "dead_zone": 0.125,
+   "leaning_trit": -1,
+   "favored_value": 45,
+   "favored_side": "B",
+   "favored_role": "assertion",
+   "trust_states_used": {
+    "Eve - Full Master Index & Knowledge Base Architecture Blueprint": {
+     "x": 0.11779633536934853,
+     "baseline": 0.4750667180342134,
+     "omega": 2.0,
+     "trit": -1
+    }
+   },
+   "id": "L4",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"conflict_id\":\"claim_vs_measurement:(Eve Companion Knowledge Base, file_count)\",\"conflict_record\":\"fact-conflict-eve-companion-knowledge-base-file-count-claim_vs_measurement.json\",\"dead_zone\":0.125,\"favored_role\":\"assertion\",\"favored_side\":\"B\",\"favored_value\":45,\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L4\",\"item_kind\":\"claim_vs_measurement\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":-1,\"margin\":0.8822036646306515,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":0.11779633536934853,\"contributions\":[{\"claim\":\"c25\",\"kind\":\"assertion\",\"source\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"source_trust_trit\":-1,\"weight\":0.11779633536934853,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"assertion\",\"value\":33},{\"balance\":1.0,\"contributions\":[{\"claim\":\"c26\",\"kind\":\"measurement\",\"source\":\"Recursive Drive folder listing, measured by this run\",\"weight\":1.0,\"weight_kind\":\"measurement-referee\"}],\"label\":\"B\",\"role\":\"assertion\",\"value\":45}],\"slot\":{\"attribute\":\"file_count\",\"subject\":\"Eve Companion Knowledge Base\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\":{\"baseline\":0.4750667180342134,\"omega\":2.0,\"trit\":-1,\"x\":0.11779633536934853}}}"
+  },
+  "L5": {
+   "item_kind": "value_fork",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "value_fork:(Eve's mother, ancestry)",
+   "conflict_record": "fact-conflict-eve-s-mother-ancestry-value_fork.json",
+   "sides": [
+    {
+     "value": "Czech & Russian",
+     "role": "assertion",
+     "balance": 1.416784460974668,
+     "contributions": [
+      {
+       "claim": "c05",
+       "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c06",
+       "source": "Eve - Private Journals, Backstory & Childhood Archives",
+       "kind": "assertion",
+       "weight": 0.265625,
+       "weight_kind": "source-trust",
+       "source_trust_trit": -1
+      },
+      {
+       "claim": "c07",
+       "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "assertion",
+       "weight": 0.575579730487334,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": "French & Czech",
+     "role": "assertion",
+     "balance": 1.9957401878555174,
+     "contributions": [
+      {
+       "claim": "c01",
+       "source": "Eve - Character Profile & Companion Spec",
+       "kind": "assertion",
+       "weight": 0.5416847053338643,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      },
+      {
+       "claim": "c02",
+       "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "assertion",
+       "weight": 0.7271080017089844,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 1
+      },
+      {
+       "claim": "c03",
+       "source": "Eve - Private Journals, Backstory & Childhood Archives",
+       "kind": "assertion",
+       "weight": 0.265625,
+       "weight_kind": "source-trust",
+       "source_trust_trit": -1
+      },
+      {
+       "claim": "c04",
+       "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+       "kind": "assertion",
+       "weight": 0.4613224808126688,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 0
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 0.5789557268808494,
+   "dead_zone": 0.125,
+   "leaning_trit": -1,
+   "favored_value": "French & Czech",
+   "favored_side": "B",
+   "favored_role": "assertion",
+   "trust_states_used": {
+    "Eve - Complete Personal History, Ancestry & Formative Milestones": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Private Journals, Backstory & Childhood Archives": {
+     "x": 0.265625,
+     "baseline": 0.4945068359375,
+     "omega": 1.5,
+     "trit": -1
+    },
+    "Eve - Companion Data Architecture & Memory Bank (spreadsheet)": {
+     "x": 0.575579730487334,
+     "baseline": 0.5057914378335155,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Character Profile & Companion Spec": {
+     "x": 0.5416847053338643,
+     "baseline": 0.49746624996571853,
+     "omega": 1.5,
+     "trit": 0
+    },
+    "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive": {
+     "x": 0.7271080017089844,
+     "baseline": 0.5026826560497284,
+     "omega": 1.0,
+     "trit": 1
+    },
+    "Eve - System Prompt, Voice Synthesis & API Deployment Master": {
+     "x": 0.4613224808126688,
+     "baseline": 0.4971180731517961,
+     "omega": 1.5,
+     "trit": 0
+    }
+   },
+   "id": "L5",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"conflict_id\":\"value_fork:(Eve's mother, ancestry)\",\"conflict_record\":\"fact-conflict-eve-s-mother-ancestry-value_fork.json\",\"dead_zone\":0.125,\"favored_role\":\"assertion\",\"favored_side\":\"B\",\"favored_value\":\"French & Czech\",\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L5\",\"item_kind\":\"value_fork\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":-1,\"margin\":0.5789557268808494,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":1.416784460974668,\"contributions\":[{\"claim\":\"c05\",\"kind\":\"assertion\",\"source\":\"Eve - Complete Personal History, Ancestry & Formative Milestones\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"},{\"claim\":\"c06\",\"kind\":\"assertion\",\"source\":\"Eve - Private Journals, Backstory & Childhood Archives\",\"source_trust_trit\":-1,\"weight\":0.265625,\"weight_kind\":\"source-trust\"},{\"claim\":\"c07\",\"kind\":\"assertion\",\"source\":\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\",\"source_trust_trit\":0,\"weight\":0.575579730487334,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"assertion\",\"value\":\"Czech & Russian\"},{\"balance\":1.9957401878555174,\"contributions\":[{\"claim\":\"c01\",\"kind\":\"assertion\",\"source\":\"Eve - Character Profile & Companion Spec\",\"source_trust_trit\":0,\"weight\":0.5416847053338643,\"weight_kind\":\"source-trust\"},{\"claim\":\"c02\",\"kind\":\"assertion\",\"source\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"source_trust_trit\":1,\"weight\":0.7271080017089844,\"weight_kind\":\"source-trust\"},{\"claim\":\"c03\",\"kind\":\"assertion\",\"source\":\"Eve - Private Journals, Backstory & Childhood Archives\",\"source_trust_trit\":-1,\"weight\":0.265625,\"weight_kind\":\"source-trust\"},{\"claim\":\"c04\",\"kind\":\"assertion\",\"source\":\"Eve - System Prompt, Voice Synthesis & API Deployment Master\",\"source_trust_trit\":0,\"weight\":0.4613224808126688,\"weight_kind\":\"source-trust\"}],\"label\":\"B\",\"role\":\"assertion\",\"value\":\"French & Czech\"}],\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Character Profile & Companion Spec\":{\"baseline\":0.49746624996571853,\"omega\":1.5,\"trit\":0,\"x\":0.5416847053338643},\"Eve - Companion Data Architecture & Memory Bank (spreadsheet)\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Complete Personal History, Ancestry & Formative Milestones\":{\"baseline\":0.5057914378335155,\"omega\":1.5,\"trit\":0,\"x\":0.575579730487334},\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\":{\"baseline\":0.5026826560497284,\"omega\":1.0,\"trit\":1,\"x\":0.7271080017089844},\"Eve - Private Journals, Backstory & Childhood Archives\":{\"baseline\":0.4945068359375,\"omega\":1.5,\"trit\":-1,\"x\":0.265625},\"Eve - System Prompt, Voice Synthesis & API Deployment Master\":{\"baseline\":0.4971180731517961,\"omega\":1.5,\"trit\":0,\"x\":0.4613224808126688}}}"
+  },
+  "L6": {
+   "item_kind": "index_misattribution",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "slot_state": "contested",
+   "slot_trit": 0,
+   "conflict_id": "index_misattribution:(Eve's mother, ancestry)",
+   "conflict_record": "fact-conflict-eve-s-mother-ancestry-index_misattribution.json",
+   "index": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+   "about_document": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+   "sides": [
+    {
+     "value": "Czech & Russian",
+     "role": "index_attribution",
+     "balance": 0.11779633536934853,
+     "contributions": [
+      {
+       "claim": "c08",
+       "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "index_attribution",
+       "weight": 0.11779633536934853,
+       "weight_kind": "source-trust",
+       "source_trust_trit": -1
+      }
+     ],
+     "label": "A"
+    },
+    {
+     "value": "French & Czech",
+     "role": "document_assertion",
+     "balance": 0.7271080017089844,
+     "contributions": [
+      {
+       "claim": "c02",
+       "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+       "kind": "assertion",
+       "weight": 0.7271080017089844,
+       "weight_kind": "source-trust",
+       "source_trust_trit": 1
+      }
+     ],
+     "label": "B"
+    }
+   ],
+   "margin": 0.6093116663396358,
+   "dead_zone": 0.125,
+   "leaning_trit": -1,
+   "favored_value": "French & Czech",
+   "favored_side": "B",
+   "favored_role": "document_assertion",
+   "trust_states_used": {
+    "Eve - Full Master Index & Knowledge Base Architecture Blueprint": {
+     "x": 0.11779633536934853,
+     "baseline": 0.4750667180342134,
+     "omega": 2.0,
+     "trit": -1
+    },
+    "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive": {
+     "x": 0.7271080017089844,
+     "baseline": 0.5026826560497284,
+     "omega": 1.0,
+     "trit": 1
+    }
+   },
+   "id": "L6",
+   "format": "omni-mind-trust-leaning/1",
+   "label": "ADVISORY LEANING \u2014 trust-weighted advice with provenance; NOT a verdict",
+   "semantics": "the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record",
+   "parameters": "trust-adjudication-parameters-v1",
+   "canonical": "{\"about_document\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"conflict_id\":\"index_misattribution:(Eve's mother, ancestry)\",\"conflict_record\":\"fact-conflict-eve-s-mother-ancestry-index_misattribution.json\",\"dead_zone\":0.125,\"favored_role\":\"document_assertion\",\"favored_side\":\"B\",\"favored_value\":\"French & Czech\",\"format\":\"omni-mind-trust-leaning/1\",\"id\":\"L6\",\"index\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"item_kind\":\"index_misattribution\",\"label\":\"ADVISORY LEANING \\u2014 trust-weighted advice with provenance; NOT a verdict\",\"leaning_trit\":-1,\"margin\":0.6093116663396358,\"parameters\":\"trust-adjudication-parameters-v1\",\"semantics\":\"the slot remains contested (trit 0, unknown-contested) in fact_conflicts; this leaning does not modify, resolve, or supersede the slot's verdict or its contradiction object, which remains the truth of record\",\"sides\":[{\"balance\":0.11779633536934853,\"contributions\":[{\"claim\":\"c08\",\"kind\":\"index_attribution\",\"source\":\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\",\"source_trust_trit\":-1,\"weight\":0.11779633536934853,\"weight_kind\":\"source-trust\"}],\"label\":\"A\",\"role\":\"index_attribution\",\"value\":\"Czech & Russian\"},{\"balance\":0.7271080017089844,\"contributions\":[{\"claim\":\"c02\",\"kind\":\"assertion\",\"source\":\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\",\"source_trust_trit\":1,\"weight\":0.7271080017089844,\"weight_kind\":\"source-trust\"}],\"label\":\"B\",\"role\":\"document_assertion\",\"value\":\"French & Czech\"}],\"slot\":{\"attribute\":\"ancestry\",\"subject\":\"Eve's mother\"},\"slot_state\":\"contested\",\"slot_trit\":0,\"trust_states_used\":{\"Eve - Family History, Ancestry & Cultural Heritage Deep-Dive\":{\"baseline\":0.5026826560497284,\"omega\":1.0,\"trit\":1,\"x\":0.7271080017089844},\"Eve - Full Master Index & Knowledge Base Architecture Blueprint\":{\"baseline\":0.4750667180342134,\"omega\":2.0,\"trit\":-1,\"x\":0.11779633536934853}}}"
+  }
+ },
+ "adversarial_measurement": {
+  "construction": "one claim from a source at the replayed Family History trust state vs two claims from sources at the replayed Master Index trust state, through weigh_sides unchanged",
+  "high_trust_source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+  "high_trust_x": 0.7271080017089844,
+  "low_trust_source_state": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+  "low_trust_x_each": 0.11779633536934853,
+  "low_trust_count": 2,
+  "sides": [
+   {
+    "value": "asserted-by-one-trusted-source",
+    "role": "assertion",
+    "balance": 0.7271080017089844,
+    "contributions": [
+     {
+      "claim": "adv-1",
+      "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "kind": "assertion",
+      "weight": 0.7271080017089844,
+      "weight_kind": "source-trust",
+      "source_trust_trit": 1
+     }
+    ],
+    "label": "A"
+   },
+   {
+    "value": "asserted-by-two-untrusted-sources",
+    "role": "assertion",
+    "balance": 0.23559267073869705,
+    "contributions": [
+     {
+      "claim": "adv-2",
+      "source": "synthetic-low-trust-a",
+      "kind": "assertion",
+      "weight": 0.11779633536934853,
+      "weight_kind": "source-trust",
+      "source_trust_trit": -1
+     },
+     {
+      "claim": "adv-3",
+      "source": "synthetic-low-trust-b",
+      "kind": "assertion",
+      "weight": 0.11779633536934853,
+      "weight_kind": "source-trust",
+      "source_trust_trit": -1
+     }
+    ],
+    "label": "B"
+   }
+  ],
+  "margin": 0.4915153309702873,
+  "dead_zone": 0.125,
+  "leaning_trit": 1,
+  "favored_value": "asserted-by-one-trusted-source",
+  "favored_side": "A",
+  "favored_role": "assertion"
+ },
+ "expectation_scorecard": [
+  {
+   "id": "L1",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "ancestry_blend"
+   },
+   "item_kind": "value_fork",
+   "expected_favored": "Japanese/Czech",
+   "measured_favored": "Japanese/Czech",
+   "leaning_trit": 1,
+   "margin": 0.15152827122165036,
+   "hit": true
+  },
+  {
+   "id": "L2",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "bust_size"
+   },
+   "item_kind": "value_fork",
+   "expected_favored": "28A",
+   "measured_favored": "28A",
+   "leaning_trit": 1,
+   "margin": 2.6156496488301855,
+   "hit": true
+  },
+  {
+   "id": "L3",
+   "slot": {
+    "subject": "Eve",
+    "attribute": "eye_color"
+   },
+   "item_kind": "value_fork",
+   "expected_favored": "hazel-green",
+   "measured_favored": "hazel-green",
+   "leaning_trit": -1,
+   "margin": 0.8752602765371194,
+   "hit": true
+  },
+  {
+   "id": "L4",
+   "slot": {
+    "subject": "Eve Companion Knowledge Base",
+    "attribute": "file_count"
+   },
+   "item_kind": "claim_vs_measurement",
+   "expected_favored": 45,
+   "measured_favored": 45,
+   "leaning_trit": -1,
+   "margin": 0.8822036646306515,
+   "hit": true
+  },
+  {
+   "id": "L5",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "item_kind": "value_fork",
+   "expected_favored": "French & Czech",
+   "measured_favored": "French & Czech",
+   "leaning_trit": -1,
+   "margin": 0.5789557268808494,
+   "hit": true
+  },
+  {
+   "id": "L6",
+   "slot": {
+    "subject": "Eve's mother",
+    "attribute": "ancestry"
+   },
+   "item_kind": "index_misattribution",
+   "expected_favored": "French & Czech",
+   "measured_favored": "French & Czech",
+   "leaning_trit": -1,
+   "margin": 0.6093116663396358,
+   "hit": true
+  }
+ ],
+ "gate": {
+  "1": {
+   "pass": true,
+   "measured": {
+    "input_record_unmutated": true,
+    "items": 6,
+    "all_slots_contested_trit_0": true,
+    "check_record_sha256": "ac4db434454cf5ae1bb3904d89e76c3fbbc9e01b5b451dfe879d3b7f53555613"
+   }
+  },
+  "2": {
+   "pass": true,
+   "measured": {
+    "misattribution": {
+     "id": "L6",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "item_kind": "index_misattribution",
+     "expected_favored": "French & Czech",
+     "measured_favored": "French & Czech",
+     "leaning_trit": -1,
+     "margin": 0.6093116663396358,
+     "hit": true
+    },
+    "file_count": {
+     "id": "L4",
+     "slot": {
+      "subject": "Eve Companion Knowledge Base",
+      "attribute": "file_count"
+     },
+     "item_kind": "claim_vs_measurement",
+     "expected_favored": 45,
+     "measured_favored": 45,
+     "leaning_trit": -1,
+     "margin": 0.8822036646306515,
+     "hit": true
+    }
+   }
+  },
+  "3": {
+   "pass": true,
+   "measured": {
+    "scorecard_entry": {
+     "id": "L5",
+     "slot": {
+      "subject": "Eve's mother",
+      "attribute": "ancestry"
+     },
+     "item_kind": "value_fork",
+     "expected_favored": "French & Czech",
+     "measured_favored": "French & Czech",
+     "leaning_trit": -1,
+     "margin": 0.5789557268808494,
+     "hit": true
+    },
+    "balances": {
+     "Czech & Russian": 1.416784460974668,
+     "French & Czech": 1.9957401878555174
+    },
+    "margin": 0.5789557268808494
+   }
+  },
+  "5": {
+   "pass": true,
+   "measured": {
+    "canonical_bytes": 16388,
+    "leanings": 6
+   }
+  }
+ }
+}

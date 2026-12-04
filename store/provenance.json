@@ -1616,6 +1616,150 @@
    "verdict": {
     "reading": "GATE PASSED"
    }
+  },
+  {
+   "id": "trust-adjudication-parameters-v1",
+   "kind": "trust-adjudication-parameters",
+   "artifact": {
+    "file": "store/adjudicate-parameters.json"
+   },
+   "parents": [
+    "source-trust-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-increment",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "Weighting formula, measurement weight, and dead-zone for trust-weighted advisory leanings over contested fact slots. Design parameters; frozen before the first adjudication run.",
+   "sha256": "6b67380058a94f81c2bac4880a563068b15795ee2f8116a5bdcae5db96f60262"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03",
+   "kind": "trust-adjudication-run-record",
+   "artifact": {
+    "file": "store/records/trust-adjudication-run-2026-12-03.json"
+   },
+   "parents": [
+    "trust-adjudication-parameters-v1",
+    "source-trust-run-2026-12-03",
+    "eve-fact-conflict-check-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "6 advisory leaning(s) over the contested items of store/records/fact-conflict-check-2026-12-03.json; no fact_conflicts verdict modified",
+   "sha256": "3b5ee0dacb23b4a86db9943db57fdd8e6e99bce0129cc9545fc88f91b45bda5b"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L1",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L1.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve, ancestry_blend) [value_fork]: trit +1, favored 'Japanese/Czech', margin 0.151528 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "8d866e76a8bc60c061381e8f1d0f4f0eeade92450794c7becf7f5027d0d84bb7"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L2",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L2.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve, bust_size) [value_fork]: trit +1, favored '28A', margin 2.615650 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "7a5c260b781f2a620f4c5d3e9275c8636eac57cb098d52c0105c3b869753218a"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L3",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L3.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve, eye_color) [value_fork]: trit -1, favored 'hazel-green', margin 0.875260 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "08cdfe333ea15c0af0951bc0d80e9022062f920390ce632bd54fc8edd6ab676b"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L4",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L4.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve Companion Knowledge Base, file_count) [claim_vs_measurement]: trit -1, favored 45, margin 0.882204 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "aa3a2e755a661efbf8b3228026f203c949c75e0651a080c0ab9e47e767ed89a5"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L5",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L5.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve's mother, ancestry) [value_fork]: trit -1, favored 'French & Czech', margin 0.578956 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "c6516ecc07e2786ac6c69da9cc6836a6a130f4db8c79f5863604ff7fce7d6697"
+  },
+  {
+   "id": "trust-adjudication-run-2026-12-03-L6",
+   "kind": "trust-leaning",
+   "artifact": {
+    "embedded_source_in": "store/records/trust-adjudication-run-2026-12-03.json",
+    "field": "leanings.L6.canonical"
+   },
+   "parents": [
+    "trust-adjudication-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "trust-adjudication-run-2026-12-03",
+    "tool": "store/adjudicate.py"
+   },
+   "note": "advisory leaning on (Eve's mother, ancestry) [index_misattribution]: trit -1, favored 'French & Czech', margin 0.609312 \u2014 NOT a verdict; the slot remains contested (trit 0)",
+   "sha256": "f21f9e29ae734efdde5ccdae8f83e68f3138a37fbff987f1ae24b52f4453b638"
   }
  ],
  "format": "omni-mind-provenance/1"
