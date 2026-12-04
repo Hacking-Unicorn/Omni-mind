@@ -1419,6 +1419,77 @@
     "reading": "ADOPTED",
     "discovery_channel": "construction"
    }
+  },
+  {
+   "artifact": {
+    "git_blob": "a9e7efb1a56ed01253987de3ee9fe85f40d57720:programs/mlp11.omni"
+   },
+   "id": "mlp11-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "penta",
+    "tool": "mode63/penta.py"
+   },
+   "sha256": "23209ba6be5b1bb9e1c56454fd7fa1a8b69a7a26857d096437875e4f53cdb54a"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp11-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp11",
+   "kind": "formation-record",
+   "parents": [
+    "mlp11-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "penta",
+    "tool": "store/construct_penta.py"
+   },
+   "sha256": "470d799947c1a274f4855da4563c9e3d7e41826e4f6a82ac598945e05c63e662",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -35,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp11.omni"
+   },
+   "id": "mlp11-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp11",
+    "mlp11-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "penta",
+    "tool": "store/construct_penta.py"
+   },
+   "sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

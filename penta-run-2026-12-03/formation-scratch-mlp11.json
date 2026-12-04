@@ -1,0 +1,208 @@
+{
+ "tool": "store/construct_penta.py",
+ "date": "2026-12-04",
+ "kind": "construction-adoption-formation",
+ "discovery_channel": "construction",
+ "registration_basis": "(a) derivation recorded; (b) 0 errors on PENTA on the three sound routes, defective route == sim(x3:=0, x4:=0); (c) formation discipline",
+ "derivation": "Pair-hinge coverage, generalized from QUAD to five sensors. (1) A pair hinge at bias -14 pays ReLU(xi + xj - 14), positive iff the pair sum reaches 15. Over PENTA's grammar (off-diagonal companions of a high sensor are 0, -10, or other highs; mid values live only on the full diagonal or among themselves with 0 companions) a pair sum reaches 15 exactly when both members read >= 8 \u2014 verified exhaustively over all 262 cases x 10 pairs, zero violations. With all ten pairs hinged, each hinge is a hot-pair detector paying (sum - 14) >= 2 on a genuine hot pair and exactly 0 otherwise; any fault input (>= 2 sensors >= 8) contains a hot pair, so pair evidence >= 2. (2) The global hinge at bias -35 pays ReLU(total - 35). The strongest negative input, (7,7,7,7,7), totals exactly 35 \u2014 the maximum over all negative cases \u2014 so the global hinge pays 0 on every negative and is pure bonus on faults. (3) Threshold t = -1: every positive scores >= 2 - 1 = +1 > 0; every negative scores exactly 0 + 0 - 1 = -1 < 0. The knife edges are the isolated (8,8) pair (score exactly +1) and (7,7,7,7,7) (exactly -1): the construction is tight, with min signed score +1 over the 262 cases (margin 420 in the tuner's capped accounting).",
+ "derivation_receipts": {
+  "errors": 0,
+  "margin": 420,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "surprise_gate_record": {
+  "role": "recorded, per the registration: the surprise score and the construction provenance are the gate's contribution on this channel; the adoption basis is the construction registration, not the gate's FORM/NO-FORM decision",
+  "decision_record": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "mlp11",
+    "name": "mlp11 PENTA witness (construction)",
+    "value": null
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434",
+    "parse_error": "parser: expected 'return', got 'let'",
+    "shape_error": 1.0,
+    "value_error": 1.0,
+    "behavior_error": 1.0,
+    "score": 1.0
+   },
+   "affect": {
+    "impulse": 1.0,
+    "applied": {
+     "surprise": 0.875
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.890625,
+      "b": 0.1429443359375
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.890625,
+     "baseline": 0.1429443359375,
+     "delta": 0.7476806640625,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "beyond",
+     "trit": 1
+    }
+   },
+   "decision": "FORM"
+  }
+ },
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 75 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 816,
+  "stderr": "",
+  "note": "exit 0 required; bc_words recorded, not compared to form.FAMILY_WORDS (62) \u2014 that constant is the pack_mem family's, and this candidate is not a family member"
+ },
+ "leg_goldens": {
+  "golden_set": "PENTA, 262 cases (the program-memory analogue of form.py's packed golden)",
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_written_file": {
+  "compile": {
+   "exit": 0,
+   "bc_words": 816,
+   "stderr": ""
+  },
+  "routes": {
+   "rust-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 262,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_regression": {
+  "golden_walk": {
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "all_pass": true
+  },
+  "store_memories_unchanged": true,
+  "links_unchanged": true
+ },
+ "verdict": "ADOPTED",
+ "leg_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 78 nodes verified, graph is a DAG"
+ },
+ "candidate_sha256": "9f84cdbfd7c6110432be204abbc1a9267ea142e8c0ddba5a8aad4b9a21cac434"
+}
