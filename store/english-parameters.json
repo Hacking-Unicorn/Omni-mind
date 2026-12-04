@@ -1,0 +1,75 @@
+{
+ "format": "omni-mind-english-parameters/1",
+ "id": "english-parameters-v1",
+ "provenance": "Design: design/english-skill-brief.md (2026-12-03); build registration: design/english-render-registration.md. Frozen before the first render. Grammar and template changes are amendments to this file with a stated reason, never silent code edits \u2014 the trust-parameters precedent.",
+ "relations": {
+  "provenance": "The brief's proposed starter set (section 2.2), ruled by Nova: the six, governed. Carried here for the future parser increment; the v1 renderer consumes none of them and no parser exists in this increment.",
+  "table": [
+   {
+    "slot_key": "mother_of",
+    "surface_past": "was the mother of",
+    "surface_present": "is the mother of"
+   },
+   {
+    "slot_key": "father_of",
+    "surface_past": "was the father of",
+    "surface_present": "is the father of"
+   },
+   {
+    "slot_key": "married_to",
+    "surface_past": "was married to",
+    "surface_present": "is married to"
+   },
+   {
+    "slot_key": "lives_in",
+    "surface_past": "lived in",
+    "surface_present": "lives in"
+   },
+   {
+    "slot_key": "born_in",
+    "surface_past": "was born in",
+    "surface_present": "was born in"
+   },
+   {
+    "slot_key": "author_of",
+    "surface_past": "was the author of",
+    "surface_present": "is the author of"
+   }
+  ]
+ },
+ "rendering": {
+  "attribute_display": {
+   "rule": "Underscores in a slot key render as spaces (eye_color -> eye color). Mechanical display only; traces carry the raw key."
+  },
+  "nats_encoding": {
+   "bits_per_token": 16,
+   "rule": "DL(nats) = tokens * bits_per_token * ln 2. The store's own recorded encoding (store/distill-run-2026-12-03-grown.json, field 'encoding'). Token savings rendered in nats are derived by this law from recorded token counts, and the trace says so."
+  },
+  "number_format": {
+   "decimal_places": 6,
+   "rule": "Format with 6 decimal places, then trim trailing zeros and a trailing decimal point. A display form of a recorded number, produced by this rule only; the companion record carries the exact recorded value beside every formatted one."
+  },
+  "quote_anchor": {
+   "max_chars": 120,
+   "rule": "A quote longer than max_chars is shortened to the longest prefix of at most max_chars ending at a space, and the template frame appends an ellipsis. The anchor text itself remains a verbatim substring of the recorded quote."
+  },
+  "templates": {
+   "attribution_misattribution": "Attribution check: {index} attributes \u201c{attributed_value}\u201d to {about_document} for the {attribute} of {subject}; but {about_document} states \u201c{document_values}\u201d \u2014 the attribution does not check out (index_misattribution).",
+   "attribution_verified": "Attribution check: {index} attributes \u201c{attributed_value}\u201d to {about_document} for the {attribute} of {subject}; {about_document} states \u201c{document_values}\u201d \u2014 the attribution checks out.",
+   "clause_assertion": "\u201c{value}\u201d \u2014 stated by {source} (\u201c{quote_anchor}{ellipsis}\u201d){count_clause}",
+   "clause_measurement": "\u201c{value}\u201d \u2014 measured by the checking run ({source}: \u201c{quote_anchor}{ellipsis}\u201d){count_clause}",
+   "count_clause": " ({count} claims in total)",
+   "filing_carry": "{name} ({block} tokens)",
+   "filing_memory": "{member} is an instance of {family}. The {family} family's measured compression gain is {total_nats} nats across its {count} instances (distill verdict: ADOPT).",
+   "filing_program": "{member} files under {subtree_names}: it carries {carry_clauses}; rewriting it against {that_those} shared {part_word} saves {saving} tokens, which is {nats} nats at the store's encoding of 16 bits per token.",
+   "leaning_kind_clause_misattribution": " (the index-attribution item: {index} against {about_document})",
+   "scar_clause_scarred": " \u2014 scarred: damage has raised the cost of repair",
+   "scar_clause_unscarred": " \u2014 unscarred",
+   "trust_leaning": "Advisory leaning \u2014 not a verdict: on the trust evidence, Mind leans toward \u201c{favored_value}\u201d for the {attribute} of {subject}{kind_clause}. The trust balance is {favored_balance} against {other_balance} (margin {margin}; dead zone {dead_zone}). The slot itself remains contested and unresolved; this leaning changes no verdict.",
+   "trust_ledger": "{source}: trust state {x} against a baseline of {baseline} (trit {trit}); {damages} damage {damage_word} and {repairs} {repair_word} on its ledger; repair impedance \u03a9 is {omega}{scar_clause}.",
+   "trust_no_lean": "Advisory check \u2014 not a verdict: the trust evidence does not lean on the {attribute} of {subject}; the margin {margin} is at or below the dead zone {dead_zone}. The slot remains contested and unresolved.",
+   "verdict_agreed": "The sources agree on the {attribute} of {subject}: \u201c{value}\u201d \u2014 stated by {source} (\u201c{quote_anchor}{ellipsis}\u201d).",
+   "verdict_contested": "The sources disagree about the {attribute} of {subject}: {clauses}. The slot is unresolved (trit 0)."
+  }
+ }
+}
