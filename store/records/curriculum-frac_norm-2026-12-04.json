@@ -1,0 +1,25 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 5,
+ "lesson_title": "fractions: normalize",
+ "program": "frac_norm",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/frac_norm.omni",
+ "source_sha256": "0d881bba3c7413834c8e3c221c9e785c810b8d71e64412b0723ee3fd76f87792",
+ "golden_file": "store/curriculum/frac_norm.goldens.json",
+ "golden_cases": 18,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 135 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 1,
+  "bc_words": 8,
+  "stderr": ""
+ },
+ "verdict": "REJECT (compile)"
+}

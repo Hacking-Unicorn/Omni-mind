@@ -2521,6 +2521,31 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-frac_norm-2026-12-04.json"
+   },
+   "id": "curriculum-frac_norm-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "8556deec760998261f4938f6684676c2145690576c6b2179974c1f9f800cddd3",
+   "verdict": {
+    "reading": "REJECT (compile)",
+    "golden_cases": 18,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
