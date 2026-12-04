@@ -1,0 +1,245 @@
+{
+ "cases": 262,
+ "positives": 78,
+ "negatives": 184,
+ "families": {
+  "P1-diagonal": {
+   "cases": 12,
+   "positives": 3
+  },
+  "P10-subthreshold-sevens": {
+   "cases": 20,
+   "positives": 0
+  },
+  "P2-isolated-pair": {
+   "cases": 30,
+   "positives": 0
+  },
+  "P3-single": {
+   "cases": 15,
+   "positives": 0
+  },
+  "P4-four-high": {
+   "cases": 15,
+   "positives": 15
+  },
+  "P5-mixed-pair": {
+   "cases": 30,
+   "positives": 0
+  },
+  "P6-two-pair": {
+   "cases": 60,
+   "positives": 30
+  },
+  "P7-single-vs-negative": {
+   "cases": 20,
+   "positives": 0
+  },
+  "P8-triple": {
+   "cases": 30,
+   "positives": 30
+  },
+  "P9-pair-plus-negative": {
+   "cases": 30,
+   "positives": 0
+  }
+ },
+ "triple_sum_fact": {
+  "violations": 0,
+  "min_all_hot_sum": 24,
+  "max_non_hot_sum": 21
+ },
+ "max_negative_total": {
+  "total": 35,
+  "attained_at": [
+   [
+    7,
+    7,
+    7,
+    7,
+    7
+   ]
+  ]
+ },
+ "witness_theta": [
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -35,
+  -1
+ ],
+ "witness_receipts": {
+  "errors": 0,
+  "margin": 330,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "reference_theta": [
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -22,
+  -35,
+  -3
+ ],
+ "reference_receipts": {
+  "errors": 10,
+  "margin": 504,
+  "min_signed_score": -1,
+  "min_positive_score": -1,
+  "max_negative_score": -3
+ },
+ "mlp11_adopted_theta_on_trio": {
+  "errors": 120,
+  "margin": 220,
+  "min_signed_score": -5,
+  "min_positive_score": 5,
+  "max_negative_score": 5
+ },
+ "control_floor_milp": {
+  "B_values_tested": 41,
+  "feasible_B": [],
+  "all_infeasible": true,
+  "positive_control_penta_B-35": {
+   "B": -35,
+   "status": 0,
+   "feasible": true,
+   "theta": [
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -35,
+    -1
+   ]
+  },
+  "positive_control_recovered": {
+   "theta": [
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -14,
+    -35,
+    -1
+   ],
+   "sim_errors_on_penta": 0
+  }
+ },
+ "control_symmetric_grid": {
+  "best_errors": 1,
+  "best_theta": [
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -13,
+   -40,
+   -8
+  ],
+  "missed_cases": [
+   [
+    7,
+    7,
+    7,
+    7,
+    7
+   ]
+  ]
+ },
+ "control_probe": {
+  "samples": 200000,
+  "zero_error_hits": 0,
+  "best_errors": 5,
+  "best_theta": [
+   -11,
+   -12,
+   -11,
+   -12,
+   -13,
+   -12,
+   -11,
+   -13,
+   -11,
+   -15,
+   -30,
+   -10
+  ]
+ },
+ "mlp11t_probe": {
+  "samples": 200000,
+  "zero_error_hits": 0,
+  "best_errors": 6,
+  "best_theta": [
+   -21,
+   -11,
+   -19,
+   -20,
+   -17,
+   -22,
+   -20,
+   -15,
+   -23,
+   -17,
+   -19,
+   -12
+  ]
+ },
+ "examples_at_reference": {
+  "(9, 9, 9, 9, 9)": {
+   "packed": 500,
+   "y": 1,
+   "score": 57
+  },
+  "(0, 0, 0, 0, 0)": {
+   "packed": 47,
+   "y": -1,
+   "score": -3
+  },
+  "(10, 0, 0, 0, 0)": {
+   "packed": 47,
+   "y": -1,
+   "score": -3
+  },
+  "(5, 5, 5, 5, 5)": {
+   "packed": 47,
+   "y": -1,
+   "score": -3
+  },
+  "(8, 8, 8, 8, 8)": {
+   "packed": 472,
+   "y": 1,
+   "score": 22
+  }
+ }
+}
