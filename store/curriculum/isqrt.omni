@@ -1,0 +1,53 @@
+// ==============================================================================
+// ISQRT — integer floor square root (Curriculum batch 1, lesson 4)
+// ==============================================================================
+//
+//   main(n) -> floor(sqrt(n)) * 4 + status
+//
+// Domain: 0 <= n <= 2^60. Status: 0 = ok, 1 = REFUSED
+// (n < 0: no real square root, and this batch does not invent
+// one). The bound on n is what keeps the search exact: the
+// answer is at most 2^30, and mid <= 2^30 throughout, so
+// mid * mid <= 2^60 never overflows i64.
+//
+// Derivation (binary search). The loop maintains the invariant
+// lo^2 <= n < (hi + 1)^2, i.e. floor(sqrt(n)) lies in [lo, hi].
+// Initially lo = 0 (0 <= n) and hi = 2^30 (n <= 2^60 gives
+// sqrt(n) <= 2^30). Each step probes mid = ceil((lo + hi) / 2),
+// which lies in (lo, hi] while lo < hi. If mid^2 <= n, the root
+// is at least mid, so lo := mid keeps the invariant. Otherwise
+// mid^2 > n, the root is below mid, and hi := mid - 1 restores
+// it as n < mid^2 = (hi + 1)^2. The interval shrinks at every
+// step (31 steps suffice from width 2^30), so the loop ends
+// with lo = hi = floor(sqrt(n)) — the unique integer whose
+// square is <= n while the next square exceeds n.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int (math.isqrt).
+//
+// Examples:
+//   main(99)  -> 36   (floor sqrt 9)
+//   main(16)  -> 16   (exact 4)
+//   main(-1)  -> 1    (REFUSED: negative input)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(n: i64) -> i64 {
+    let zn: trit = egate(n);
+    let lo: i64 = 0;
+    let hi: i64 = 1073741824;
+    while lo < hi {
+        let mid: i64 = (lo + hi + 1) / 2;
+        // c > 0 or c = 0 exactly when mid * mid <= n.
+        let c: trit = egate(n - mid * mid);
+        lo = std_trit_mux(c, lo, mid, mid);
+        hi = std_trit_mux(c, mid - 1, hi, hi);
+    }
+    let ok: i64 = lo * 4 + 0;
+    return std_trit_mux(zn, 1, ok, ok);
+}

@@ -1,0 +1,40 @@
+// ==============================================================================
+// QUAD_DISC — the discriminant b^2 - 4ac (Curriculum batch 1, lesson 7b)
+// ==============================================================================
+//
+//   main(a, b, c) -> (b*b - 4*a*c) * 4 + 0
+//
+// EVALUATION ONLY: this lesson computes the integer
+// b^2 - 4*a*c and nothing more. The context that makes the
+// number interesting — for a != 0, its sign is the real-root
+// count of a*x^2 + b*x + c (positive: two distinct real roots;
+// zero: one repeated root; negative: none) — is recorded here
+// as provenance, but this program does NOT perform that
+// classification and does NOT extract any root. Root-solving
+// is a later batch. Domain: |a|, |b|, |c| <= 10^6, so
+// |b^2 - 4ac| <= 10^12 + 4*10^12 = 5*10^12, exact in i64.
+//
+// Derivation. There is nothing to derive beyond the
+// definition: the discriminant is the expression b^2 - 4ac,
+// the quantity under the square root in the quadratic formula
+// x = (-b +- sqrt(b^2 - 4ac)) / (2a). This lesson's claim is
+// only that the integer arithmetic evaluating it is exact —
+// two multiplications, one subtraction, no division, no
+// approximation — and the goldens check exactly that.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int.
+//
+// Examples:
+//   main(1, -3, 2)  -> 4    (9 - 8 = 1)
+//   main(1, 0, 1)   -> -16  (0 - 4 = -4)
+// ==============================================================================
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64, c: i64) -> i64 {
+    let disc: i64 = b * b - 4 * a * c;
+    return disc * 4 + 0;
+}

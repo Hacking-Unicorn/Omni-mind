@@ -1,0 +1,62 @@
+// ==============================================================================
+// POW — integer power by squaring (Curriculum batch 1, lesson 3)
+// ==============================================================================
+//
+//   main(a, e) -> (a^e) * 4 + status
+//
+// e >= 0. 0^0 := 1 — the recorded choice (the empty-product /
+// algebraic convention; also Python's). Exact while
+// |a^e| <= 2^60; inside that domain NO intermediate overflows
+// either (see the derivation). Status: 0 = ok, 1 = REFUSED
+// (e < 0: a negative exponent has no integer value in general).
+//
+// Derivation (binary exponentiation). The loop maintains the
+// invariant result * base^exp = a^e0, where e0 is the input
+// exponent: initially result = 1, base = a, exp = e0. Each step
+// halves exp. If exp is odd, one factor of base is folded into
+// result first — (result * base) * base^(exp-1) = result *
+// base^exp — and exp - 1 is even. Squaring base matches halving
+// exp exactly: (base^2)^(exp/2) = base^exp. So the invariant
+// survives every step, exp strictly decreases, and at exp = 0
+// it reads result = a^e0. The final squaring is guarded (base
+// is squared only when a higher bit remains): every base value
+// ever formed is a^(2^k) with 2^k <= e0, hence |base| <=
+// |a^e0| <= 2^60 in-domain, and every partial result is a
+// product of a subset of the final factors, also in-domain.
+// The 0^0 case is the invariant at e0 = 0: the loop never runs
+// and result = 1, the empty product.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int.
+//
+// Examples:
+//   main(2, 10)  -> 4096  (1024)
+//   main(0, 0)   -> 4     (0^0 := 1, recorded choice)
+//   main(2, -1)  -> 1     (REFUSED: negative exponent)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, e: i64) -> i64 {
+    let ze: trit = egate(e);
+    let result: i64 = 1;
+    let base: i64 = a;
+    let exp: i64 = e;
+    while 0 < exp {
+        // Fold one base into result when the low bit is set.
+        let odd: i64 = exp - (exp / 2) * 2;
+        result = std_trit_mux(egate(odd), result, result,
+                              result * base);
+        exp = exp / 2;
+        // Square only when a higher bit remains (keeps every
+        // intermediate in-domain; see the derivation).
+        base = std_trit_mux(egate(exp), base * base, base,
+                            base * base);
+    }
+    let ok: i64 = result * 4 + 0;
+    return std_trit_mux(ze, 1, ok, ok);
+}

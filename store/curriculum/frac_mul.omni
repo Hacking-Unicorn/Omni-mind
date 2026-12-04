@@ -1,0 +1,70 @@
+// ==============================================================================
+// FRAC_MUL — exact rational multiplication (batch 1, lesson 5c)
+// ==============================================================================
+//
+//   main(n1, d1, n2, d2) -> pack(n', d') * 4 + status
+//
+// The exact product (n1/d1) * (n2/d2) in normalized form
+// (d' > 0, gcd(|n'|, d') = 1, zero is (0, 1)), packed with
+// D = 10^8: pack = n' * (2D + 1) + (d' + D). Domain:
+// |n_i| <= 10^4, 1 <= |d_i| <= 10^4. Status: 0 = ok,
+// 1 = REFUSED (either denominator zero).
+//
+// Derivation. Over the rationals, (a/b) * (c/d) = (a*c) /
+// (b*d) by definition of multiplication in the field of
+// fractions — exact, as all of this batch's arithmetic is.
+// The raw pair is normalized as in frac_norm; the bounds are
+// even simpler than addition's: |n1*n2| <= 10^8 and
+// |d1*d2| <= 10^8 in-domain, reduction only shrinks, so
+// |n'| <= 10^8 and 1 <= d' <= 10^8 = D after normalization.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int
+// (fractions.Fraction).
+//
+// Examples:
+//   main(2, 3, 3, 4)  -> 1200000012  (1/2: 1*200000001 + 100000002, * 4)
+//   main(1, 2, 1, 0)  -> 1           (REFUSED: zero denominator)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(x: i64, y: i64) -> i64 {
+    // Euclid on non-negative operands (see gcd.omni).
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(n1: i64, d1: i64, n2: i64, d2: i64) -> i64 {
+    let z1: trit = egate(d1);
+    let z2: trit = egate(d2);
+    let e1: i64 = std_trit_mux(z1, d1, 1, d1);
+    let e2: i64 = std_trit_mux(z2, d2, 1, d2);
+    // Numerator times numerator, denominator times denominator,
+    // then normalize (frac_norm's argument).
+    let num: i64 = n1 * n2;
+    let den: i64 = e1 * e2;
+    let g: i64 = gcd2(iabs(num), iabs(den));
+    let nn: i64 = num / g;
+    let dd: i64 = den / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    let sn: i64 = nn * sgn;
+    let sd: i64 = dd * sgn;
+    let payload: i64 = sn * 200000001 + (sd + 100000000);
+    let ok: i64 = payload * 4 + 0;
+    // Refuse when either denominator was zero.
+    let r1: i64 = std_trit_mux(z2, ok, 1, ok);
+    return std_trit_mux(z1, r1, 1, r1);
+}

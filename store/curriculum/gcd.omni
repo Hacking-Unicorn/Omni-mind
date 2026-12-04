@@ -1,0 +1,47 @@
+// ==============================================================================
+// GCD — greatest common divisor, Euclid's algorithm (batch 1, lesson 2)
+// ==============================================================================
+//
+//   main(a, b) -> gcd(|a|, |b|) * 4 + 0
+//
+// gcd(a, b) >= 0 always; gcd(0, 0) := 0 (every integer divides
+// 0, so no greatest exists — 0 is the recorded convention, and
+// it is the identity the algorithm itself returns). Domain:
+// |a|, |b| <= 10^15. No refusals: every input pair is defined.
+//
+// Derivation (Euclid). For x >= y > 0, the common divisors of
+// (x, y) are exactly the common divisors of (y, x mod y): any
+// common divisor of x and y divides x - (x/y)*y = x mod y, and
+// any common divisor of y and x mod y divides (x/y)*y +
+// (x mod y) = x. Equal divisor sets have equal maxima, so
+// gcd(x, y) = gcd(y, x mod y). The remainder strictly decreases
+// (0 <= x mod y < y for non-negative operands, where the
+// toolchain's truncating % agrees with the mathematical one),
+// so the loop reaches (g, 0) in finitely many steps — at most
+// ~75 for inputs <= 10^15 (consecutive Fibonacci numbers are
+// the worst case) — and gcd(g, 0) = g ends it. Taking iabs
+// first is sound because divisibility ignores sign.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int (math.gcd).
+//
+// Examples:
+//   main(12, 18)  -> 24   (gcd 6)
+//   main(-12, 18) -> 24   (sign ignored)
+//   main(0, 0)    -> 0    (the recorded convention)
+// ==============================================================================
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64) -> i64 {
+    let x: i64 = iabs(a);
+    let y: i64 = iabs(b);
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x * 4 + 0;
+}

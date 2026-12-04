@@ -1,0 +1,71 @@
+// ==============================================================================
+// LINEAR_SOLVE — a*x + b = c over the rationals (batch 1, lesson 6)
+// ==============================================================================
+//
+//   main(a, b, c) -> pack(n', d') * 4 + status
+//
+// For a != 0 the unique solution x = (c - b) / a, returned as a
+// normalized fraction packed with D = 10^6 (as frac_norm).
+// Domain: |a|, |b|, |c| <= 10^6, so |c - b| <= 2*10^6 and the
+// packing bound holds after reduction. Status: 0 = ok,
+// 2 = NO SOLUTION, 3 = INFINITELY MANY solutions. There is no
+// status 1 here: a = 0 is not an error, it is a different
+// theorem (below), and its answer IS the status.
+//
+// Derivation. With a != 0, a*x + b = c iff a*x = c - b iff
+// x = (c - b)/a: subtracting b and dividing by a are reversible
+// field operations, so the solution exists and is unique, and
+// normalization (frac_norm's argument) gives its canonical
+// form. With a = 0 the equation collapses to the bare claim
+// b = c: if true, every x solves it (status 3); if false, no x
+// does (status 2). No fraction exists in either case, so the
+// status carries the whole answer and the payload is 0.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int
+// (fractions.Fraction).
+//
+// Examples:
+//   main(2, 3, 7)  -> 20000012  (x = 2: (2, 1) packed, * 4)
+//   main(0, 3, 4)  -> 2         (no solution)
+//   main(0, 3, 3)  -> 3         (infinitely many)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(x: i64, y: i64) -> i64 {
+    // Euclid on non-negative operands (see gcd.omni).
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64, c: i64) -> i64 {
+    let za: trit = egate(a);
+    let a_safe: i64 = std_trit_mux(za, a, 1, a);
+    // x = (c - b) / a, normalized as in frac_norm.
+    let num: i64 = c - b;
+    let g: i64 = gcd2(iabs(num), iabs(a_safe));
+    let nn: i64 = num / g;
+    let dd: i64 = a_safe / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    let sn: i64 = nn * sgn;
+    let sd: i64 = dd * sgn;
+    let payload: i64 = sn * 2000001 + (sd + 1000000);
+    let ok: i64 = payload * 4 + 0;
+    // a = 0: the equation is the claim b = c — status 3 when it
+    // holds (every x solves it), status 2 when it does not.
+    let degenerate: i64 = std_trit_mux(egate(b - c), 2, 3, 2);
+    return std_trit_mux(za, ok, degenerate, ok);
+}

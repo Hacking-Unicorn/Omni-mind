@@ -1,0 +1,73 @@
+// ==============================================================================
+// FRAC_NORM — normalize a rational (Curriculum batch 1, lesson 5a)
+// ==============================================================================
+//
+//   main(n, d) -> pack(n', d') * 4 + status
+//
+// The normalized form of n/d: (n', d') with d' > 0,
+// gcd(|n'|, d') = 1, and zero written (0, 1). The sign lives
+// entirely in the numerator. Packing (batch convention):
+// pack(n', d') = n' * (2D + 1) + (d' + D) with D = 10^6 —
+// sound because 1 <= d' <= D and |n'| <= 10^6 in the domain
+// |n| <= 10^6, |d| <= 10^6, so the packing is an injection.
+// Status: 0 = ok, 1 = REFUSED (d = 0: n/0 names no rational).
+//
+// Derivation. Dividing numerator and denominator by
+// g = gcd(|n|, |d|) does not change the value (the fraction
+// n/d = (n/g)/(d/g) by cancelling the common factor), and the
+// quotients are coprime: a common divisor of n/g and d/g,
+// multiplied back by g, would be a common divisor of n and d
+// exceeding the greatest one. Moving the sign to the numerator
+// (negating both when d' < 0) also preserves the value. The
+// result is THE canonical representative: two rationals are
+// equal iff their normalized forms agree, because any (n', d')
+// with d' > 0 and gcd 1 representing the same value must have
+// n' * d = n * d', and coprimality forces d' | d and d | d'.
+// Zero is the special case the arithmetic already produces:
+// n = 0 gives g = |d|, n' = 0, d' = +-1, and the sign step
+// lands on (0, 1).
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int
+// (fractions.Fraction).
+//
+// Examples:
+//   main(2, 4)   -> 12000012  ((1, 2): 1*2000001 + 1000002, * 4)
+//   main(0, -5)  -> 4000004   ((0, 1): 0*2000001 + 1000001, * 4)
+//   main(5, 0)   -> 1         (REFUSED: zero denominator)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(x: i64, y: i64) -> i64 {
+    // Euclid on non-negative operands (see gcd.omni).
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(n: i64, d: i64) -> i64 {
+    let zd: trit = egate(d);
+    let d_safe: i64 = std_trit_mux(zd, d, 1, d);
+    let g: i64 = gcd2(iabs(n), iabs(d_safe));
+    let nn: i64 = n / g;
+    let dd: i64 = d_safe / g;
+    // Canonicalize the sign: the denominator comes out positive.
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    let sn: i64 = nn * sgn;
+    let sd: i64 = dd * sgn;
+    let payload: i64 = sn * 2000001 + (sd + 1000000);
+    let ok: i64 = payload * 4 + 0;
+    return std_trit_mux(zd, ok, 1, ok);
+}

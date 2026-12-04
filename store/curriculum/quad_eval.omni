@@ -1,0 +1,38 @@
+// ==============================================================================
+// QUAD_EVAL — evaluate a*x^2 + b*x + c (Curriculum batch 1, lesson 7a)
+// ==============================================================================
+//
+//   main(a, b, c, x) -> (a*x^2 + b*x + c) * 4 + 0
+//
+// EVALUATION ONLY: this lesson computes the value of the
+// quadratic at a point. It does not find roots, does not
+// classify them, and says nothing about where the value is
+// zero — root-solving is a later batch, and this face does not
+// pretend otherwise. Domain: |a|, |b|, |c| <= 10^6,
+// |x| <= 10^3, so |value| <= 10^6 * 10^6 + 10^6 * 10^3 + 10^6
+// < 2^41 and every intermediate is exact in i64.
+//
+// Derivation. The program uses Horner's form,
+// (a*x + b)*x + c, which is the same polynomial: expanding by
+// distributivity gives a*x*x + b*x + c term for term. Over the
+// integers this is a ring identity — no approximation, no
+// rounding, at any input — and it costs two multiplications
+// instead of three.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int.
+//
+// Examples:
+//   main(1, 0, 0, 5)   -> 100  (25)
+//   main(1, -3, 2, 2)  -> 0    (4 - 6 + 2)
+// ==============================================================================
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64, c: i64, x: i64) -> i64 {
+    // Horner: (a*x + b)*x + c == a*x^2 + b*x + c exactly.
+    let v: i64 = (a * x + b) * x + c;
+    return v * 4 + 0;
+}

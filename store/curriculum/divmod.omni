@@ -1,0 +1,73 @@
+// ==============================================================================
+// DIVMOD — floor division with remainder (Curriculum batch 1, lesson 1)
+// ==============================================================================
+//
+//   main(a, b) -> (q * (2|b|) + (r + |b|)) * 4 + status
+//
+// FLOOR division: q = floor(a / b) and r = a - q*b, so r has the
+// sign of b or is 0, and 0 <= r/|b| < 1. (This is Python's // and
+// % convention, NOT the toolchain's truncating /: the correction
+// below is the lesson.) The pair (q, r) packs against b itself:
+// r + |b| lies in [0, 2|b|), so q * (2|b|) + (r + |b|) decodes
+// uniquely for anyone who knows b. Domain: |a| <= 10^15,
+// |b| <= 10^15; then |payload| < 2^62 and the batch result
+// packing (payload * 4 + status) is exact.
+//
+// Status (batch convention, see REGISTRATION.md): 0 = ok,
+// 1 = REFUSED. b = 0 is refused with status 1 and payload 0 —
+// an explicit result, never a crash and never a silent zero.
+// The guard is load-bearing: the toolchain's own division by
+// zero silently returns 0 on every route (probed 2026-12-03),
+// so this program divides by b_safe and lets the final mux
+// discard the arithmetic when b = 0.
+//
+// Derivation. The identity a = q*b + r with |r| < |b| and
+// sign(r) = sign(b) (or r = 0) determines (q, r) uniquely: two
+// such pairs differ by (q - q')*b = r' - r, but |r' - r| < |b|
+// and (q - q')*b is a multiple of b, so both are equal. The
+// toolchain's truncating pair (q0, r0) satisfies the identity
+// and |r0| < |b| but r0 carries a's sign. When r0 != 0 and
+// sign(r0) != sign(b), the stepped pair (q0 - 1, r0 + b) still
+// satisfies the identity ((q0 - 1)*b + (r0 + b) = q0*b + r0),
+// has |r0 + b| < |b| (r0 and b pull opposite ways), and carries
+// b's sign — so it is the unique floor pair. When the signs
+// already agree (or r0 = 0), (q0, r0) is already the floor pair.
+//
+// Provenance: curriculum/numerics-batch-1; teacher-channel
+// authored-by-Nova's-builders; oracle python-int. Derivation
+// note summarized in store/records/ (curriculum-divmod record).
+//
+// Examples:
+//   main(7, 2)   -> 60    (q = 3, r = 1: 3*4 + 3 = 15, * 4)
+//   main(-7, 2)  -> -52   (q = -4, r = 1: -16 + 3 = -13, * 4)
+//   main(7, -2)  -> -60   (q = -4, r = -1: -16 + 1 = -15, * 4)
+//   main(5, 0)   -> 1     (REFUSED: divide by zero)
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64) -> i64 {
+    let zb: trit = egate(b);
+    let b_safe: i64 = std_trit_mux(zb, b, 1, b);
+    // Truncating quotient and remainder (the toolchain's /).
+    let q0: i64 = a / b_safe;
+    let r0: i64 = a - q0 * b_safe;
+    // Floor correction: step (q0, r0) down when r0's sign
+    // disagrees with b's.
+    let sr: i64 = std_signum(r0);
+    let sb: i64 = std_signum(b_safe);
+    let diff_sign: i64 = if_pos (0 - sr * sb) { 1 } else { 0 };
+    let adj: i64 = std_trit_mux(egate(r0), diff_sign, 0, diff_sign);
+    let q: i64 = q0 - adj;
+    let r: i64 = r0 + adj * b_safe;
+    // Pack (q, r) against b.
+    let ab: i64 = iabs(b_safe);
+    let payload: i64 = q * (2 * ab) + (r + ab);
+    let ok: i64 = payload * 4 + 0;
+    return std_trit_mux(zb, ok, 1, ok);
+}
