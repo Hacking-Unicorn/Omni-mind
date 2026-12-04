@@ -1992,6 +1992,295 @@
    "verdict": {
     "reading": "see record"
    }
+  },
+  {
+   "id": "mass-consolidation-parameters-v1",
+   "kind": "mass-consolidation-parameters",
+   "artifact": {
+    "file": "store/mass-consolidate-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-increment",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "The one variable (ordering key = per-instance distill savings, descending), the frozen savings table and reference trajectories, and the seven pre-registered gate legs for the mass consolidation test. Design parameters; not measurements. HASH UPDATED 2026-12-03: Amendment 1 (committed in git; see the parameters file's amendment_1) edited this parameters file after attempt-1 registration, so the node's hash follows its artifact. Original recorded hash: 8e69ee5682a7abc49e52286ccc3555eb31c545a19a9b7937e97c9ef55d7fd300.",
+   "sha256": "6b178953f01a50b63253fbef75691cde8428e1064ce798fcea182df6a535e7f4"
+  },
+  {
+   "id": "mass-consolidation-schedule-2026-12-03",
+   "kind": "mass-consolidation-schedule",
+   "artifact": {
+    "file": "store/records/mass-consolidation-schedule-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-parameters-v1",
+    "subtree-consolidation-schedule-2026-12-03",
+    "subtree-consolidation-run-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "The frozen corpus and its re-measured savings table, every member's tier-2 score, and the three replay orders (mass: savings descending; scheduled: leave-one-out subtree prediction error, descending; control: git insertion order).",
+   "sha256": "0f4e0e3ce5f739b8f1e6d49e525922d30d1f8f2efe1469d63115ef2232f30df3"
+  },
+  {
+   "id": "mass-consolidation-replay-control-k1-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-control-k1-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "control replay, prefix k=1 (programs/agent.omni): delta-MDL 0.0000 nats, soundness PASS, verdict -1",
+   "sha256": "77675ee87c3ab17ea1062320cd605856c791a30c1866c7fba3875521105589a8"
+  },
+  {
+   "id": "mass-consolidation-replay-control-k2-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-control-k2-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "control replay, prefix k=2 (programs/agent.omni + programs/agent2.omni): delta-MDL 2151.5288 nats, soundness PASS, verdict 1",
+   "sha256": "faedbe6a0c46274281f15124fae16908085e66dcf127f23048e25ae9aed6b441"
+  },
+  {
+   "id": "mass-consolidation-replay-control-k3-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-control-k3-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "control replay, prefix k=3 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni): delta-MDL 2739.3177 nats, soundness PASS, verdict 1",
+   "sha256": "e68c0d4186d02e082d635c752b94d9c7826ea8dd2c5fffbd7c8bd32475108deb"
+  },
+  {
+   "id": "mass-consolidation-replay-control-k4-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-control-k4-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "control replay, prefix k=4 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni): delta-MDL 3515.6425 nats, soundness PASS, verdict 1",
+   "sha256": "3b0d2be0d37646335b3008da38a598b703c1e17a88abea2cd4a750b952803a76"
+  },
+  {
+   "id": "mass-consolidation-replay-control-k5-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-control-k5-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "control replay, prefix k=5 (programs/agent.omni + programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
+   "sha256": "fc05f980dfe70a01e17e7443180ea370655e0658d9969aac3be6e9267ff02674"
+  },
+  {
+   "id": "mass-consolidation-replay-mass-k1-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-mass-k1-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "mass replay, prefix k=1 (programs/agent.omni): delta-MDL 0.0000 nats, soundness PASS, verdict -1",
+   "sha256": "3f04d15d37900db2faf3bf6f8f239a3a9f191aaac5bfc9fb108612a3aaaa7b39"
+  },
+  {
+   "id": "mass-consolidation-replay-mass-k2-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-mass-k2-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "mass replay, prefix k=2 (programs/agent.omni + programs/agent2.omni): delta-MDL 2151.5288 nats, soundness PASS, verdict 1",
+   "sha256": "b548e5b75e5842229f99ed0846d0f3bce318c659c6f4b74969cd42505925548a"
+  },
+  {
+   "id": "mass-consolidation-replay-mass-k3-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-mass-k3-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "mass replay, prefix k=3 (programs/agent.omni + programs/agent2.omni + programs/pid_sim.omni): delta-MDL 2927.8537 nats, soundness PASS, verdict 1",
+   "sha256": "cf46cfc6c146988cba07c80a20894aaf295a2a15942084f582bc5945d4cf89d1"
+  },
+  {
+   "id": "mass-consolidation-replay-mass-k4-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-mass-k4-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "mass replay, prefix k=4 (programs/agent.omni + programs/agent2.omni + programs/pid_sim.omni + programs/mlp.omni): delta-MDL 3515.6425 nats, soundness PASS, verdict 1",
+   "sha256": "b74fcc98ab3e83e29b92ed8e1682305daf36aaf54038d0bce6bce7e65cd09b85"
+  },
+  {
+   "id": "mass-consolidation-replay-mass-k5-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-mass-k5-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "mass replay, prefix k=5 (programs/agent.omni + programs/agent2.omni + programs/pid_sim.omni + programs/mlp.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
+   "sha256": "096dcfa96311c8cffd38884c3431a9a68b1a1d49d41636213c09175f592eda52"
+  },
+  {
+   "id": "mass-consolidation-replay-scheduled-k1-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-scheduled-k1-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=1 (programs/agent2.omni): delta-MDL 0.0000 nats, soundness PASS, verdict -1",
+   "sha256": "140ff877559f4f4a1c2eb54f231ebc94a88e25db21faf7648b94d179cea39ae1"
+  },
+  {
+   "id": "mass-consolidation-replay-scheduled-k2-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-scheduled-k2-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=2 (programs/agent2.omni + programs/mlp.omni): delta-MDL 554.5177 nats, soundness PASS, verdict 1",
+   "sha256": "0094ca35c1a5e8a0ab6e628863a627d5283fb15139c867742e44e2cb25aa8a10"
+  },
+  {
+   "id": "mass-consolidation-replay-scheduled-k3-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-scheduled-k3-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=3 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni): delta-MDL 1297.5715 nats, soundness PASS, verdict 1",
+   "sha256": "aaf578769df67381406cbbe2f7ab97971f260ac85dcf473a9509876b6e0c21f1"
+  },
+  {
+   "id": "mass-consolidation-replay-scheduled-k4-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-scheduled-k4-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=4 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + programs/agent.omni): delta-MDL 3515.6425 nats, soundness PASS, verdict 1",
+   "sha256": "7cdfbe9e11839319689e85538c0dbf0273c8fe0d79169cdbf8d454e690034e64"
+  },
+  {
+   "id": "mass-consolidation-replay-scheduled-k5-2026-12-03",
+   "kind": "mass-consolidation-replay-step",
+   "artifact": {
+    "file": "store/records/mass-consolidation-replay-scheduled-k5-2026-12-03.json"
+   },
+   "parents": [
+    "mass-consolidation-schedule-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "mass-consolidation-run-2026-12-03",
+    "tool": "store/mass_consolidate.py"
+   },
+   "note": "scheduled replay, prefix k=5 (programs/agent2.omni + programs/mlp.omni + programs/pid_sim.omni + programs/agent.omni + mode63/mlp_tuned.omni): delta-MDL 4103.4313 nats, soundness PASS, verdict 1",
+   "sha256": "24e3219b77ac6fa3bfa9c6a0e2eb59e063fa535ec81ae4ec281ed44658e0ce50"
   }
  ],
  "format": "omni-mind-provenance/1"
