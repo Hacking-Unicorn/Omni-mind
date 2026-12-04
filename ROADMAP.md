@@ -47,7 +47,19 @@ tuner's standing configuration, having met the 30/30 reliability
 gate and certified 28/30 on the unretuned holdout (58/60 combined
 vs the (1+1) baseline's 45/60); the (1+1) remains the baseline of
 record in `tuner.py`, byte-identical (see `mode63/README.md`,
-searcher adoption note). The bullets below are the original
+searcher adoption note). Later the same day, **population v10**
+(v5 + the champion-profile key with key-as-restart dealing,
+its deep-miss leg scoped to champions at ≥ 2 errors) was
+adopted as the standing searcher in this tree, having matched
+its pre-registered prediction exactly on the search-served
+tasks — mlp 30/30, SUM24 27/30, SUM14 23/30 — under adoption
+bars re-scoped before it was built; QUAD was run in full
+(0/30, 0/30) and is excluded from the search bar because
+QUAD-class tasks are assigned to the construction channel
+(verified witnesses adopted for both topologies; see
+`mode63/README.md`, v10 adoption note, and
+`~/workspace/omni-mind-population-v10-results-2026-12-03.md`).
+The bullets below are the original
 plan, kept as the record of what was asked.
 
 **Goal:** prove tunable parameters inside a verified shape. This is the "test Mode 6.3 first" decision from PAPER.md §10.
