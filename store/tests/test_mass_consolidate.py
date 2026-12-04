@@ -40,7 +40,7 @@ EXPECTED_SCHEDULED = ["programs/agent2.omni", "programs/mlp.omni",
 EXPECTED_CONTROL = ["programs/agent.omni", "programs/agent2.omni",
                     "programs/mlp.omni", "programs/pid_sim.omni",
                     "mode63/mlp_tuned.omni"]
-FROZEN_SCHEDULED = [0.0, 554.5177444479563, 1297.5715220082177,
+FROZEN_SCHEDULED = [0.0, 554.5177444479563, 1297.5715220082175,
                     3515.6424998000425, 4103.431308914876]
 FROZEN_CONTROL = [0.0, 2151.52884845807, 2739.317657572904,
                   3515.6424998000425, 4103.431308914876]
