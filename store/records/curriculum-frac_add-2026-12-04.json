@@ -1,0 +1,40 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 5,
+ "lesson_title": "fractions: add",
+ "program": "frac_add",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/frac_add.omni",
+ "source_sha256": "daa6db234237c9db7dfc309315b79cb96145fb1ce9b156d39c7f6a2ef2033ed4",
+ "golden_file": "store/curriculum/frac_add.goldens.json",
+ "golden_cases": 14,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 138 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 453,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 14,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 14,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 14,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}
