@@ -1,0 +1,118 @@
+{
+ "program": "quad_disc",
+ "lesson": "quadratic discriminant (evaluation only)",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    1,
+    -3,
+    2
+   ],
+   "note": "9 - 8 = 1",
+   "expected": 4
+  },
+  {
+   "args": [
+    1,
+    2,
+    1
+   ],
+   "note": "double root -> 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    1,
+    0,
+    1
+   ],
+   "note": "-4",
+   "expected": -16
+  },
+  {
+   "args": [
+    2,
+    4,
+    2
+   ],
+   "note": "0",
+   "expected": 0
+  },
+  {
+   "args": [
+    0,
+    5,
+    3
+   ],
+   "note": "degenerate a = 0 -> 25",
+   "expected": 100
+  },
+  {
+   "args": [
+    0,
+    0,
+    7
+   ],
+   "note": "0",
+   "expected": 0
+  },
+  {
+   "args": [
+    -1,
+    0,
+    -1
+   ],
+   "note": "-4",
+   "expected": -16
+  },
+  {
+   "args": [
+    3,
+    7,
+    2
+   ],
+   "note": "49 - 24 = 25",
+   "expected": 100
+  },
+  {
+   "args": [
+    1000000,
+    1000000,
+    1000000
+   ],
+   "note": "10^12 - 4*10^12 = -3*10^12",
+   "expected": -12000000000000
+  },
+  {
+   "args": [
+    -1000000,
+    1000000,
+    -1000000
+   ],
+   "note": "10^12 - 4*10^12 (signs)",
+   "expected": -12000000000000
+  },
+  {
+   "args": [
+    999999,
+    0,
+    999999
+   ],
+   "note": "-4 * 999999^2",
+   "expected": -15999968000016
+  },
+  {
+   "args": [
+    5,
+    0,
+    0
+   ],
+   "note": "0",
+   "expected": 0
+  }
+ ]
+}

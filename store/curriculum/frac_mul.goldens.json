@@ -1,0 +1,110 @@
+{
+ "program": "frac_mul",
+ "lesson": "fractions: multiply",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    2,
+    3,
+    3,
+    4
+   ],
+   "note": "2/3 * 3/4 = 1/2",
+   "expected": 1200000012
+  },
+  {
+   "args": [
+    -2,
+    3,
+    3,
+    -4
+   ],
+   "note": "signs -> 1/2",
+   "expected": 1200000012
+  },
+  {
+   "args": [
+    -2,
+    3,
+    -3,
+    4
+   ],
+   "note": "neg * neg num -> 1/2",
+   "expected": 1200000012
+  },
+  {
+   "args": [
+    0,
+    5,
+    7,
+    9
+   ],
+   "note": "zero factor -> (0, 1)",
+   "expected": 400000004
+  },
+  {
+   "args": [
+    9999,
+    10000,
+    10000,
+    9999
+   ],
+   "note": "reciprocals -> (1, 1)",
+   "expected": 1200000008
+  },
+  {
+   "args": [
+    -10000,
+    9999,
+    9999,
+    10000
+   ],
+   "note": "-> (-1, 1)",
+   "expected": -400000000
+  },
+  {
+   "args": [
+    7,
+    9999,
+    9999,
+    10000
+   ],
+   "note": "cross-cancel",
+   "expected": 6000040028
+  },
+  {
+   "args": [
+    3,
+    7,
+    14,
+    9
+   ],
+   "note": "3/7 * 14/9 = 2/3",
+   "expected": 2000000020
+  },
+  {
+   "args": [
+    1,
+    0,
+    1,
+    2
+   ],
+   "note": "REFUSAL: first den zero",
+   "expected": 1
+  },
+  {
+   "args": [
+    1,
+    2,
+    1,
+    0
+   ],
+   "note": "REFUSAL: second den zero",
+   "expected": 1
+  }
+ ]
+}

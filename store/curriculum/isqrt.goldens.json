@@ -1,0 +1,192 @@
+{
+ "program": "isqrt",
+ "lesson": "isqrt (integer floor sqrt)",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    0
+   ],
+   "note": "zero",
+   "expected": 0
+  },
+  {
+   "args": [
+    1
+   ],
+   "note": "one",
+   "expected": 4
+  },
+  {
+   "args": [
+    2
+   ],
+   "note": "floor 1",
+   "expected": 4
+  },
+  {
+   "args": [
+    3
+   ],
+   "note": "floor 1",
+   "expected": 4
+  },
+  {
+   "args": [
+    4
+   ],
+   "note": "exact 2",
+   "expected": 8
+  },
+  {
+   "args": [
+    8
+   ],
+   "note": "floor 2",
+   "expected": 8
+  },
+  {
+   "args": [
+    9
+   ],
+   "note": "exact 3",
+   "expected": 12
+  },
+  {
+   "args": [
+    15
+   ],
+   "note": "floor 3",
+   "expected": 12
+  },
+  {
+   "args": [
+    16
+   ],
+   "note": "exact 4",
+   "expected": 16
+  },
+  {
+   "args": [
+    17
+   ],
+   "note": "floor 4",
+   "expected": 16
+  },
+  {
+   "args": [
+    24
+   ],
+   "note": "floor 4",
+   "expected": 16
+  },
+  {
+   "args": [
+    25
+   ],
+   "note": "exact 5",
+   "expected": 20
+  },
+  {
+   "args": [
+    26
+   ],
+   "note": "floor 5",
+   "expected": 20
+  },
+  {
+   "args": [
+    99
+   ],
+   "note": "floor 9",
+   "expected": 36
+  },
+  {
+   "args": [
+    100
+   ],
+   "note": "exact 10",
+   "expected": 40
+  },
+  {
+   "args": [
+    101
+   ],
+   "note": "floor 10",
+   "expected": 40
+  },
+  {
+   "args": [
+    1000000000000000000
+   ],
+   "note": "10^18 -> 10^9 (value domain, arg only)",
+   "expected": 4000000000
+  },
+  {
+   "args": [
+    999999999999999999
+   ],
+   "note": "10^18 - 1 -> 999999999",
+   "expected": 3999999996
+  },
+  {
+   "args": [
+    999999998000000001
+   ],
+   "note": "(10^9 - 1)^2 exact",
+   "expected": 3999999996
+  },
+  {
+   "args": [
+    15241578750190521
+   ],
+   "note": "123456789^2 exact",
+   "expected": 493827156
+  },
+  {
+   "args": [
+    15241578750190520
+   ],
+   "note": "123456789^2 - 1",
+   "expected": 493827152
+  },
+  {
+   "args": [
+    15241578750190522
+   ],
+   "note": "123456789^2 + 1",
+   "expected": 493827156
+  },
+  {
+   "args": [
+    1152921504606846976
+   ],
+   "note": "2^60 -> 2^30 (domain ceiling)",
+   "expected": 4294967296
+  },
+  {
+   "args": [
+    1152921504606846975
+   ],
+   "note": "2^60 - 1 -> 2^30 - 1",
+   "expected": 4294967292
+  },
+  {
+   "args": [
+    -1
+   ],
+   "note": "REFUSAL: negative",
+   "expected": 1
+  },
+  {
+   "args": [
+    -1000000000000000000
+   ],
+   "note": "REFUSAL: large negative",
+   "expected": 1
+  }
+ ]
+}

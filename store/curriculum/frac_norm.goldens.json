@@ -1,0 +1,154 @@
+{
+ "program": "frac_norm",
+ "lesson": "fractions: normalize",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    2,
+    4
+   ],
+   "note": "reduce",
+   "expected": 12000012
+  },
+  {
+   "args": [
+    -2,
+    4
+   ],
+   "note": "neg num",
+   "expected": -3999996
+  },
+  {
+   "args": [
+    2,
+    -4
+   ],
+   "note": "neg den -> sign moves up",
+   "expected": -3999996
+  },
+  {
+   "args": [
+    -2,
+    -4
+   ],
+   "note": "both neg -> positive",
+   "expected": 12000012
+  },
+  {
+   "args": [
+    0,
+    5
+   ],
+   "note": "zero -> (0, 1)",
+   "expected": 4000004
+  },
+  {
+   "args": [
+    0,
+    -5
+   ],
+   "note": "zero, neg den -> (0, 1)",
+   "expected": 4000004
+  },
+  {
+   "args": [
+    7,
+    1
+   ],
+   "note": "integer",
+   "expected": 60000032
+  },
+  {
+   "args": [
+    -7,
+    1
+   ],
+   "note": "neg integer",
+   "expected": -52000024
+  },
+  {
+   "args": [
+    7,
+    -1
+   ],
+   "note": "neg unit den",
+   "expected": -52000024
+  },
+  {
+   "args": [
+    1000000,
+    999983
+   ],
+   "note": "coprime at domain top",
+   "expected": 8000011999932
+  },
+  {
+   "args": [
+    999999,
+    999999
+   ],
+   "note": "equal -> (1, 1)",
+   "expected": 12000008
+  },
+  {
+   "args": [
+    1000000,
+    1000000
+   ],
+   "note": "equal at top -> (1, 1)",
+   "expected": 12000008
+  },
+  {
+   "args": [
+    123456,
+    789012
+   ],
+   "note": "gcd 12",
+   "expected": 82308304156
+  },
+  {
+   "args": [
+    -999999,
+    333333
+   ],
+   "note": "-> (-3, 1)",
+   "expected": -20000008
+  },
+  {
+   "args": [
+    524288,
+    1048576
+   ],
+   "note": "powers of two -> (1, 2)",
+   "expected": 12000012
+  },
+  {
+   "args": [
+    5,
+    0
+   ],
+   "note": "REFUSAL: zero denominator",
+   "expected": 1
+  },
+  {
+   "args": [
+    0,
+    0
+   ],
+   "note": "REFUSAL: zero over zero",
+   "expected": 1
+  },
+  {
+   "args": [
+    -5,
+    0
+   ],
+   "note": "REFUSAL: neg over zero",
+   "expected": 1
+  }
+ ]
+}

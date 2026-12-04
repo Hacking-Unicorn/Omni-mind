@@ -1,0 +1,145 @@
+{
+ "program": "linear_solve",
+ "lesson": "linear solve over the rationals",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    2,
+    3,
+    7
+   ],
+   "note": "x = 2",
+   "expected": 20000012
+  },
+  {
+   "args": [
+    2,
+    3,
+    8
+   ],
+   "note": "x = 5/2",
+   "expected": 44000028
+  },
+  {
+   "args": [
+    -4,
+    2,
+    6
+   ],
+   "note": "x = -1",
+   "expected": -4000000
+  },
+  {
+   "args": [
+    3,
+    -5,
+    -5
+   ],
+   "note": "x = 0 -> (0, 1)",
+   "expected": 4000004
+  },
+  {
+   "args": [
+    6,
+    4,
+    10
+   ],
+   "note": "x = 1",
+   "expected": 12000008
+  },
+  {
+   "args": [
+    5,
+    -3,
+    -3
+   ],
+   "note": "x = 0 again",
+   "expected": 4000004
+  },
+  {
+   "args": [
+    1000000,
+    -1000000,
+    1000000
+   ],
+   "note": "x = 2 at domain top",
+   "expected": 20000012
+  },
+  {
+   "args": [
+    7,
+    1000000,
+    -1000000
+   ],
+   "note": "x = -2000000/7",
+   "expected": -16000003999972
+  },
+  {
+   "args": [
+    -999999,
+    999999,
+    -999999
+   ],
+   "note": "x = 2, signs",
+   "expected": 20000012
+  },
+  {
+   "args": [
+    12,
+    100,
+    28
+   ],
+   "note": "x = -6",
+   "expected": -44000020
+  },
+  {
+   "args": [
+    0,
+    3,
+    3
+   ],
+   "note": "a = 0, b = c: infinitely many (status 3)",
+   "expected": 3
+  },
+  {
+   "args": [
+    0,
+    3,
+    4
+   ],
+   "note": "a = 0, b != c: no solution (status 2)",
+   "expected": 2
+  },
+  {
+   "args": [
+    0,
+    0,
+    0
+   ],
+   "note": "0 = 0: infinitely many (status 3)",
+   "expected": 3
+  },
+  {
+   "args": [
+    0,
+    0,
+    5
+   ],
+   "note": "0 = 5: no solution (status 2)",
+   "expected": 2
+  },
+  {
+   "args": [
+    0,
+    -7,
+    -7
+   ],
+   "note": "a = 0, equal negs: status 3",
+   "expected": 3
+  }
+ ]
+}

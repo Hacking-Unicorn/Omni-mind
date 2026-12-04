@@ -1,0 +1,162 @@
+{
+ "program": "pow",
+ "lesson": "pow (by squaring)",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    2,
+    10
+   ],
+   "note": "basic",
+   "expected": 4096
+  },
+  {
+   "args": [
+    -2,
+    10
+   ],
+   "note": "neg base, even e",
+   "expected": 4096
+  },
+  {
+   "args": [
+    -2,
+    11
+   ],
+   "note": "neg base, odd e",
+   "expected": -8192
+  },
+  {
+   "args": [
+    2,
+    0
+   ],
+   "note": "e = 0",
+   "expected": 4
+  },
+  {
+   "args": [
+    0,
+    0
+   ],
+   "note": "0^0 := 1 (recorded choice)",
+   "expected": 4
+  },
+  {
+   "args": [
+    0,
+    5
+   ],
+   "note": "0^positive",
+   "expected": 0
+  },
+  {
+   "args": [
+    5,
+    0
+   ],
+   "note": "a^0",
+   "expected": 4
+  },
+  {
+   "args": [
+    1,
+    999999
+   ],
+   "note": "unit base, huge e",
+   "expected": 4
+  },
+  {
+   "args": [
+    -1,
+    999999
+   ],
+   "note": "-1 odd e",
+   "expected": -4
+  },
+  {
+   "args": [
+    -1,
+    1000000
+   ],
+   "note": "-1 even e",
+   "expected": 4
+  },
+  {
+   "args": [
+    3,
+    20
+   ],
+   "note": "3^20",
+   "expected": 13947137604
+  },
+  {
+   "args": [
+    10,
+    18
+   ],
+   "note": "10^18 within 2^60",
+   "expected": 4000000000000000000
+  },
+  {
+   "args": [
+    2,
+    60
+   ],
+   "note": "2^60 = exactness ceiling",
+   "expected": 4611686018427387904
+  },
+  {
+   "args": [
+    -2,
+    59
+   ],
+   "note": "-2^59",
+   "expected": -2305843009213693952
+  },
+  {
+   "args": [
+    7,
+    21
+   ],
+   "note": "7^21",
+   "expected": 2234183456333136028
+  },
+  {
+   "args": [
+    12345,
+    3
+   ],
+   "note": "five-digit cube",
+   "expected": 7525463854500
+  },
+  {
+   "args": [
+    -10,
+    17
+   ],
+   "note": "-10^17",
+   "expected": -400000000000000000
+  },
+  {
+   "args": [
+    2,
+    -1
+   ],
+   "note": "REFUSAL: negative exponent",
+   "expected": 1
+  },
+  {
+   "args": [
+    -3,
+    -2
+   ],
+   "note": "REFUSAL: neg base, neg e",
+   "expected": 1
+  }
+ ]
+}

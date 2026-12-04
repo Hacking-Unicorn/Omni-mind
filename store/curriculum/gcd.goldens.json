@@ -1,0 +1,154 @@
+{
+ "program": "gcd",
+ "lesson": "gcd (Euclid)",
+ "batch": "curriculum/numerics-batch-1",
+ "oracle": "python-int",
+ "oracle_detail": "CPython integers; math.gcd; math.isqrt; floor // and %; fractions.Fraction",
+ "convention": "result = payload * 4 + status (0 ok, 1 refused, 2 no solution, 3 infinitely many)",
+ "cases": [
+  {
+   "args": [
+    0,
+    0
+   ],
+   "note": "gcd(0,0) := 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    0,
+    5
+   ],
+   "note": "zero left",
+   "expected": 20
+  },
+  {
+   "args": [
+    5,
+    0
+   ],
+   "note": "zero right",
+   "expected": 20
+  },
+  {
+   "args": [
+    0,
+    -5
+   ],
+   "note": "zero and neg",
+   "expected": 20
+  },
+  {
+   "args": [
+    12,
+    18
+   ],
+   "note": "classic",
+   "expected": 24
+  },
+  {
+   "args": [
+    18,
+    12
+   ],
+   "note": "commuted",
+   "expected": 24
+  },
+  {
+   "args": [
+    -12,
+    18
+   ],
+   "note": "neg left",
+   "expected": 24
+  },
+  {
+   "args": [
+    12,
+    -18
+   ],
+   "note": "neg right",
+   "expected": 24
+  },
+  {
+   "args": [
+    -12,
+    -18
+   ],
+   "note": "both neg",
+   "expected": 24
+  },
+  {
+   "args": [
+    7,
+    13
+   ],
+   "note": "coprime primes",
+   "expected": 4
+  },
+  {
+   "args": [
+    100,
+    10
+   ],
+   "note": "divides",
+   "expected": 40
+  },
+  {
+   "args": [
+    1071,
+    462
+   ],
+   "note": "textbook 21",
+   "expected": 84
+  },
+  {
+   "args": [
+    270,
+    192
+   ],
+   "note": "textbook 6",
+   "expected": 24
+  },
+  {
+   "args": [
+    1099511627776,
+    1073741824
+   ],
+   "note": "2^40 vs 2^30 -> 2^30",
+   "expected": 4294967296
+  },
+  {
+   "args": [
+    806515533049393,
+    498454011879264
+   ],
+   "note": "consecutive Fibonacci (worst case)",
+   "expected": 4
+  },
+  {
+   "args": [
+    1000000000000000,
+    999999999999989
+   ],
+   "note": "domain top, coprime",
+   "expected": 4
+  },
+  {
+   "args": [
+    999999999999999,
+    3
+   ],
+   "note": "digit-sum divisible by 3",
+   "expected": 12
+  },
+  {
+   "args": [
+    1,
+    1000000000000000
+   ],
+   "note": "unit",
+   "expected": 4
+  }
+ ]
+}
