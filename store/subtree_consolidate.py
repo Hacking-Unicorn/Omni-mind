@@ -35,7 +35,8 @@ store/subtree-consolidate-parameters.json:
      extracted into standalone abstraction files, carriers are
      rewritten to include them, delta-MDL is measured on the
      stored token stream, and every changed file must compile
-     and reproduce its documented goldens. Two stated departures
+     and reproduce its baseline-measured behavior on its
+     documented cases (Amendment 1). Two stated departures
      from Increment 5's replay (frozen in the parameters): the
      snapshot is the corpus, not the full store; and the
      candidate construction is shared-subtree extraction, the
@@ -456,8 +457,12 @@ def build_orders(entries, insertion):
 # ---------------------------------------------------------------------------
 
 def baseline_soundness(scan, omnic, work_root):
-    """Every corpus original, copied into the work root, compiles
-    and reproduces all of its documented goldens."""
+    """Every corpus original, copied into the work root, compiles;
+    for each of its documented cases the expected value is
+    MEASURED from the original itself — two consecutive runs,
+    required to agree (Amendment 1: distill's baseline discipline;
+    documented-vs-measured agreement is recorded per case, and
+    mode63/mlp_tuned.omni's documented examples are stale)."""
     base_dir = Path(work_root) / "baseline"
     base_dir.mkdir(parents=True, exist_ok=True)
     out = {}
@@ -465,11 +470,30 @@ def baseline_soundness(scan, omnic, work_root):
         art = scan["artifacts"][rel]
         dst = base_dir / Path(rel).name
         dst.write_text(art["text"])
-        goldens = documented_goldens(art["text"])
-        out[rel] = {"goldens": len(goldens),
-                    **check_program(omnic, dst, goldens,
-                                    base_dir
-                                    / f"{Path(rel).stem}.omni_bc")}
+        c = omnic.compile(dst, base_dir / f"{Path(rel).stem}.omni_bc")
+        cases = []
+        measured_goldens = []
+        all_ok = c["exit"] == 0
+        for g in documented_goldens(art["text"]):
+            r1 = run_multi(omnic, dst, g["args"])
+            r2 = run_multi(omnic, dst, g["args"])
+            deterministic = r1["value"] == r2["value"] \
+                and r1["value"] is not None
+            all_ok = all_ok and deterministic
+            cases.append({
+                "args": g["args"], "documented": g["expected"],
+                "measured": r1["value"],
+                "documented_matches_measured":
+                    r1["value"] == g["expected"],
+                "deterministic": deterministic})
+            measured_goldens.append({"args": g["args"],
+                                     "expected": r1["value"]})
+        out[rel] = {"compile_exit": c["exit"], "cases": cases,
+                    "documented_agree":
+                    sum(1 for x in cases
+                        if x["documented_matches_measured"]),
+                    "pass": all_ok,
+                    "measured_goldens": measured_goldens}
     return out
 
 
@@ -509,8 +533,7 @@ def replay(scan, order, omnic, defs, work_root, label,
                 "pass": c["exit"] == 0}
         for rel in prefix:
             rw = cand["rewritten"][rel]
-            goldens = documented_goldens(
-                scan["artifacts"][rel]["text"])
+            goldens = baseline[rel]["measured_goldens"]
             checks[f"member:{rel}"] = check_program(
                 omnic, cdir / Path(rel).name, goldens,
                 cdir / f"{Path(rel).stem}.omni_bc")
@@ -592,9 +615,7 @@ def run_pipeline(work_root):
             "git_entry": git_rows,
             "scheduled_order": orders["scheduled"],
             "control_order": orders["control"],
-            "baseline_soundness": {
-                rel: {"goldens": b["goldens"], "pass": b["pass"]}
-                for rel, b in baseline.items()},
+            "baseline_soundness": baseline,
             "trajectories": {"scheduled": steps_s,
                              "control": steps_c}}
 
