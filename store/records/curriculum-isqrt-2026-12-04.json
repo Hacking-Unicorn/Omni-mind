@@ -1,0 +1,39 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 4,
+ "lesson_title": "isqrt (integer floor sqrt)",
+ "program": "isqrt",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/isqrt.omni",
+ "source_sha256": "d76dbf1988714350d613c50c994b4f2e26d64a57e7e29452bcfd5f7eece32b33",
+ "golden_file": "store/curriculum/isqrt.goldens.json",
+ "golden_cases": 26,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 133 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 314,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 26,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 26,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 26,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

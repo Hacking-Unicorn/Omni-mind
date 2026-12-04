@@ -2473,6 +2473,54 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-isqrt-2026-12-04.json"
+   },
+   "id": "curriculum-isqrt-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "72c1722360d82592e61be11c049892c1a42fbf22c2e9dd4cda9aec8195423f43",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 26,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/isqrt.omni"
+   },
+   "id": "lesson-isqrt",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-isqrt-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "d76dbf1988714350d613c50c994b4f2e26d64a57e7e29452bcfd5f7eece32b33",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 4,
+    "title": "isqrt (integer floor sqrt)",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
