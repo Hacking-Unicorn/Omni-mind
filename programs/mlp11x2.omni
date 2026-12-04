@@ -52,21 +52,44 @@
 // declared rule ((-8n, 0) for an n-input hinge); the threshold
 // range is (-12, 0).
 //
-// The literals below are the UNTUNED reference theta (pair
-// biases -14, excess biases -2, window biases 0, -2, -4,
-// t -3), written 2026-12-03 for the EXACT experiment
-// (mode63/exact.py). If a 0-error theta for this architecture
-// on the EXACT task is discovered — by the standing tuner or
-// by construction — and the adoption gate passes, the winning
-// theta replaces these literals and this header gains an
-// adoption note, exactly as mlp.omni's did.
+// ADOPTED 2026-12-04 by CONSTRUCTION — discovery channel:
+// construction (store/construct_exact.py), NOT the
+// standing tuner. The standing v5 tuner, run under
+// this increment's registration on the EXACT task,
+// found no 0-error theta for this architecture
+// (see exact-run-2026-12-03/mlp11x2/summary.json).
+// The theta below was derived by hand (full
+// derivation in the formation record) and verified
+// at 0 errors on all 262 EXACT cases on the three
+// sound omnic routes; on the defective default
+// `run` route its outputs match the simulation with
+// x3 := 0 and x4 := 0 exactly (the isolated argument
+// defect, neuron-growth report SS1.7). Formation
+// record: store/records/construction-formation-mlp11x2-2026-12-04.json; provenance node
+// mlp11x2-construction-adoption.
 //
-// Examples at the reference theta (omnic run mlp11x2.omni <x0..x4>):
-//   main(8, 8, 0, 0, 0)       -> 49   (healthy, score -1)
-//   main(10, 10, 0, 0, 0)     -> 49   (healthy, score -1)
-//   main(8, 8, 8, 0, 0)       -> 47   (healthy, score -3)
-//   main(0, 0, 0, 0, 0)       -> 47   (healthy, score -3)
-//   main(7, 7, 7, 7, 7)       -> 47   (healthy, score -3)
+// COMPOSITION: layer 1 is the adopted mlp11's
+// pair-hinge bank — its witness biases (-14 x10)
+// reused verbatim as a component (citizen:
+// programs/mlp11.omni; provenance node
+// mlp11-construction-adoption, a parent of this
+// program's adoption node).
+//
+// Derivation, in brief: layer 1 is the adopted mlp11's
+// pair bank (biases -14, hot-pair detectors); the count
+// wire cnt2 = P - Q is twice the hot-pair count C(k,2)
+// (an excess hinge at -2 caps each payment's count
+// contribution at exactly 2); the window hat(cnt2) =
+// ReLU(cnt2) - ReLU(cnt2 - 2) - ReLU(cnt2 - 4) is 2 only
+// at cnt2 = 2, and threshold -1 splits exactly-2-hot
+// (score +1) from every other count (score <= -1).
+//
+// Examples at the adopted theta (omnic run mlp11x2.omni <x0..x4>):
+//   main(8, 8, 0, 0, 0) -> 451  (fault, score 1)
+//   main(10, 10, 0, 0, 0) -> 451  (fault, score 1)
+//   main(8, 8, 8, 0, 0) -> 49  (three high, healthy, score -1)
+//   main(0, 0, 0, 0, 0) -> 49  (healthy, score -1)
+//   main(7, 7, 7, 7, 7) -> 49  (healthy, score -1)
 // ==============================================================================
 
 include "std/math.omni";
@@ -123,7 +146,7 @@ fn main(x0: i64, x1: i64, x2: i64, x3: i64, x4: i64) -> i64 {
     let wlo: i64 = neuron(cnt2, 0, 0);
     let wmid: i64 = neuron(cnt2, 0, -2);
     let whi: i64 = neuron(cnt2, 0, -4);
-    let score: i64 = wlo - wmid - whi + (-3);
+    let score: i64 = wlo - wmid - whi + (-1);
     let y: trit = egate(score);
     // Pack the classification and the raw score into one i64.
     let s: i64 = std_clamp(score, -50, 50);

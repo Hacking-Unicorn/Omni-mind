@@ -1,0 +1,61 @@
+{
+ "arch": "mlp11x2",
+ "theta": [
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -14,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  -2,
+  0,
+  -2,
+  -4,
+  -1
+ ],
+ "date": "2026-12-04",
+ "kind": "witness route verification (fresh, EXACT increment)",
+ "sim_receipts": {
+  "errors": 0,
+  "margin": 310,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "routes": {
+  "rust-run": {
+   "cases": 262,
+   "mismatches": [],
+   "basis": "sim(x3:=0, x4:=0) \u2014 the defective route, per the isolated argument defect"
+  },
+  "rust-wasm": {
+   "cases": 262,
+   "mismatches": [],
+   "basis": "simulation + label, exact"
+  },
+  "rust-rustflag": {
+   "cases": 262,
+   "mismatches": [],
+   "basis": "simulation + label, exact"
+  },
+  "pure-run": {
+   "cases": 262,
+   "mismatches": [],
+   "basis": "simulation + label, exact"
+  }
+ },
+ "pass": true
+}
