@@ -507,8 +507,14 @@ def adopt(prog, omnic):
     record["verdict"] = "ADOPTED" if adopted else verdict
 
     # -- Write the record, append the DAG nodes. ------------------
+    # The record filename is attempt-scoped: attempt 2 must never
+    # overwrite attempt 1's registered record (frac_norm attempt
+    # 2's first run did exactly that and the post-write DAG
+    # verify caught it — the collision is recorded in the batch
+    # report).
     bfile = batch_file()
-    rec_file = RECORDS_DIR / f"curriculum-{prog}-{today}.json"
+    suffix = "" if attempt == 1 else f"-a{attempt}"
+    rec_file = RECORDS_DIR / f"curriculum-{prog}-{today}{suffix}.json"
     rec_file.write_text(json.dumps(record, indent=1) + "\n")
 
     if BATCH_ID not in ids:
