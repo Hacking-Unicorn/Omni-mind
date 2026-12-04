@@ -21,9 +21,17 @@ rejects the increment):
                           below the rate ratio because the faster
                           drift closes its own gap sooner — that
                           attenuation is reported, not hidden.
-  4. provenance         — every projection of the gate run is
-                          present as a node in a DAG copy, and the
-                          DAG verifies via provenance.py itself.
+  4. provenance         — registration honours its true contract:
+                          into a DAG not yet containing the run,
+                          register_run adds (and reports) the
+                          parameters node, the run record, and one
+                          node per projection; into a DAG already
+                          containing the run — as the real DAG does
+                          since this increment's own registration —
+                          it adds and reports nothing (idempotent).
+                          In both cases every projection is present
+                          as a node and the DAG verifies via
+                          provenance.py itself.
   5. no regression (in-process part) — fact_conflicts still judges
                           the Eve fixture as recorded (mother slot
                           contested, father slot agreed), and the
@@ -122,31 +130,61 @@ class TestAsymmetry(unittest.TestCase):
 
 
 class TestProvenance(unittest.TestCase):
+    def _register(self, record, td, dag):
+        rec_path = td / "affect-run-test.json"
+        rec_path.write_text(json.dumps(record, indent=1) + "\n")
+        dag_path = td / "provenance.json"
+        dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+        added = affect.register_run(record, rec_path,
+                                    dag_path=dag_path)
+        return added, dag_path
+
+    def _verify(self, dag_path):
+        old = provenance.DAG_FILE
+        provenance.DAG_FILE = dag_path
+        try:
+            return provenance.cmd_verify()
+        finally:
+            provenance.DAG_FILE = old
+
     def test_every_projection_in_dag_and_dag_verifies(self):
         record, _t = affect.run_scenario(fresh_scenario(), PARAMS)
         record["date"] = "2026-12-03"
         record["run_id"] = "affect-run-2026-12-03-gate-scenario"
+        expected = {record["run_id"]} | {
+            f"{record['run_id']}-{pid}"
+            for pid in record["projections"]}
+        real_dag = json.loads((STORE / "provenance.json").read_text())
+
+        # Fresh registration: against a DAG not yet containing this
+        # run, register_run adds the parameters node, the run record,
+        # and one node per projection — and reports exactly those.
         with tempfile.TemporaryDirectory() as td:
-            td = Path(td)
-            rec_path = td / "affect-run-test.json"
-            rec_path.write_text(json.dumps(record, indent=1) + "\n")
-            dag_path = td / "provenance.json"
-            dag_path.write_text((STORE / "provenance.json")
-                                .read_text())
-            added = affect.register_run(record, rec_path,
-                                        dag_path=dag_path)
+            added, dag_path = self._register(record, Path(td),
+                                             {"artifacts": []})
+            self.assertEqual(set(added),
+                             expected | {"affect-parameters-v1"})
             dag = json.loads(dag_path.read_text())
             ids = {a["id"] for a in dag["artifacts"]}
             for pid in record["projections"]:
                 self.assertIn(f"{record['run_id']}-{pid}", ids)
-            self.assertIn(record["run_id"], added)
-            old = provenance.DAG_FILE
-            provenance.DAG_FILE = dag_path
-            try:
-                rc = provenance.cmd_verify()
-            finally:
-                provenance.DAG_FILE = old
-            self.assertEqual(rc, 0)
+            self.assertIn(record["run_id"], ids)
+            self.assertEqual(self._verify(dag_path), 0)
+
+        # Idempotency: the real DAG already contains this run (this
+        # increment registered it), so re-registering against a copy
+        # of the real DAG adds and reports nothing, every projection
+        # is still present, and the copy still verifies.
+        with tempfile.TemporaryDirectory() as td:
+            added, dag_path = self._register(record, Path(td),
+                                             real_dag)
+            self.assertEqual(added, [])
+            dag = json.loads(dag_path.read_text())
+            ids = {a["id"] for a in dag["artifacts"]}
+            for pid in record["projections"]:
+                self.assertIn(f"{record['run_id']}-{pid}", ids)
+            self.assertIn(record["run_id"], ids)
+            self.assertEqual(self._verify(dag_path), 0)
 
 
 class TestNoRegressionInProcess(unittest.TestCase):
