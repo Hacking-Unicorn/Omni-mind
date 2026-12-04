@@ -2546,6 +2546,54 @@
      "pure-run"
     ]
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-frac_norm-2026-12-04-a2.json"
+   },
+   "id": "curriculum-frac_norm-record-a2",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "4e8fc24c211397521f3c7a808417e858d170bb4fb4d9d2cb1ed3ba160ede5fd2",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 18,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/frac_norm.omni"
+   },
+   "id": "lesson-frac_norm",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-frac_norm-record-a2"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "f44a06555298ebbb2f0a883dc40951110f1687eb0ec446a71b9edcbe8679014a",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 5,
+    "title": "fractions: normalize",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
