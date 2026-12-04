@@ -1,0 +1,542 @@
+[
+ {
+  "best_errors": 0,
+  "best_margin": 26,
+  "best_theta": [
+   -14,
+   -16,
+   -15,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 461,
+  "inverted_generations": 0,
+  "n_reads": 16,
+  "pass": true,
+  "seed": 1,
+  "thin_count": 116,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 24,
+  "best_theta": [
+   -14,
+   -16,
+   -16,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 113,
+  "inverted_generations": 0,
+  "n_reads": 0,
+  "pass": true,
+  "seed": 2,
+  "thin_count": 34,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 1,
+  "best_margin": 34,
+  "best_theta": [
+   -11,
+   -12,
+   -12,
+   -3
+  ],
+  "chosen_direction": "invert",
+  "evals": 1000,
+  "inverted_generations": 55,
+  "n_reads": 1,
+  "pass": false,
+  "seed": 3,
+  "thin_count": 237,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 1,
+  "best_margin": 34,
+  "best_theta": [
+   -11,
+   -13,
+   -13,
+   -3
+  ],
+  "chosen_direction": "invert",
+  "evals": 1000,
+  "inverted_generations": 53,
+  "n_reads": 1,
+  "pass": false,
+  "seed": 4,
+  "thin_count": 214,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 26,
+  "best_theta": [
+   -14,
+   -15,
+   -16,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 270,
+  "inverted_generations": 0,
+  "n_reads": 9,
+  "pass": true,
+  "seed": 5,
+  "thin_count": 140,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -15,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 516,
+  "inverted_generations": 0,
+  "n_reads": 22,
+  "pass": true,
+  "seed": 6,
+  "thin_count": 181,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -12,
+   -14,
+   -14,
+   -3
+  ],
+  "chosen_direction": "v5",
+  "evals": 193,
+  "inverted_generations": 0,
+  "n_reads": 3,
+  "pass": true,
+  "seed": 7,
+  "thin_count": 80,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 34,
+  "best_theta": [
+   -13,
+   -14,
+   -14,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 379,
+  "inverted_generations": 0,
+  "n_reads": 12,
+  "pass": true,
+  "seed": 8,
+  "thin_count": 153,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -15,
+   -15,
+   -1
+  ],
+  "chosen_direction": "invert",
+  "evals": 370,
+  "inverted_generations": 10,
+  "n_reads": 2,
+  "pass": true,
+  "seed": 9,
+  "thin_count": 183,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -12,
+   -14,
+   -14,
+   -3
+  ],
+  "chosen_direction": "v5",
+  "evals": 679,
+  "inverted_generations": 0,
+  "n_reads": 30,
+  "pass": true,
+  "seed": 10,
+  "thin_count": 213,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 26,
+  "best_theta": [
+   -14,
+   -14,
+   -16,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 89,
+  "inverted_generations": 0,
+  "n_reads": 0,
+  "pass": true,
+  "seed": 11,
+  "thin_count": 30,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 1,
+  "best_margin": 34,
+  "best_theta": [
+   -11,
+   -12,
+   -12,
+   -3
+  ],
+  "chosen_direction": "invert",
+  "evals": 1000,
+  "inverted_generations": 55,
+  "n_reads": 1,
+  "pass": false,
+  "seed": 12,
+  "thin_count": 124,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 33,
+  "best_theta": [
+   -13,
+   -14,
+   -15,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 326,
+  "inverted_generations": 0,
+  "n_reads": 9,
+  "pass": true,
+  "seed": 13,
+  "thin_count": 160,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -14,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 146,
+  "inverted_generations": 0,
+  "n_reads": 3,
+  "pass": true,
+  "seed": 14,
+  "thin_count": 76,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 34,
+  "best_theta": [
+   -13,
+   -14,
+   -14,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 89,
+  "inverted_generations": 0,
+  "n_reads": 0,
+  "pass": true,
+  "seed": 15,
+  "thin_count": 39,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 24,
+  "best_theta": [
+   -14,
+   -16,
+   -16,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 651,
+  "inverted_generations": 0,
+  "n_reads": 22,
+  "pass": true,
+  "seed": 16,
+  "thin_count": 96,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 34,
+  "best_theta": [
+   -13,
+   -14,
+   -14,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 459,
+  "inverted_generations": 0,
+  "n_reads": 17,
+  "pass": true,
+  "seed": 17,
+  "thin_count": 171,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -13,
+   -15,
+   -15,
+   -2
+  ],
+  "chosen_direction": "invert",
+  "evals": 310,
+  "inverted_generations": 9,
+  "n_reads": 1,
+  "pass": true,
+  "seed": 18,
+  "thin_count": 156,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 24,
+  "best_theta": [
+   -14,
+   -16,
+   -16,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 596,
+  "inverted_generations": 0,
+  "n_reads": 24,
+  "pass": true,
+  "seed": 19,
+  "thin_count": 112,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -13,
+   -15,
+   -15,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 298,
+  "inverted_generations": 0,
+  "n_reads": 7,
+  "pass": true,
+  "seed": 20,
+  "thin_count": 136,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -14,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 140,
+  "inverted_generations": 0,
+  "n_reads": 0,
+  "pass": true,
+  "seed": 21,
+  "thin_count": 44,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -12,
+   -14,
+   -14,
+   -3
+  ],
+  "chosen_direction": "invert",
+  "evals": 571,
+  "inverted_generations": 27,
+  "n_reads": 1,
+  "pass": true,
+  "seed": 22,
+  "thin_count": 164,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -14,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 238,
+  "inverted_generations": 0,
+  "n_reads": 3,
+  "pass": true,
+  "seed": 23,
+  "thin_count": 131,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 33,
+  "best_theta": [
+   -13,
+   -14,
+   -15,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 951,
+  "inverted_generations": 0,
+  "n_reads": 53,
+  "pass": true,
+  "seed": 24,
+  "thin_count": 173,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -12,
+   -14,
+   -14,
+   -3
+  ],
+  "chosen_direction": "invert",
+  "evals": 471,
+  "inverted_generations": 21,
+  "n_reads": 1,
+  "pass": true,
+  "seed": 25,
+  "thin_count": 182,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 33,
+  "best_theta": [
+   -13,
+   -14,
+   -15,
+   -2
+  ],
+  "chosen_direction": "v5",
+  "evals": 305,
+  "inverted_generations": 0,
+  "n_reads": 8,
+  "pass": true,
+  "seed": 26,
+  "thin_count": 149,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -14,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 566,
+  "inverted_generations": 0,
+  "n_reads": 24,
+  "pass": true,
+  "seed": 27,
+  "thin_count": 207,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 32,
+  "best_theta": [
+   -12,
+   -14,
+   -14,
+   -3
+  ],
+  "chosen_direction": "v5",
+  "evals": 288,
+  "inverted_generations": 0,
+  "n_reads": 7,
+  "pass": true,
+  "seed": 28,
+  "thin_count": 135,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 0,
+  "best_margin": 27,
+  "best_theta": [
+   -14,
+   -14,
+   -15,
+   -1
+  ],
+  "chosen_direction": "v5",
+  "evals": 204,
+  "inverted_generations": 0,
+  "n_reads": 4,
+  "pass": true,
+  "seed": 29,
+  "thin_count": 108,
+  "thin_visit": true
+ },
+ {
+  "best_errors": 1,
+  "best_margin": 34,
+  "best_theta": [
+   -10,
+   -12,
+   -12,
+   -4
+  ],
+  "chosen_direction": "invert",
+  "evals": 1000,
+  "inverted_generations": 51,
+  "n_reads": 4,
+  "pass": false,
+  "seed": 30,
+  "thin_count": 112,
+  "thin_visit": true
+ }
+]
