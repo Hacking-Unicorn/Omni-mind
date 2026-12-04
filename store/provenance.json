@@ -2690,6 +2690,54 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-linear_solve-2026-12-04.json"
+   },
+   "id": "curriculum-linear_solve-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "bc822f5ab46774b5dc465a093e22107196cf43830d1a7c45d040e776fb627fac",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 15,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/linear_solve.omni"
+   },
+   "id": "lesson-linear_solve",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-linear_solve-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "0767e47cf59e12720a53fd0851e64f0aad912274af39eea42aa4ad85a69afa31",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 6,
+    "title": "linear solve over the rationals",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
