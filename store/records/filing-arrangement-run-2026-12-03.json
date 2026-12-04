@@ -1,0 +1,831 @@
+{
+ "census": [
+  {
+   "blocks": 1,
+   "path": "mind/activate.omni",
+   "sha256": "51bd81f17ba09efe261bf6ba0d2b9305b1214d9cac74f845e63a38ca4c4ec9dd",
+   "tokens": 114
+  },
+  {
+   "blocks": 1,
+   "path": "mind/distill.omni",
+   "sha256": "df54c23b3e6b0cfa918346e9d94add0de892d20723302f203bf76b1f0b441351",
+   "tokens": 39
+  },
+  {
+   "blocks": 1,
+   "path": "mind/golden_activate.omni",
+   "sha256": "3a0ad45aa68e6a8eb65e178a25842901436594c8a9bcceabb74440ffcfa31b67",
+   "tokens": 54
+  },
+  {
+   "blocks": 1,
+   "path": "mind/golden_learn.omni",
+   "sha256": "0741553ffeae204f5656d18802d337383d91beb94d3faa6ab4f7097a09dfc4d1",
+   "tokens": 57
+  },
+  {
+   "blocks": 1,
+   "path": "mind/golden_ledger.omni",
+   "sha256": "be9ad4f3d24af988934799a37803ca1c4ee74726ea20d4a1f42c71443db1ba8b",
+   "tokens": 81
+  },
+  {
+   "blocks": 1,
+   "path": "mind/golden_walk.omni",
+   "sha256": "574d04a0670bf9d57dd49a968d0474ef78d05a0d69101e6c5163d2e9122bd412",
+   "tokens": 92
+  },
+  {
+   "blocks": 3,
+   "path": "mind/graph.omni",
+   "sha256": "5eaae395882f4aff325ec7719bc530390ac1706071ef24c21d23c7035ba200b4",
+   "tokens": 362
+  },
+  {
+   "blocks": 1,
+   "path": "mind/learn.omni",
+   "sha256": "56ccce03c786b6edd85e40ac5960efb7abadaf64f0aceab64fe9001876c446b7",
+   "tokens": 102
+  },
+  {
+   "blocks": 3,
+   "path": "mind/ledger.omni",
+   "sha256": "67e865544729bdf6818a0cc306f1b12b146eb87326d16b76b25b9de7c8ecce7e",
+   "tokens": 176
+  },
+  {
+   "blocks": 3,
+   "path": "mind/memory.omni",
+   "sha256": "ca3ce6677a84430140abdb1a659f09689a1f03ac15868b1decd26eb489b6abc6",
+   "tokens": 259
+  },
+  {
+   "blocks": 2,
+   "path": "mode63/mlp_tuned.omni",
+   "sha256": "f5e2cc59e57aaab0da92a41abcbb7e4e56d990b933cf11d9403d06aba22f0fde",
+   "tokens": 235
+  },
+  {
+   "blocks": 5,
+   "path": "programs/agent.omni",
+   "sha256": "e18f37e7004a2ed5066b03ba5a999d2a57cd7a45e3d014b96621828735177e95",
+   "tokens": 541
+  },
+  {
+   "blocks": 5,
+   "path": "programs/agent2.omni",
+   "sha256": "2ccadd95df86e134110f2bffb3f1499ef287128d85f856f785ab14248e9b2ecf",
+   "tokens": 594
+  },
+  {
+   "blocks": 1,
+   "path": "programs/arg_repro.omni",
+   "sha256": "6d5a9e13e538f708d9bc43408daf524ccba087df9233c514cf630993d13d1a79",
+   "tokens": 59
+  },
+  {
+   "blocks": 2,
+   "path": "programs/collatz.omni",
+   "sha256": "277ed359117c62194dc823aad52ce3f034b012acd9837405d36bf86dd85b0157",
+   "tokens": 223
+  },
+  {
+   "blocks": 1,
+   "path": "programs/mandelbrot.omni",
+   "sha256": "c783a32077fa221f225975a4b5ebff49698f974190f22d7e3bfb50d752a5294d",
+   "tokens": 247
+  },
+  {
+   "blocks": 2,
+   "path": "programs/mlp.omni",
+   "sha256": "c1f5dce05c151c1c14f4631a87772ae327ef5a6feaa841ef3dd468916ae36111",
+   "tokens": 252
+  },
+  {
+   "blocks": 1,
+   "path": "programs/perceptron.omni",
+   "sha256": "e69988bb0277d01cb92bc215ca640476405ec4761a740cf854a4e385e40c1d8d",
+   "tokens": 176
+  },
+  {
+   "blocks": 2,
+   "path": "programs/pid_sim.omni",
+   "sha256": "3f9ecd84b1d4d3025e27f5b8651a22d6d28964dfa966d830d220edf9c1ed1d2d",
+   "tokens": 304
+  },
+  {
+   "blocks": 1,
+   "path": "programs/running_stats.omni",
+   "sha256": "e1b7e2988ee899c39c7ba014081dfad7d131e8a5156670f8334daf1a2e5ffbbd",
+   "tokens": 141
+  },
+  {
+   "blocks": 1,
+   "path": "programs/thermostat.omni",
+   "sha256": "37d927f22d424afc0f222ef9b72092490176ccc1b749428641a2064d618589b8",
+   "tokens": 106
+  },
+  {
+   "blocks": 1,
+   "path": "programs/trit_pack.omni",
+   "sha256": "71526aec5f4a1103f78fa45c4c09f343fb6978728739bbfe5933d9619149a75e",
+   "tokens": 109
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_0.omni",
+   "sha256": "9377d41ccc39865453916d5cc259c018ed145e8163a0fd42de3b8b4fd386fee6",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_1.omni",
+   "sha256": "e90e8104a620510c80454fda21d0ae360ed00869ca68363c0f0c78d500fe8372",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_3.omni",
+   "sha256": "b91e0909e66a248e97c76c748b1f4eae0d5bc3a7335b00aae4789ce22a4c43d2",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_4.omni",
+   "sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_5.omni",
+   "sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_6.omni",
+   "sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_7.omni",
+   "sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+   "tokens": 55
+  },
+  {
+   "blocks": 1,
+   "path": "store/memories/mem_8.omni",
+   "sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+   "tokens": 55
+  }
+ ],
+ "date": "2026-12-03",
+ "design": "filing by arrangement, v1: the derived structure index, membership by compression, and the evidence-carrying query \u2014 no stored filing state",
+ "format": "omni-mind-filing-run/1",
+ "id": "filing-arrangement-run-2026-12-03",
+ "leg_a_derivation_determinism": {
+  "artifact_bytes": 19120,
+  "artifact_sha256": "e09d8925c6b4e962b98797f15c6ffebf5d6b9189e92e1c0953bd2ecc896dc39b",
+  "build_twice_byte_identical": true,
+  "delete_and_rederive_byte_identical": true,
+  "pass": true
+ },
+ "leg_b_known_structure_recovery": {
+  "pass": true,
+  "subtrees": {
+   "neuron": {
+    "block_tokens_by_carrier": {
+     "mode63/mlp_tuned.omni": 56,
+     "programs/agent.omni": 56,
+     "programs/agent2.omni": 56,
+     "programs/mlp.omni": 56
+    },
+    "body_token_count": 12,
+    "carriers": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "expected_block_tokens": 56,
+    "expected_body_token_count": 12,
+    "expected_carriers": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "found": true,
+    "pass": true
+   },
+   "pid_output": {
+    "block_tokens_by_carrier": {
+     "programs/agent.omni": 70,
+     "programs/agent2.omni": 70,
+     "programs/pid_sim.omni": 70
+    },
+    "body_token_count": 26,
+    "carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "expected_block_tokens": 70,
+    "expected_body_token_count": 26,
+    "expected_carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "found": true,
+    "pass": true
+   },
+   "spread_of": {
+    "block_tokens_by_carrier": {
+     "programs/agent.omni": 83,
+     "programs/agent2.omni": 83
+    },
+    "body_token_count": 39,
+    "carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni"
+    ],
+    "expected_block_tokens": 83,
+    "expected_body_token_count": 39,
+    "expected_carriers": [
+     "programs/agent.omni",
+     "programs/agent2.omni"
+    ],
+    "found": true,
+    "pass": true
+   }
+  }
+ },
+ "leg_c_membership_sanity": {
+  "crosscheck": {
+   "abstraction_tokens": 59,
+   "float_residue_nats": 7.958078640513122e-13,
+   "net_nats_token_domain": 55.451774444795625,
+   "net_tokens": 5,
+   "record_delta_mdl_nats": 55.451774444794864,
+   "sum_contribution_nats": 709.782712893384,
+   "sum_contribution_tokens": 64
+  },
+  "crosscheck_pass": true,
+  "lgg_matches_record": true,
+  "members": {
+   "mem_0": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_0.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "42"
+    },
+    "trit": 1
+   },
+   "mem_1": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_1.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "99"
+    },
+    "trit": 1
+   },
+   "mem_3": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_3.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "7"
+    },
+    "trit": 1
+   },
+   "mem_4": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_4.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "50"
+    },
+    "trit": 1
+   },
+   "mem_5": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_5.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "10"
+    },
+    "trit": 1
+   },
+   "mem_6": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_6.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "20"
+    },
+    "trit": 1
+   },
+   "mem_7": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_7.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "30"
+    },
+    "trit": 1
+   },
+   "mem_8": {
+    "contribution_nats": 88.722839111673,
+    "contribution_tokens": 8,
+    "generalization": "pack_mem",
+    "instance": true,
+    "item": "store/memories/mem_8.omni",
+    "pass": true,
+    "reason": null,
+    "substitution": {
+     "value": "40"
+    },
+    "trit": 1
+   }
+  },
+  "nonmember_count": 22,
+  "nonmembers_all_zero_trit0": true,
+  "pass": true,
+  "snapshot_reverified": true
+ },
+ "leg_d_retrieval_completeness": {
+  "pass": true,
+  "probes": [
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "key": "neuron",
+    "kind": "hash",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "index_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "key": "pid_output",
+    "kind": "hash",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni"
+    ],
+    "index_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni"
+    ],
+    "key": "spread_of",
+    "kind": "hash",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "key": "mode63/mlp_tuned.omni",
+    "kind": "program",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni",
+     "programs/pid_sim.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni",
+     "programs/pid_sim.omni"
+    ],
+    "key": "programs/agent.omni",
+    "kind": "program",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni",
+     "programs/pid_sim.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni",
+     "programs/pid_sim.omni"
+    ],
+    "key": "programs/agent2.omni",
+    "kind": "program",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "key": "programs/mlp.omni",
+    "kind": "program",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "index_results": [
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/pid_sim.omni"
+    ],
+    "key": "programs/pid_sim.omni",
+    "kind": "program",
+    "pass": true
+   },
+   {
+    "brute_force_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "index_results": [
+     "mode63/mlp_tuned.omni",
+     "programs/agent.omni",
+     "programs/agent2.omni",
+     "programs/mlp.omni"
+    ],
+    "key": "fragment:neuron-block-verbatim",
+    "kind": "program",
+    "pass": true
+   }
+  ],
+  "worked_example": {
+   "query": "programs/agent.omni (as program text)",
+   "results": [
+    {
+     "item": "programs/agent.omni",
+     "memberships": [
+      {
+       "contribution_nats": 0.0,
+       "generalization": "pack_mem",
+       "trit": 0
+      }
+     ],
+     "shared_mass": 535,
+     "shared_subtrees": [
+      {
+       "block_tokens_in_item": 81,
+       "hash": "af72ac281714a1ba5dbad27aa3138a8f08573671f16124c250012e078e4e8350",
+       "name": "classify_score"
+      },
+      {
+       "block_tokens_in_item": 245,
+       "hash": "e9952e8e3369143264a1cfa220e3ef22f5f33846c0bfabc5b75649611557ae00",
+       "name": "main"
+      },
+      {
+       "block_tokens_in_item": 56,
+       "hash": "d46fa12d3af8023b0dc3032e83f2a701e1b771346dcda7c09b6ff81713933c68",
+       "name": "neuron"
+      },
+      {
+       "block_tokens_in_item": 70,
+       "hash": "e3dbf43c35c2fe8d59d3048633dbf64fdfa594b407c08bb6fb41d783c4f65301",
+       "name": "pid_output"
+      },
+      {
+       "block_tokens_in_item": 83,
+       "hash": "57931d974292362f35ffaeec2b9c230dd37b8c1ad236212a1671291e27bd876e",
+       "name": "spread_of"
+      }
+     ]
+    },
+    {
+     "item": "programs/agent2.omni",
+     "memberships": [
+      {
+       "contribution_nats": 0.0,
+       "generalization": "pack_mem",
+       "trit": 0
+      }
+     ],
+     "shared_mass": 209,
+     "shared_subtrees": [
+      {
+       "block_tokens_in_item": 56,
+       "hash": "d46fa12d3af8023b0dc3032e83f2a701e1b771346dcda7c09b6ff81713933c68",
+       "name": "neuron"
+      },
+      {
+       "block_tokens_in_item": 70,
+       "hash": "e3dbf43c35c2fe8d59d3048633dbf64fdfa594b407c08bb6fb41d783c4f65301",
+       "name": "pid_output"
+      },
+      {
+       "block_tokens_in_item": 83,
+       "hash": "57931d974292362f35ffaeec2b9c230dd37b8c1ad236212a1671291e27bd876e",
+       "name": "spread_of"
+      }
+     ]
+    },
+    {
+     "item": "programs/pid_sim.omni",
+     "memberships": [
+      {
+       "contribution_nats": 0.0,
+       "generalization": "pack_mem",
+       "trit": 0
+      }
+     ],
+     "shared_mass": 70,
+     "shared_subtrees": [
+      {
+       "block_tokens_in_item": 70,
+       "hash": "e3dbf43c35c2fe8d59d3048633dbf64fdfa594b407c08bb6fb41d783c4f65301",
+       "name": "pid_output"
+      }
+     ]
+    },
+    {
+     "item": "mode63/mlp_tuned.omni",
+     "memberships": [
+      {
+       "contribution_nats": 0.0,
+       "generalization": "pack_mem",
+       "trit": 0
+      }
+     ],
+     "shared_mass": 56,
+     "shared_subtrees": [
+      {
+       "block_tokens_in_item": 56,
+       "hash": "d46fa12d3af8023b0dc3032e83f2a701e1b771346dcda7c09b6ff81713933c68",
+       "name": "neuron"
+      }
+     ]
+    },
+    {
+     "item": "programs/mlp.omni",
+     "memberships": [
+      {
+       "contribution_nats": 0.0,
+       "generalization": "pack_mem",
+       "trit": 0
+      }
+     ],
+     "shared_mass": 56,
+     "shared_subtrees": [
+      {
+       "block_tokens_in_item": 56,
+       "hash": "d46fa12d3af8023b0dc3032e83f2a701e1b771346dcda7c09b6ff81713933c68",
+       "name": "neuron"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "leg_e_zero_stored_filing_state": {
+  "diff_after_registration": [
+   "store/filing-parameters.json",
+   "store/filing.py",
+   "store/provenance.json",
+   "store/tests/test_filing.py"
+  ],
+  "diff_after_subset_of_allowed_with_registration": true,
+  "diff_before_registration": [
+   "store/filing-parameters.json",
+   "store/filing.py",
+   "store/tests/test_filing.py"
+  ],
+  "diff_subset_of_allowed": true,
+  "no_omni_modified": true,
+  "pass": true
+ },
+ "leg_f_no_regression": {
+  "dag_count_pass": true,
+  "dag_node_count_after_registration": 129,
+  "dag_nodes_before_registration": 126,
+  "dag_verify_after_registration": {
+   "pass": true,
+   "summary": "provenance verify: all 129 nodes verified, graph is a DAG"
+  },
+  "pass": true,
+  "registered_nodes_added_before_run_record": [
+   "filing-arrangement-parameters-v1",
+   "filing-index-2026-12-03",
+   "filing-membership-2026-12-03"
+  ],
+  "regression": {
+   "conflicts": {
+    "baseline": {
+     "cases": 64,
+     "conflicts_found": 0,
+     "returncodes": [
+      0,
+      0
+     ],
+     "runs_identical": true
+    },
+    "cases": 64,
+    "conflicts_found": 0,
+    "pass": true,
+    "returncodes": [
+     0,
+     0
+    ],
+    "runs_identical": true
+   },
+   "fact_conflicts": {
+    "baseline": {
+     "differing_keys": [],
+     "minted_basenames_identical": true,
+     "returncode": 0
+    },
+    "differing_keys": [],
+    "minted_basenames_identical": true,
+    "pass": true,
+    "returncode": 0
+   },
+   "golden_walk": {
+    "all_pass": true,
+    "pass": true
+   },
+   "pass": true,
+   "suites": {
+    "test_adjudicate": {
+     "baseline": {
+      "errors": [],
+      "failures": [],
+      "ran": 14
+     },
+     "errors": [],
+     "failures": [],
+     "pass": true,
+     "ran": 14,
+     "returncode": 0
+    },
+    "test_affect": {
+     "baseline": {
+      "errors": [],
+      "failures": [
+       "test_every_projection_in_dag_and_dag_verifies"
+      ],
+      "ran": 6
+     },
+     "errors": [],
+     "failures": [
+      "test_every_projection_in_dag_and_dag_verifies"
+     ],
+     "pass": true,
+     "ran": 6,
+     "returncode": 1
+    },
+    "test_consolidate": {
+     "baseline": {
+      "errors": [],
+      "failures": [],
+      "ran": 12
+     },
+     "errors": [],
+     "failures": [],
+     "pass": true,
+     "ran": 12,
+     "returncode": 0
+    },
+    "test_formation_traces": {
+     "baseline": {
+      "errors": [],
+      "failures": [
+       "test_scratch_dags_verify"
+      ],
+      "ran": 11
+     },
+     "errors": [],
+     "failures": [
+      "test_scratch_dags_verify"
+     ],
+     "pass": true,
+     "ran": 11,
+     "returncode": 1
+    },
+    "test_surprise": {
+     "baseline": {
+      "errors": [
+       "setUpClass"
+      ],
+      "failures": [],
+      "ran": 8
+     },
+     "errors": [
+      "setUpClass"
+     ],
+     "failures": [],
+     "pass": true,
+     "ran": 8,
+     "returncode": 1
+    },
+    "test_trust": {
+     "baseline": {
+      "errors": [],
+      "failures": [],
+      "ran": 16
+     },
+     "errors": [],
+     "failures": [],
+     "pass": true,
+     "ran": 16,
+     "returncode": 0
+    }
+   }
+  },
+  "scratch_branch_point_measured_at_freeze": 129,
+  "scratch_delta": 3,
+  "scratch_delta_pass": true,
+  "scratch_measured_after_registration": 132,
+  "scratch_measured_before_registration": 129
+ },
+ "parameters": "filing-arrangement-parameters-v1",
+ "tool": "store/filing.py",
+ "verdict": "GATE PASSED"
+}

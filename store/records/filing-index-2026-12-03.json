@@ -1,0 +1,753 @@
+{
+ "authoritative": false,
+ "date": "2026-12-03",
+ "derivation": "store/filing.py build_index over subtree_consolidate.scan_corpus; canonicalization subtree_consolidate.block_identity; subtree hash = sha256 of affect.canonical([name, params, ret, body_tokens])",
+ "derived": true,
+ "format": "omni-mind-filing-index/1",
+ "id": "filing-index-2026-12-03",
+ "inputs": {
+  "census": [
+   {
+    "blocks": 1,
+    "path": "mind/activate.omni",
+    "sha256": "51bd81f17ba09efe261bf6ba0d2b9305b1214d9cac74f845e63a38ca4c4ec9dd",
+    "tokens": 114
+   },
+   {
+    "blocks": 1,
+    "path": "mind/distill.omni",
+    "sha256": "df54c23b3e6b0cfa918346e9d94add0de892d20723302f203bf76b1f0b441351",
+    "tokens": 39
+   },
+   {
+    "blocks": 1,
+    "path": "mind/golden_activate.omni",
+    "sha256": "3a0ad45aa68e6a8eb65e178a25842901436594c8a9bcceabb74440ffcfa31b67",
+    "tokens": 54
+   },
+   {
+    "blocks": 1,
+    "path": "mind/golden_learn.omni",
+    "sha256": "0741553ffeae204f5656d18802d337383d91beb94d3faa6ab4f7097a09dfc4d1",
+    "tokens": 57
+   },
+   {
+    "blocks": 1,
+    "path": "mind/golden_ledger.omni",
+    "sha256": "be9ad4f3d24af988934799a37803ca1c4ee74726ea20d4a1f42c71443db1ba8b",
+    "tokens": 81
+   },
+   {
+    "blocks": 1,
+    "path": "mind/golden_walk.omni",
+    "sha256": "574d04a0670bf9d57dd49a968d0474ef78d05a0d69101e6c5163d2e9122bd412",
+    "tokens": 92
+   },
+   {
+    "blocks": 3,
+    "path": "mind/graph.omni",
+    "sha256": "5eaae395882f4aff325ec7719bc530390ac1706071ef24c21d23c7035ba200b4",
+    "tokens": 362
+   },
+   {
+    "blocks": 1,
+    "path": "mind/learn.omni",
+    "sha256": "56ccce03c786b6edd85e40ac5960efb7abadaf64f0aceab64fe9001876c446b7",
+    "tokens": 102
+   },
+   {
+    "blocks": 3,
+    "path": "mind/ledger.omni",
+    "sha256": "67e865544729bdf6818a0cc306f1b12b146eb87326d16b76b25b9de7c8ecce7e",
+    "tokens": 176
+   },
+   {
+    "blocks": 3,
+    "path": "mind/memory.omni",
+    "sha256": "ca3ce6677a84430140abdb1a659f09689a1f03ac15868b1decd26eb489b6abc6",
+    "tokens": 259
+   },
+   {
+    "blocks": 2,
+    "path": "mode63/mlp_tuned.omni",
+    "sha256": "f5e2cc59e57aaab0da92a41abcbb7e4e56d990b933cf11d9403d06aba22f0fde",
+    "tokens": 235
+   },
+   {
+    "blocks": 5,
+    "path": "programs/agent.omni",
+    "sha256": "e18f37e7004a2ed5066b03ba5a999d2a57cd7a45e3d014b96621828735177e95",
+    "tokens": 541
+   },
+   {
+    "blocks": 5,
+    "path": "programs/agent2.omni",
+    "sha256": "2ccadd95df86e134110f2bffb3f1499ef287128d85f856f785ab14248e9b2ecf",
+    "tokens": 594
+   },
+   {
+    "blocks": 1,
+    "path": "programs/arg_repro.omni",
+    "sha256": "6d5a9e13e538f708d9bc43408daf524ccba087df9233c514cf630993d13d1a79",
+    "tokens": 59
+   },
+   {
+    "blocks": 2,
+    "path": "programs/collatz.omni",
+    "sha256": "277ed359117c62194dc823aad52ce3f034b012acd9837405d36bf86dd85b0157",
+    "tokens": 223
+   },
+   {
+    "blocks": 1,
+    "path": "programs/mandelbrot.omni",
+    "sha256": "c783a32077fa221f225975a4b5ebff49698f974190f22d7e3bfb50d752a5294d",
+    "tokens": 247
+   },
+   {
+    "blocks": 2,
+    "path": "programs/mlp.omni",
+    "sha256": "c1f5dce05c151c1c14f4631a87772ae327ef5a6feaa841ef3dd468916ae36111",
+    "tokens": 252
+   },
+   {
+    "blocks": 1,
+    "path": "programs/perceptron.omni",
+    "sha256": "e69988bb0277d01cb92bc215ca640476405ec4761a740cf854a4e385e40c1d8d",
+    "tokens": 176
+   },
+   {
+    "blocks": 2,
+    "path": "programs/pid_sim.omni",
+    "sha256": "3f9ecd84b1d4d3025e27f5b8651a22d6d28964dfa966d830d220edf9c1ed1d2d",
+    "tokens": 304
+   },
+   {
+    "blocks": 1,
+    "path": "programs/running_stats.omni",
+    "sha256": "e1b7e2988ee899c39c7ba014081dfad7d131e8a5156670f8334daf1a2e5ffbbd",
+    "tokens": 141
+   },
+   {
+    "blocks": 1,
+    "path": "programs/thermostat.omni",
+    "sha256": "37d927f22d424afc0f222ef9b72092490176ccc1b749428641a2064d618589b8",
+    "tokens": 106
+   },
+   {
+    "blocks": 1,
+    "path": "programs/trit_pack.omni",
+    "sha256": "71526aec5f4a1103f78fa45c4c09f343fb6978728739bbfe5933d9619149a75e",
+    "tokens": 109
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_0.omni",
+    "sha256": "9377d41ccc39865453916d5cc259c018ed145e8163a0fd42de3b8b4fd386fee6",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_1.omni",
+    "sha256": "e90e8104a620510c80454fda21d0ae360ed00869ca68363c0f0c78d500fe8372",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_3.omni",
+    "sha256": "b91e0909e66a248e97c76c748b1f4eae0d5bc3a7335b00aae4789ce22a4c43d2",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_4.omni",
+    "sha256": "60149a9539495ae40c36d68387f1ed1e251930c8c7d318b16f502218d70104f2",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_5.omni",
+    "sha256": "0e4d238eadaed5d8483060e41853ec868ffe4ce1404617fbe456e14528bf22f7",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_6.omni",
+    "sha256": "ec846f44f75186956a69584639e38afb5a4904367fd2b4256860757aa7e3efce",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_7.omni",
+    "sha256": "a456a654243f0acd08e733bbc7689ec98431c7588e7c38709e35be92e8cda021",
+    "tokens": 55
+   },
+   {
+    "blocks": 1,
+    "path": "store/memories/mem_8.omni",
+    "sha256": "0b8493a0fb335501aa782d63b0810844c45397d7f77b8d11245a61174ec496f4",
+    "tokens": 55
+   }
+  ]
+ },
+ "parameters": "filing-arrangement-parameters-v1",
+ "subtrees": {
+  "09f0fff1fcb1bfbc8bef786f5eb50c544891b64c89724ddb2f1b5dbe5e17a582": {
+   "block_tokens_by_carrier": {
+    "programs/pid_sim.omni": 228
+   },
+   "body_token_count": 184,
+   "carriers": [
+    "programs/pid_sim.omni"
+   ],
+   "name": "main",
+   "params": "target: i64, start: i64, steps: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "157092416b7098ced4af9831ec63b7f8a6d8b8cb026346be910fccac8092595d": {
+   "block_tokens_by_carrier": {
+    "programs/perceptron.omni": 170
+   },
+   "body_token_count": 126,
+   "carriers": [
+    "programs/perceptron.omni"
+   ],
+   "name": "main",
+   "params": "x: i64, target: i64, w: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "187988aaaa8c477f5c19e7f7a3fed4307687312fdac34298699abacf50aabc81": {
+   "block_tokens_by_carrier": {
+    "programs/collatz.omni": 79
+   },
+   "body_token_count": 43,
+   "carriers": [
+    "programs/collatz.omni"
+   ],
+   "name": "collatz_step",
+   "params": "n: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "2651bd8c187c7aed9751d8d6d6936e41df91624bfdba2b3ac2ffc2f0b54b2056": {
+   "block_tokens_by_carrier": {
+    "mind/graph.omni": 153
+   },
+   "body_token_count": 113,
+   "carriers": [
+    "mind/graph.omni"
+   ],
+   "name": "edge_weight",
+   "params": "from: i64, to: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "27d36570de4939ed39318e34e58ed743cec22d09e65515de37c6b024eb10ddb4": {
+   "block_tokens_by_carrier": {
+    "mind/golden_ledger.omni": 69
+   },
+   "body_token_count": 29,
+   "carriers": [
+    "mind/golden_ledger.omni"
+   ],
+   "name": "main",
+   "params": "id: i64, decision: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "2cb9fb12c758203e5f04f1b379f0d41eb4c2849663604801e630689236980082": {
+   "block_tokens_by_carrier": {
+    "mind/ledger.omni": 79
+   },
+   "body_token_count": 39,
+   "carriers": [
+    "mind/ledger.omni"
+   ],
+   "name": "ledger_append",
+   "params": "state: i64, decision: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "338234208312ca474129c07d37c8cf5160351b9cd2eba5efe919571b57e40c6f": {
+   "block_tokens_by_carrier": {
+    "mind/learn.omni": 102
+   },
+   "body_token_count": 62,
+   "carriers": [
+    "mind/learn.omni"
+   ],
+   "name": "learn",
+   "params": "candidate: i64, evidence: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "35e56252b7ccc3a4364792d152624d056a5640f8f315397a275eeaf97ced7c45": {
+   "block_tokens_by_carrier": {
+    "programs/thermostat.omni": 100
+   },
+   "body_token_count": 60,
+   "carriers": [
+    "programs/thermostat.omni"
+   ],
+   "name": "main",
+   "params": "current: i64, target: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "383d43bb076f02cec985ee74a687ae04be25b1b876bd12800987a6a8925c1ee9": {
+   "block_tokens_by_carrier": {
+    "mind/golden_walk.omni": 80
+   },
+   "body_token_count": 40,
+   "carriers": [
+    "mind/golden_walk.omni"
+   ],
+   "name": "main",
+   "params": "start: i64, fuel: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "387a1d50a4964a80df45d2b30ae9ac421f7f362833588487878d99cb794931db": {
+   "block_tokens_by_carrier": {
+    "programs/mandelbrot.omni": 241
+   },
+   "body_token_count": 197,
+   "carriers": [
+    "programs/mandelbrot.omni"
+   ],
+   "name": "main",
+   "params": "re: i64, im: i64, max_iter: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "4f33c1031563b85aed7e60cfed9ef000f24e88862cf68abe3b648b44fd1c803d": {
+   "block_tokens_by_carrier": {
+    "mind/golden_learn.omni": 48
+   },
+   "body_token_count": 8,
+   "carriers": [
+    "mind/golden_learn.omni"
+   ],
+   "name": "main",
+   "params": "candidate: i64, evidence: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "57931d974292362f35ffaeec2b9c230dd37b8c1ad236212a1671291e27bd876e": {
+   "block_tokens_by_carrier": {
+    "programs/agent.omni": 83,
+    "programs/agent2.omni": 83
+   },
+   "body_token_count": 39,
+   "carriers": [
+    "programs/agent.omni",
+    "programs/agent2.omni"
+   ],
+   "name": "spread_of",
+   "params": "a: i64, b: i64, c: i64",
+   "ret": "i64",
+   "shared": true
+  },
+  "5ab5d24d9402eaac1925e3ca7a3f81c4e918c1d54b234c8adb77dece96f16293": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_5.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_5.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "70fd794a5591fc8f0808f205d4c7efec464517311eb74880b1e327b6fc05c213": {
+   "block_tokens_by_carrier": {
+    "mode63/mlp_tuned.omni": 173
+   },
+   "body_token_count": 129,
+   "carriers": [
+    "mode63/mlp_tuned.omni"
+   ],
+   "name": "main",
+   "params": "x0: i64, x1: i64, x2: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "77eaf8dd42b55344701a52842214e9a57e5b5e12ae958843396f2f254e1914a6": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_3.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_3.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "78f64ec45684fe83aab8dd65e77484473314cd200770f863ca9bf25c22da5a46": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_8.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_8.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "7a49add4bb2ea30167159d632f4f2352e9171ef157a289fbaf28cc272266969b": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_6.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_6.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "7c5cb96d74551b30b5d7b2694b6dc71322459e3bee56e5d0c1ff3b3a4fb1d4fa": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_0.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_0.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "8d588254fd63fd364db86f672a00ce276ba8c02c267574b00ae671cfd3ddd98f": {
+   "block_tokens_by_carrier": {
+    "mind/distill.omni": 39
+   },
+   "body_token_count": 3,
+   "carriers": [
+    "mind/distill.omni"
+   ],
+   "name": "distill",
+   "params": "id: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "936aef821d326bf85663e7b8ff87f4ac76692cf75439341af2f0a962b0d68000": {
+   "block_tokens_by_carrier": {
+    "programs/trit_pack.omni": 106
+   },
+   "body_token_count": 62,
+   "carriers": [
+    "programs/trit_pack.omni"
+   ],
+   "name": "main",
+   "params": "t0: i64, t1: i64, t2: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "93a245f28f2d2f0aad6c4efd7b8d5190fe863b9ed61e9a461066a456ea9539db": {
+   "block_tokens_by_carrier": {
+    "programs/running_stats.omni": 138
+   },
+   "body_token_count": 94,
+   "carriers": [
+    "programs/running_stats.omni"
+   ],
+   "name": "main",
+   "params": "a: i64, b: i64, c: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "97f91a23390e0b619dd85a63a999df8b34c2f1a4eed28ec1e8b3d1c0af652d8c": {
+   "block_tokens_by_carrier": {
+    "programs/mlp.omni": 190
+   },
+   "body_token_count": 146,
+   "carriers": [
+    "programs/mlp.omni"
+   ],
+   "name": "main",
+   "params": "x0: i64, x1: i64, x2: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "9d6f10ac86c03ed9d564e7f60ee7920a55a10582b1d95e961cc3fd5bbf5aaeb9": {
+   "block_tokens_by_carrier": {
+    "mind/golden_activate.omni": 42
+   },
+   "body_token_count": 6,
+   "carriers": [
+    "mind/golden_activate.omni"
+   ],
+   "name": "main",
+   "params": "cue: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "a4d6e7f1409ae1366ed71ad153b59ca2af534e6427ef1cbb97f7d3b329965537": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_1.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_1.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "af72ac281714a1ba5dbad27aa3138a8f08573671f16124c250012e078e4e8350": {
+   "block_tokens_by_carrier": {
+    "programs/agent.omni": 81
+   },
+   "body_token_count": 37,
+   "carriers": [
+    "programs/agent.omni"
+   ],
+   "name": "classify_score",
+   "params": "x0: i64, x1: i64, x2: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "b74781371d3d18e54affa0df45639e27ca2f09a85789b1e716f5084b350d7675": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_7.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_7.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "b964bd6d15e08fd00dd948736bdf97e1d67339b4723cd06384e78d8bdf71b317": {
+   "block_tokens_by_carrier": {
+    "programs/agent2.omni": 253
+   },
+   "body_token_count": 209,
+   "carriers": [
+    "programs/agent2.omni"
+   ],
+   "name": "main",
+   "params": "temp: i64, vib: i64, pres: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "bb11769fb18291a750b83739965497f960627f77347fde6303800cde19d520ef": {
+   "block_tokens_by_carrier": {
+    "mind/memory.omni": 90
+   },
+   "body_token_count": 54,
+   "carriers": [
+    "mind/memory.omni"
+   ],
+   "name": "mem_strength",
+   "params": "id: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "c76d9be9d0964d049ed762d57551e4da2b1680b061ea25aeffa1102fcfcd8edb": {
+   "block_tokens_by_carrier": {
+    "mind/memory.omni": 90
+   },
+   "body_token_count": 54,
+   "carriers": [
+    "mind/memory.omni"
+   ],
+   "name": "mem_value",
+   "params": "id: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "c9e19c229125adbecfd3498f967e93e199597d9588999c4f6282c9df48dbf0a6": {
+   "block_tokens_by_carrier": {
+    "store/memories/mem_4.omni": 55
+   },
+   "body_token_count": 19,
+   "carriers": [
+    "store/memories/mem_4.omni"
+   ],
+   "name": "main",
+   "params": "ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "caece46a20ba6c7c4fd9b3572edf023d9bd0164b17d9d6be4f37d40f7e0d57ab": {
+   "block_tokens_by_carrier": {
+    "mind/ledger.omni": 56
+   },
+   "body_token_count": 20,
+   "carriers": [
+    "mind/ledger.omni"
+   ],
+   "name": "ledger_last",
+   "params": "state: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "d3b3cb4a9d983b4141a0998ed782f17db429aae1576d07ecd341584f79ecbfe7": {
+   "block_tokens_by_carrier": {
+    "programs/collatz.omni": 138
+   },
+   "body_token_count": 98,
+   "carriers": [
+    "programs/collatz.omni"
+   ],
+   "name": "main",
+   "params": "n: i64, max_steps: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "d46fa12d3af8023b0dc3032e83f2a701e1b771346dcda7c09b6ff81713933c68": {
+   "block_tokens_by_carrier": {
+    "mode63/mlp_tuned.omni": 56,
+    "programs/agent.omni": 56,
+    "programs/agent2.omni": 56,
+    "programs/mlp.omni": 56
+   },
+   "body_token_count": 12,
+   "carriers": [
+    "mode63/mlp_tuned.omni",
+    "programs/agent.omni",
+    "programs/agent2.omni",
+    "programs/mlp.omni"
+   ],
+   "name": "neuron",
+   "params": "a: i64, b: i64, bias: i64",
+   "ret": "i64",
+   "shared": true
+  },
+  "d584ebe744d61617d894d81805d1d43ec94b5113f83b192c299a6f16852486bd": {
+   "block_tokens_by_carrier": {
+    "mind/graph.omni": 92
+   },
+   "body_token_count": 52,
+   "carriers": [
+    "mind/graph.omni"
+   ],
+   "name": "walk",
+   "params": "start: i64, fuel: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "e018e318d54516dfc72e352df6d9bd180f9de78299135444288b9acd74b599a0": {
+   "block_tokens_by_carrier": {
+    "mind/ledger.omni": 41
+   },
+   "body_token_count": 5,
+   "carriers": [
+    "mind/ledger.omni"
+   ],
+   "name": "ledger_count",
+   "params": "state: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "e3a749385aaac88762d94a3a1ebe968d137979c28a6374752ec7c27dce3b3ba0": {
+   "block_tokens_by_carrier": {
+    "mind/graph.omni": 117
+   },
+   "body_token_count": 81,
+   "carriers": [
+    "mind/graph.omni"
+   ],
+   "name": "walk_next",
+   "params": "current: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "e3dbf43c35c2fe8d59d3048633dbf64fdfa594b407c08bb6fb41d783c4f65301": {
+   "block_tokens_by_carrier": {
+    "programs/agent.omni": 70,
+    "programs/agent2.omni": 70,
+    "programs/pid_sim.omni": 70
+   },
+   "body_token_count": 26,
+   "carriers": [
+    "programs/agent.omni",
+    "programs/agent2.omni",
+    "programs/pid_sim.omni"
+   ],
+   "name": "pid_output",
+   "params": "err: i64, prev_err: i64, integ: i64",
+   "ret": "i64",
+   "shared": true
+  },
+  "e55ce08be8fa680af6ad034a3ccbfa5e7e98f969f4c027b06b00aebbd3804aa3": {
+   "block_tokens_by_carrier": {
+    "programs/arg_repro.omni": 59
+   },
+   "body_token_count": 7,
+   "carriers": [
+    "programs/arg_repro.omni"
+   ],
+   "name": "main",
+   "params": "a: i64, b: i64, c: i64, d: i64, e: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "e9952e8e3369143264a1cfa220e3ef22f5f33846c0bfabc5b75649611557ae00": {
+   "block_tokens_by_carrier": {
+    "programs/agent.omni": 245
+   },
+   "body_token_count": 201,
+   "carriers": [
+    "programs/agent.omni"
+   ],
+   "name": "main",
+   "params": "temp: i64, vib: i64, pres: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "ef71fcb9241da42cef17a40b47c4d49c63e4c532c6becf4b956edb19c679f099": {
+   "block_tokens_by_carrier": {
+    "programs/agent2.omni": 126
+   },
+   "body_token_count": 82,
+   "carriers": [
+    "programs/agent2.omni"
+   ],
+   "name": "classify_score",
+   "params": "x0: i64, x1: i64, x2: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "f1b885756f2a5c751d5d1b6417418772602647893186e85902e923c8cc8f1934": {
+   "block_tokens_by_carrier": {
+    "mind/memory.omni": 79
+   },
+   "body_token_count": 39,
+   "carriers": [
+    "mind/memory.omni"
+   ],
+   "name": "mem_activate",
+   "params": "id: i64, ctx: i64",
+   "ret": "i64",
+   "shared": false
+  },
+  "f571862ce8770b78722eb9c2c082dd2d199ba81dfe8f14c413f6e975baa33512": {
+   "block_tokens_by_carrier": {
+    "mind/activate.omni": 114
+   },
+   "body_token_count": 78,
+   "carriers": [
+    "mind/activate.omni"
+   ],
+   "name": "activate",
+   "params": "cue: i64",
+   "ret": "i64",
+   "shared": false
+  }
+ }
+}
