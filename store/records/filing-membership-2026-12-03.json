@@ -1,0 +1,323 @@
+{
+ "crosscheck": {
+  "abstraction_tokens": 59,
+  "float_residue_nats": 7.958078640513122e-13,
+  "net_nats_token_domain": 55.451774444795625,
+  "net_tokens": 5,
+  "record_delta_mdl_nats": 55.451774444794864,
+  "sum_contribution_nats": 709.782712893384,
+  "sum_contribution_tokens": 64
+ },
+ "date": "2026-12-03",
+ "entries": [
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/activate.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/distill.omni",
+   "reason": "not a single-main program; the pack_mem LGG does not apply",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/golden_activate.omni",
+   "reason": "not an instance of the pack_mem LGG",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/golden_learn.omni",
+   "reason": "not an instance of the pack_mem LGG",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/golden_ledger.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/golden_walk.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/graph.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/learn.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/ledger.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mind/memory.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "mode63/mlp_tuned.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/agent.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/agent2.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/arg_repro.omni",
+   "reason": "not an instance of the pack_mem LGG",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/collatz.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/mandelbrot.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/mlp.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/perceptron.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/pid_sim.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/running_stats.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/thermostat.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 0.0,
+   "contribution_tokens": 0,
+   "generalization": "pack_mem",
+   "instance": false,
+   "item": "programs/trit_pack.omni",
+   "reason": "outside the distill parser subset (ValueError)",
+   "trit": 0
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_0.omni",
+   "reason": null,
+   "substitution": {
+    "value": "42"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_1.omni",
+   "reason": null,
+   "substitution": {
+    "value": "99"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_3.omni",
+   "reason": null,
+   "substitution": {
+    "value": "7"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_4.omni",
+   "reason": null,
+   "substitution": {
+    "value": "50"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_5.omni",
+   "reason": null,
+   "substitution": {
+    "value": "10"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_6.omni",
+   "reason": null,
+   "substitution": {
+    "value": "20"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_7.omni",
+   "reason": null,
+   "substitution": {
+    "value": "30"
+   },
+   "trit": 1
+  },
+  {
+   "contribution_nats": 88.722839111673,
+   "contribution_tokens": 8,
+   "generalization": "pack_mem",
+   "instance": true,
+   "item": "store/memories/mem_8.omni",
+   "reason": null,
+   "substitution": {
+    "value": "40"
+   },
+   "trit": 1
+  }
+ ],
+ "format": "omni-mind-filing-membership/1",
+ "generalization": {
+  "dag_node": "distill-run-2026-12-03-grown",
+  "delta_mdl_nats": 55.451774444794864,
+  "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+  "lgg_matches_record": true,
+  "lgg_rebuilt_from_current_files": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+  "name": "pack_mem",
+  "record": "store/distill-run-2026-12-03-grown.json",
+  "snapshot_reverified": true,
+  "verdict": 1
+ },
+ "id": "filing-membership-2026-12-03",
+ "index": "filing-index-2026-12-03",
+ "parameters": "filing-arrangement-parameters-v1"
+}

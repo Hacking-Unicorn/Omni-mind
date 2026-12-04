@@ -2315,6 +2315,78 @@
    "verdict": {
     "reading": "see record"
    }
+  },
+  {
+   "id": "filing-arrangement-parameters-v1",
+   "kind": "filing-parameters",
+   "artifact": {
+    "file": "store/filing-parameters.json"
+   },
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "filing-arrangement-increment",
+    "tool": "store/filing.py"
+   },
+   "note": "Filing by arrangement, v1: census rule, canonicalization (subtree block identity, reused from the subtree machinery), the derived structure index, membership by compression (per-instance delta-MDL under adopted generalizations), the evidence-carrying query, and the six-leg gate. Design parameters; not measurements.",
+   "sha256": "422ab2c84045fd56750a9f507704039844763e555877e4b586950e95b40498bb"
+  },
+  {
+   "id": "filing-index-2026-12-03",
+   "kind": "filing-index",
+   "artifact": {
+    "file": "store/records/filing-index-2026-12-03.json"
+   },
+   "parents": [
+    "filing-arrangement-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "filing-arrangement-run-2026-12-03",
+    "tool": "store/filing.py"
+   },
+   "note": "DERIVED artifact \u2014 the inverted structure index (subtree content hash -> carriers), reproducible from the store alone; gate leg a deletes and re-derives it byte-identically. Not authoritative filing state.",
+   "sha256": "e09d8925c6b4e962b98797f15c6ffebf5d6b9189e92e1c0953bd2ecc896dc39b"
+  },
+  {
+   "id": "filing-membership-2026-12-03",
+   "kind": "filing-membership",
+   "artifact": {
+    "file": "store/records/filing-membership-2026-12-03.json"
+   },
+   "parents": [
+    "filing-arrangement-parameters-v1",
+    "filing-index-2026-12-03",
+    "distill-run-2026-12-03-grown"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "filing-arrangement-run-2026-12-03",
+    "tool": "store/filing.py"
+   },
+   "note": "Membership by compression: every census citizen's filing under pack_mem, the store's one adopted generalization \u2014 the 8 memories at +88.722839111673 nats each (instance-hood re-verified), every non-member at exactly 0.0 (trit 0) with its reason.",
+   "sha256": "c62bc975176627d19b74dcd981c4a65ea4aada70cbceb7f5a5bc337181bb3b17"
+  },
+  {
+   "id": "filing-arrangement-run-2026-12-03",
+   "kind": "filing-run-record",
+   "artifact": {
+    "file": "store/records/filing-arrangement-run-2026-12-03.json"
+   },
+   "parents": [
+    "filing-arrangement-parameters-v1",
+    "filing-index-2026-12-03",
+    "filing-membership-2026-12-03"
+   ],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "filing-arrangement-run-2026-12-03",
+    "tool": "store/filing.py"
+   },
+   "sha256": "28a0e43b27d1e486a0560b77d34e80a7a945c657ad002a32963195e1c6f53467",
+   "verdict": {
+    "reading": "see record"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
