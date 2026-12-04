@@ -377,6 +377,77 @@ identically — full records, eval logs included — on seeds 1,
 9, 16 and holdout seed 48, and each frozen flag reproduces its
 stored record.
 
+## Searcher adoption — population v10 (2026-12-03)
+
+**Adopted.** The tuner's standing searcher in this tree is
+now **population v10** — `mode63/population_v10.py`,
+`run_v10_general` with `keying="keyed"`, `scope="scoped"`.
+Its composition: population v5 entire (above), plus the
+champion-profile key (v8's design: at the end of a
+completed generation with ≥ 5 generations of error-tier
+stagnation, probe the attempt best — closest miss
+cm ≤ −5 or confidence < 1.85 reads INVERT) with v9's
+key-as-restart treatment (a firing read ends the attempt
+and deals a fresh attempt under the latched direction
+from its warm sort, under the restart machinery's budget
+guard, the run's budget never reset) — and v10's one
+change: **the key's deep-miss leg (cm ≤ −5) fires only
+when the champion's error count is ≥ 2**. At 1 error the
+leg never fires; v9's records showed its 1-error firings
+were 8/8 false positives (all on mlp; seed 30's was
+fatal), while its genuine evidence base is QUAD's
+fat-basin champions at 2–7 errors. The thin leg — the
+key's entire productive output on the SUM tasks — is
+untouched.
+
+**Measured record** (simulation; full record in
+`~/workspace/omni-mind-population-v10-results-2026-12-03.md`;
+records in `population-v10-run-2026-12-03/`): **mlp
+30/30** (10,968 evals — v5's total exactly; the 8 runs v9
+keyed reproduce v5's stored records bit-for-bit, the
+other 22 reproduce v9's), **SUM24 27/30** (7,120 evals —
+the family's best and cheapest), **SUM14 23/30** (12,176
+evals — the family's best, above the 22/30 reference).
+Pass totals across the search-served tasks read v5 70/90
+on these suites' shared accounting (mlp 30, SUM24 23,
+SUM14 17 by the v5 port), v7 65/90, v8 71/90, v9 79/90,
+**v10 80/90** — and v10 is the first family member to
+hold mlp's 30/30 hard bar while keeping the key's SUM
+gains. Every suite matched the pre-registered prediction
+exactly (mlp 30/30, SUM24 27/30, SUM14 23/30, QUAD 0/30
+and 0/30); fidelity was two-layer (key-off reproduces the
+stored v5 records on v9's 12 spot controls; scope-off
+reproduces v9's keyed records bit-for-bit on 8 spot
+controls covering every firing type).
+
+**The QUAD exclusion, stated on its face.** QUAD
+(mlp7 and mlp2l) was run in full under v10 — **0/30 and
+0/30**, records bit-identical to v9's — and is **not** an
+adoption bar for this searcher, by the decision recorded
+before v10 was built (Nova's call under Caleb's
+delegation, 2026-12-03; see the results file §0).
+QUAD-class tasks are assigned to the **construction
+channel**: verified construction witnesses for both
+topologies stand adopted in the store, and v9's seed-1
+controlled comparison proved v7's lone search conversion
+of QUAD (mlp7 1/30) to be a property of one unkeyed
+trajectory — first warm draw, standard σ, inversion held
+from generation 0 — that no online key can deal.
+Identification on QUAD was never the gap (v10 deals 26/30
+and 25/30 of its QUAD runs inverted, as v9 did); the
+search channel does not serve this task class, and this
+adoption does not pretend otherwise.
+
+**What stays reachable.** Population v5 remains adopted
+in `population.py` (the note above stands; this v10
+adoption lives in this tree's `population_v10.py` and
+does not rewire `population.py`), and the (1+1) baseline
+in `tuner.py` remains byte-identical. v7, v8 and v9 stand
+in their files and branches as REJECTED candidates with
+their full records; v10 with `scope="unscoped"`
+reproduces v9 bit-for-bit, and with `keying="v5"` it
+reproduces v5.
+
 ## Next steps
 
 - Phase 3 — `distill` for real (Stitch anti-unification + ΔMDL / soundness admission gate).
