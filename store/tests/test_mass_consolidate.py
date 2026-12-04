@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""The mass-consolidation gate as unittests (2026-12-03).
+
+Legs 1-5 of the pre-registered gate (store/mass-consolidate-
+parameters.json) against the real repo corpus and a copied DAG;
+leg 6's mechanics (registration) are exercised on the copy;
+leg 7 (no regression) is measured by the gate run against the
+recorded baseline the module carries. The one variable under
+test is the ordering key: per-instance distill savings,
+descending.
+Run: python3 store/tests/test_mass_consolidate.py
+"""
+
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+STORE_DIR = Path(__file__).resolve().parent.parent
+REPO = STORE_DIR.parent
+sys.path.insert(0, str(STORE_DIR))
+
+import distill  # noqa: E402
+import mass_consolidate as mc  # noqa: E402
+import subtree_consolidate as sc  # noqa: E402
+
+EXPECTED_SAVINGS = {"mode63/mlp_tuned.omni": 53,
+                    "programs/agent.omni": 203,
+                    "programs/agent2.omni": 203,
+                    "programs/mlp.omni": 53,
+                    "programs/pid_sim.omni": 70}
+EXPECTED_MASS = ["programs/agent.omni", "programs/agent2.omni",
+                 "programs/pid_sim.omni", "programs/mlp.omni",
+                 "mode63/mlp_tuned.omni"]
+EXPECTED_SCHEDULED = ["programs/agent2.omni", "programs/mlp.omni",
+                      "programs/pid_sim.omni", "programs/agent.omni",
+                      "mode63/mlp_tuned.omni"]
+EXPECTED_CONTROL = ["programs/agent.omni", "programs/agent2.omni",
+                    "programs/mlp.omni", "programs/pid_sim.omni",
+                    "mode63/mlp_tuned.omni"]
+FROZEN_SCHEDULED = [0.0, 554.5177444479563, 1297.5715220082177,
+                    3515.6424998000425, 4103.431308914876]
+FROZEN_CONTROL = [0.0, 2151.52884845807, 2739.317657572904,
+                  3515.6424998000425, 4103.431308914876]
+FROZEN_FINAL = 4103.431308914876
+
+
+class TestFrozenSavingsAndOrders(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scan = sc.scan_corpus()
+        cls.defs = sc.std_definitions(distill.Omnic())
+        cls.savings, cls.entries, cls.insertion, _g, cls.orders = \
+            mc.build_all_orders(cls.scan, cls.defs)
+
+    def test_leg1_savings_reproduce_frozen_table(self):
+        got = {r["member"]: r["saving"] for r in self.savings}
+        self.assertEqual(got, EXPECTED_SAVINGS)
+        self.assertEqual(got, mc.FROZEN_SAVINGS)
+
+    def test_mass_order_is_savings_descending(self):
+        self.assertEqual(self.orders["mass"], EXPECTED_MASS)
+        sav = {r["member"]: r["saving"] for r in self.savings}
+        keys = [sav[m] for m in self.orders["mass"]]
+        self.assertEqual(keys, sorted(keys, reverse=True))
+
+    def test_prior_orders_reproduce(self):
+        self.assertEqual(self.orders["scheduled"],
+                         EXPECTED_SCHEDULED)
+        self.assertEqual(self.orders["control"], EXPECTED_CONTROL)
+        self.assertEqual(self.insertion, EXPECTED_CONTROL)
+
+
+class TestPipeline(unittest.TestCase):
+    """Legs 2-5 over two full pipelines sharing one work root
+    (Increment 5's determinism discipline)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="mass-test-", dir=REPO)
+        cls.work = Path(cls.tmp) / "work"
+        cls.pipe_a = mc.run_pipeline(cls.work)
+        for p in cls.work.iterdir():
+            if p.is_dir():
+                shutil.rmtree(p)
+            else:
+                p.unlink()
+        cls.pipe_b = mc.run_pipeline(cls.work)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def deltas(self, pipe, label):
+        return [s["delta_mdl_nats"] for s in pipe["trajectories"]
+                [label]]
+
+    def test_every_step_sound(self):
+        for label in mc.LABELS:
+            for s in self.pipe_a["trajectories"][label]:
+                self.assertTrue(s["soundness_all_pass"],
+                                f"{label} k={s['k']}")
+
+    def test_leg2_prior_trajectories_reproduce_frozen(self):
+        self.assertEqual(self.deltas(self.pipe_a, "scheduled"),
+                         FROZEN_SCHEDULED)
+        self.assertEqual(self.deltas(self.pipe_a, "control"),
+                         FROZEN_CONTROL)
+
+    def test_leg3_adoption_point_and_k2(self):
+        adopt = {lab: mc.adoption_point(self.pipe_a["trajectories"]
+                                        [lab])
+                 for lab in mc.LABELS}
+        self.assertEqual(adopt["mass"], 2)
+        self.assertLessEqual(adopt["mass"], adopt["scheduled"])
+        self.assertLessEqual(adopt["mass"], adopt["control"])
+        k2 = {lab: self.deltas(self.pipe_a, lab)[1]
+              for lab in mc.LABELS}
+        self.assertGreaterEqual(k2["mass"], k2["scheduled"])
+        self.assertGreaterEqual(k2["mass"], k2["control"])
+
+    def test_leg4_full_corpus_fidelity(self):
+        finals = {lab: self.pipe_a["trajectories"][lab][-1]
+                  for lab in mc.LABELS}
+        self.assertEqual(
+            len({f["delta_mdl_nats"] for f in finals.values()}), 1)
+        for f in finals.values():
+            self.assertEqual(f["delta_mdl_nats"], FROZEN_FINAL)
+            self.assertEqual(f["verdict"], 1)
+
+    def test_leg5_determinism(self):
+        self.assertEqual(mc.canonical_core(self.pipe_a),
+                         mc.canonical_core(self.pipe_b))
+        ha = [s["record_sha256"] for lab in mc.LABELS
+              for s in self.pipe_a["trajectories"][lab]]
+        hb = [s["record_sha256"] for lab in mc.LABELS
+              for s in self.pipe_b["trajectories"][lab]]
+        self.assertEqual(ha, hb)
+
+    def test_mass_trajectory_shape(self):
+        # mass front-loads the agents: its k=2 set is the
+        # control's k=2 set, so the k=2 values coincide; the
+        # orders separate from k=3 (pid_sim before mlp).
+        m = self.deltas(self.pipe_a, "mass")
+        c = self.deltas(self.pipe_a, "control")
+        s = self.deltas(self.pipe_a, "scheduled")
+        self.assertEqual(m[1], c[1])
+        self.assertGreater(m[1], s[1])
+        self.assertNotEqual(m, c)
+        self.assertNotEqual(m, s)
+
+
+class TestRegistrationCopiedDag(unittest.TestCase):
+    def test_leg6_mechanics_on_a_copy(self):
+        tmp = Path(tempfile.mkdtemp(prefix="mass-dag-", dir=REPO))
+        try:
+            dag_copy = tmp / "provenance.json"
+            shutil.copy(mc.DAG_FILE, dag_copy)
+            before = len(json.loads(dag_copy.read_text())
+                         ["artifacts"])
+            schedule = tmp / "schedule.json"
+            schedule.write_text(json.dumps(
+                {"orders": {"mass": EXPECTED_MASS}}) + "\n")
+            step_files = {}
+            trajectories = {lab: [] for lab in mc.LABELS}
+            for label in mc.LABELS:
+                for k in range(1, 6):
+                    f = tmp / f"{label}-k{k}.json"
+                    f.write_text(json.dumps(
+                        {"k": k, "prefix": [], "delta_mdl_nats": 0.0,
+                         "soundness_all_pass": True,
+                         "verdict": -1}) + "\n")
+                    step_files[(label, k)] = f
+                    trajectories[label].append(
+                        {"k": k, "prefix": [],
+                         "delta_mdl_nats": 0.0,
+                         "soundness_all_pass": True,
+                         "verdict": -1})
+            added = mc.register_nodes(
+                {"orders": {"mass": EXPECTED_MASS}},
+                trajectories, schedule, step_files,
+                dag_path=dag_copy)
+            # params + schedule + 15 steps
+            self.assertEqual(len(added), 17)
+            dag = json.loads(dag_copy.read_text())
+            self.assertEqual(len(dag["artifacts"]), before + 17)
+            ids = [a["id"] for a in dag["artifacts"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            for a in dag["artifacts"]:
+                if a["id"] in added:
+                    art = Path(a["artifact"]["file"])
+                    if not art.is_absolute():
+                        art = REPO / art
+                    self.assertEqual(
+                        a["sha256"],
+                        mc.sha256(art.read_bytes()), a["id"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
