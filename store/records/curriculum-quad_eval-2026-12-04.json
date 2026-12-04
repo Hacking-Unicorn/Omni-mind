@@ -1,0 +1,40 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 7,
+ "lesson_title": "quadratic evaluation",
+ "program": "quad_eval",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/quad_eval.omni",
+ "source_sha256": "bb787e3b10984565699c3bcda0ff1267a56e07e00090a01a059669cc4fd8e656",
+ "golden_file": "store/curriculum/quad_eval.goldens.json",
+ "golden_cases": 13,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 144 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 67,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 13,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

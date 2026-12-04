@@ -2738,6 +2738,54 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/records/curriculum-quad_eval-2026-12-04.json"
+   },
+   "id": "curriculum-quad_eval-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-numerics-batch-1"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "d17fe904e860d7a537480a19eb9d036ecf99a97aa1584df73d6b6e2052fe7a6a",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 13,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/curriculum/quad_eval.omni"
+   },
+   "id": "lesson-quad_eval",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-quad_eval-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "curriculum-numerics-batch-1",
+    "tool": "store/curriculum.py"
+   },
+   "sha256": "bb787e3b10984565699c3bcda0ff1267a56e07e00090a01a059669cc4fd8e656",
+   "lesson": {
+    "batch": "curriculum/numerics-batch-1",
+    "lesson": 7,
+    "title": "quadratic evaluation",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"
