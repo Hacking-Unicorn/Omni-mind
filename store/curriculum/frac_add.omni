@@ -36,8 +36,13 @@ include "std/trit.omni";
 #[cap(AI)]
 #[step_budget(100000)]
 #[mem_budget(8192)]
-fn gcd2(x: i64, y: i64) -> i64 {
-    // Euclid on non-negative operands (see gcd.omni).
+fn gcd2(px: i64, py: i64) -> i64 {
+    // Euclid on non-negative operands (see gcd.omni). The
+    // parameters are copied to let-bound locals first: the M3
+    // frontend rejects reassignment of parameters inside a
+    // while body (M3_CODE_8; frac_norm attempt 1, recorded).
+    let x: i64 = px;
+    let y: i64 = py;
     while 0 < y {
         let t: i64 = x % y;
         x = y;

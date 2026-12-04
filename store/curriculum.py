@@ -475,12 +475,22 @@ def adopt(prog, omnic):
     dag_before = dag_path.read_bytes()
     dag = json.loads(dag_before)
     ids = {a["id"] for a in dag["artifacts"]}
-    rec_id = f"curriculum-{prog}-record"
     lesson_id = f"lesson-{prog}"
-    if rec_id in ids or lesson_id in ids:
-        record["verdict"] = "ABORT: already registered"
+    if lesson_id in ids:
+        record["verdict"] = "ABORT: already adopted"
         print(json.dumps(record, indent=1))
         return 2
+    # Attempts are numbered and every attempt is registered
+    # (frac_norm's attempt 1 is the precedent: a rejected attempt
+    # stays on the record; a retry is a new record node, never an
+    # overwrite).
+    base_rec_id = f"curriculum-{prog}-record"
+    attempt = 1
+    rec_id = base_rec_id
+    while rec_id in ids:
+        attempt += 1
+        rec_id = f"{base_rec_id}-a{attempt}"
+    record["attempt"] = attempt
 
     comp = omnic.compile(src, Path(f"/tmp/curr-{prog}-{os.getpid()}.omni_bc"))
     record["leg_compile"] = comp
