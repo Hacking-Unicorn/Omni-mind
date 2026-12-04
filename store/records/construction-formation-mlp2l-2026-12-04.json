@@ -1,0 +1,221 @@
+{
+ "tool": "store/construct.py",
+ "date": "2026-12-04",
+ "kind": "construction-adoption-formation",
+ "discovery_channel": "construction",
+ "registration_basis": "(a) derivation recorded; (b) 0 errors on QUAD on the three sound routes, defective route == sim(x3:=0); (c) formation discipline",
+ "candidate": {
+  "arch": "mlp2l",
+  "theta": [
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   -14,
+   0,
+   0,
+   0,
+   -1
+  ],
+  "program_file": "programs/mlp2l.omni",
+  "sha256": "5ec646c49237fc16e434b3a5b67a48cc96de0e281ab3f43f2864474db713303d",
+  "source": "// ==============================================================================\n// MLP2L \u2014 a two-hidden-layer neural network in Pure Omni (neuron growth)\n// ==============================================================================\n//\n// A deeper perceptron over FOUR sensor inputs, in the same program\n// idiom as programs/mlp.omni (the adopted 3-neuron network): the\n// same 2-input ReLU `neuron` helper serves both layers \u2014 the second\n// layer's neurons take first-layer activations as their inputs.\n//\n//   main(x0, x1, x2, x3) -> (y + 1) * 200 + (score + 50)\n//\n//   x0..x3 : four sensor readings, each clamped to [-10, 10].\n//   y      : the classification, +1 = fault, -1 = healthy\n//            (0 = borderline).\n//   score  : the raw evidence, clamped to [-50, 50] for the packing.\n//\n// The network:\n//   Layer 1 (six pair detectors, lexicographic, as in mlp7):\n//     h01 = ReLU(x0 + x1 + b0)    h02 = ReLU(x0 + x2 + b1)\n//     h03 = ReLU(x0 + x3 + b2)    h12 = ReLU(x1 + x2 + b3)\n//     h13 = ReLU(x1 + x3 + b4)    h23 = ReLU(x2 + x3 + b5)\n//   Layer 2 (three conjunction detectors over opposite pairings):\n//     g0 = ReLU(h01 + h23 + c0)\n//     g1 = ReLU(h02 + h13 + c1)\n//     g2 = ReLU(h03 + h12 + c2)\n//   score = g0 + g1 + g2 + t\n//   y = sign(score)\n//\n// Each layer-2 neuron sums the two pair detectors that share no\n// sensor \u2014 a conjunction of two disjoint regional evidences.\n// Theta order: (b0, b1, b2, b3, b4, b5, c0, c1, c2, t). The\n// layer-2 biases range wider than the layer-1 biases': a layer-2\n// input sum ranges over [0, 40] where a pair sum ranges over\n// [0, 20], and the tuner bounds declare exactly that.\n//\n// ADOPTED 2026-12-04 by CONSTRUCTION \u2014 discovery channel:\n// construction (store/construct.py), NOT the standing\n// tuner. The v5 tuner's registered gate rejected this\n// architecture (best 3 error(s) in 30 seeds;\n// omni-mind-neuron-growth-results-2026-12-03.md). The\n// theta below was derived by hand (full derivation in\n// the formation record) and verified at 0 errors on all\n// 96 QUAD cases on the three sound omnic routes; on the\n// defective default `run` route its outputs match the\n// simulation with x3 := 0 exactly (the isolated argument\n// defect, neuron-growth report SS1.7). Formation record:\n// store/records/construction-formation-mlp2l-2026-12-04.json; provenance node\n// mlp2l-construction-adoption.\n//\n// Derivation, in brief: layer 1 is six pair hinges at\n// -14 (hot-pair detectors, as in mlp7); layer 2's biases\n// are 0, so the conjunction layer sums the six pair\n// hinges losslessly \u2014 each pair counted exactly once \u2014\n// and threshold -1 splits any hot pair's evidence\n// (score >= +1) from every negative (exactly -1).\n//\n// Examples at the adopted theta (omnic run mlp2l.omni <x0..x3>):\n//   main(10, 10, 10, 10) -> 485  (fault, score 35)\n//   main(0, 0, 0, 0) -> 49  (healthy, score -1)\n//   main(10, 0, 0, 0) -> 49  (one high, healthy, score -1)\n//   main(5, 5, 5, 5) -> 49  (middling, healthy, score -1)\n//   main(8, 8, 8, 8) -> 461  (fault, score 11)\n// ==============================================================================\n\ninclude \"std/math.omni\";\ninclude \"std/trit.omni\";\n\n#[strict]\n#[cap(AI)]\n#[step_budget(48000)]\n#[mem_budget(8192)]\nfn neuron(a: i64, b: i64, bias: i64) -> i64 {\n    // One ReLU neuron: ReLU(a + b + bias). ReLU is imax(0, x).\n    return imax(a + b + bias, 0);\n}\n\n#[strict]\n#[cap(AI)]\n#[step_budget(48000)]\n#[mem_budget(8192)]\nfn main(x0: i64, x1: i64, x2: i64, x3: i64) -> i64 {\n    let a0: i64 = std_clamp(x0, -10, 10);\n    let a1: i64 = std_clamp(x1, -10, 10);\n    let a2: i64 = std_clamp(x2, -10, 10);\n    let a3: i64 = std_clamp(x3, -10, 10);\n    // Hidden layer 1: six ReLU pair detectors.\n    let h01: i64 = neuron(a0, a1, -14);\n    let h02: i64 = neuron(a0, a2, -14);\n    let h03: i64 = neuron(a0, a3, -14);\n    let h12: i64 = neuron(a1, a2, -14);\n    let h13: i64 = neuron(a1, a3, -14);\n    let h23: i64 = neuron(a2, a3, -14);\n    // Hidden layer 2: conjunctions of opposite pair detectors.\n    let g0: i64 = neuron(h01, h23, 0);\n    let g1: i64 = neuron(h02, h13, 0);\n    let g2: i64 = neuron(h03, h12, 0);\n    // Output: combined evidence vs. a threshold, then the sign.\n    let score: i64 = g0 + g1 + g2 + (-1);\n    let y: trit = egate(score);\n    // Pack the classification and the raw score into one i64.\n    let s: i64 = std_clamp(score, -50, 50);\n    return (y + 1) * 200 + (s + 50);\n}\n"
+ },
+ "derivation": "Lossless conjunction. (1) Layer 1 is the same six pair hinges at bias -14 as mlp7: hot-pair detectors paying (sum - 14) >= 2 on a genuine hot pair, 0 otherwise (the pair-sum >= 15 iff both >= 8 fact, verified over the case set). (2) Layer 2's biases are 0, and hinge outputs are non-negative, so each conjunction neuron passes its input sum through unchanged: g0 = h01 + h23, g1 = h02 + h13, g2 = h03 + h12. The three conjunctions partition the six pairs \u2014 each pair is counted exactly once \u2014 so the score is the total pair evidence plus t = -1, with no global hinge needed: the second layer is a lossless summer, not an approximation. (3) Any fault input has a hot pair, so score >= 2 - 1 = +1; every negative has none, so score = -1. Min signed score +1 over the 96 cases (margin 153).",
+ "derivation_receipts": {
+  "errors": 0,
+  "margin": 153,
+  "min_signed_score": 1,
+  "min_positive_score": 1,
+  "max_negative_score": -1
+ },
+ "surprise_gate_record": {
+  "role": "recorded, per the registration: the surprise score and the construction provenance are the gate's contribution on this channel; the adoption basis is the construction registration, not the gate's FORM/NO-FORM decision",
+  "decision_record": {
+   "format": "omni-mind-surprise-decision/1",
+   "date": "2026-12-03",
+   "candidate": {
+    "key": "mlp2l",
+    "name": "mlp2l QUAD witness (construction)",
+    "value": null
+   },
+   "family_model": {
+    "lgg_body": "(value + 100) * 10 + (1 + 1) + ctx * 0",
+    "adopt_record": "store/distill-run-2026-12-03-grown.json",
+    "adopt_record_sha256": "7a232505c230bcc8b05407af41599bf8d5fba2ddba6fcf0dd063f4cb80dd0adc",
+    "observed_values": [
+     7,
+     10,
+     20,
+     30,
+     40,
+     42,
+     50,
+     99
+    ],
+    "range": [
+     7,
+     99
+    ]
+   },
+   "score": {
+    "source_sha256": "5ec646c49237fc16e434b3a5b67a48cc96de0e281ab3f43f2864474db713303d",
+    "parse_error": "parser: expected 'return', got 'let'",
+    "shape_error": 1.0,
+    "value_error": 1.0,
+    "behavior_error": 1.0,
+    "score": 1.0
+   },
+   "affect": {
+    "impulse": 1.0,
+    "applied": {
+     "surprise": 0.875
+    },
+    "post_step_state": {
+     "salience": {
+      "x": 0.25,
+      "b": 0.25
+     },
+     "surprise": {
+      "x": 0.890625,
+      "b": 0.1429443359375
+     },
+     "trust_climate": {
+      "x": 0.5,
+      "b": 0.5
+     }
+    },
+    "projection": {
+     "signal": "surprise",
+     "value": 0.890625,
+     "baseline": 0.1429443359375,
+     "delta": 0.7476806640625,
+     "dead_zone": 0.0625,
+     "outer_threshold": 0.1875,
+     "zone": "beyond",
+     "trit": 1
+    }
+   },
+   "decision": "FORM"
+  }
+ },
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 72 nodes verified, graph is a DAG"
+ },
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 650,
+  "stderr": "",
+  "note": "exit 0 required; bc_words recorded, not compared to form.FAMILY_WORDS (62) \u2014 that constant is the pack_mem family's, and this candidate is not a family member"
+ },
+ "leg_goldens": {
+  "golden_set": "QUAD, 96 cases (the program-memory analogue of form.py's packed golden)",
+  "routes": {
+   "rust-run": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "sim(x3:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_written_file": {
+  "compile": {
+   "exit": 0,
+   "bc_words": 650,
+   "stderr": ""
+  },
+  "routes": {
+   "rust-run": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "sim(x3:=0) \u2014 the defective route, per the isolated argument defect"
+   },
+   "rust-wasm": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "rust-rustflag": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   },
+   "pure-run": {
+    "cases": 96,
+    "mismatches": [],
+    "basis": "simulation + label, exact"
+   }
+  },
+  "pass": true
+ },
+ "leg_regression": {
+  "golden_walk": {
+   "cases": [
+    {
+     "start": "0",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "1",
+     "fuel": "10",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "0",
+     "expected": 42,
+     "got": 42,
+     "pass": true
+    },
+    {
+     "start": "0",
+     "fuel": "1",
+     "expected": 99,
+     "got": 99,
+     "pass": true
+    },
+    {
+     "start": "2",
+     "fuel": "10",
+     "expected": 0,
+     "got": 0,
+     "pass": true
+    },
+    {
+     "start": "3",
+     "fuel": "0",
+     "expected": 7,
+     "got": 7,
+     "pass": true
+    }
+   ],
+   "all_pass": true
+  },
+  "store_memories_unchanged": true,
+  "links_unchanged": true
+ },
+ "verdict": "ADOPTED"
+}

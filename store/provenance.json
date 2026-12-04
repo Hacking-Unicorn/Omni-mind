@@ -1283,6 +1283,142 @@
    },
    "note": "corroboration on 'Eve - Full Master Index & Knowledge Base Architecture Blueprint': x 0.030907 -> 0.117796, omega -> 2.0",
    "sha256": "6b1d528656a923f1bfc23c99e416540282ea834f3d958ff9b3c662921187f221"
+  },
+  {
+   "artifact": {
+    "git_blob": "474064511edbd65d7ae302aa0278104f04e3e387:programs/mlp7.omni"
+   },
+   "id": "mlp7-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "neuron-growth",
+    "tool": "mode63/neurongrowth.py"
+   },
+   "sha256": "6a6c44017b6d231431a63c8d6abb8bcd5e0c7f1f0720c0d53b7d57ebcc632deb"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp7-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp7",
+   "kind": "formation-record",
+   "parents": [
+    "mlp7-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "784a09a1db09133f74ed5fbd3848b6e4e90159faae5c876acd52cb0c732230e8",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -28,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp7.omni"
+   },
+   "id": "mlp7-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp7",
+    "mlp7-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "30dc7df0ab0abe85774c4ceed99261eb4f7322412a45ea5f136484bb36ae055c",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
+  },
+  {
+   "artifact": {
+    "git_blob": "474064511edbd65d7ae302aa0278104f04e3e387:programs/mlp2l.omni"
+   },
+   "id": "mlp2l-pre-construction",
+   "kind": "program",
+   "parents": [],
+   "produced_by": {
+    "date": "2026-12-03",
+    "run": "neuron-growth",
+    "tool": "mode63/neurongrowth.py"
+   },
+   "sha256": "5b5470b4d18a4af6002683fad89ba24557114124c6c770b474fdcea608281cad"
+  },
+  {
+   "artifact": {
+    "file": "store/records/construction-formation-mlp2l-2026-12-04.json"
+   },
+   "id": "construction-formation-mlp2l",
+   "kind": "formation-record",
+   "parents": [
+    "mlp2l-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "7b177190f1d9eaa9d210190c26bff3d8d0247f2fc89f779d5ace070d4f206fe9",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction",
+    "theta": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     0,
+     0,
+     0,
+     -1
+    ],
+    "surprise_score": 1.0,
+    "surprise_trit": 1
+   }
+  },
+  {
+   "artifact": {
+    "file": "programs/mlp2l.omni"
+   },
+   "id": "mlp2l-construction-adoption",
+   "kind": "construction-adoption",
+   "parents": [
+    "construction-formation-mlp2l",
+    "mlp2l-pre-construction"
+   ],
+   "produced_by": {
+    "date": "2026-12-04",
+    "run": "construction-adoption",
+    "tool": "store/construct.py"
+   },
+   "sha256": "5ec646c49237fc16e434b3a5b67a48cc96de0e281ab3f43f2864474db713303d",
+   "verdict": {
+    "reading": "ADOPTED",
+    "discovery_channel": "construction"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

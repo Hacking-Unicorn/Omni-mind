@@ -33,22 +33,33 @@
 // input sum ranges over [0, 40] where a pair sum ranges over
 // [0, 20], and the tuner bounds declare exactly that.
 //
-// The literals below are the UNTUNED reference theta (layer-1
-// biases -14, layer-2 biases -8, t -3), written 2026-12-03 for
-// the neuron-growth experiment (mode63/neurongrowth.py). If the
-// Mode 6.3 tuner (population v5, standing configuration) finds a
-// 0-error theta for this architecture on the QUAD task and the
-// adoption gate passes, the winning theta replaces these
-// literals and this header gains an adoption note, exactly as
-// mlp.omni's did.
+// ADOPTED 2026-12-04 by CONSTRUCTION — discovery channel:
+// construction (store/construct.py), NOT the standing
+// tuner. The v5 tuner's registered gate rejected this
+// architecture (best 3 error(s) in 30 seeds;
+// omni-mind-neuron-growth-results-2026-12-03.md). The
+// theta below was derived by hand (full derivation in
+// the formation record) and verified at 0 errors on all
+// 96 QUAD cases on the three sound omnic routes; on the
+// defective default `run` route its outputs match the
+// simulation with x3 := 0 exactly (the isolated argument
+// defect, neuron-growth report SS1.7). Formation record:
+// store/records/construction-formation-mlp2l-2026-12-04.json; provenance node
+// mlp2l-construction-adoption.
 //
-// Examples at the reference theta (omnic run mlp2l.omni <x0..x3>):
-//   main(10, 10, 10, 10) -> 459  (fault, score 9)
-//   main(0, 0, 0, 0)     -> 47   (healthy, score -3)
-//   main(10, 0, 0, 0)    -> 47   (one high, healthy, score -3)
-//   main(5, 5, 5, 5)     -> 47   (middling, healthy, score -3)
-//   main(8, 8, 8, 8)     -> 47   (healthy, score -3 — a miss at
-//                                 the untuned reference theta)
+// Derivation, in brief: layer 1 is six pair hinges at
+// -14 (hot-pair detectors, as in mlp7); layer 2's biases
+// are 0, so the conjunction layer sums the six pair
+// hinges losslessly — each pair counted exactly once —
+// and threshold -1 splits any hot pair's evidence
+// (score >= +1) from every negative (exactly -1).
+//
+// Examples at the adopted theta (omnic run mlp2l.omni <x0..x3>):
+//   main(10, 10, 10, 10) -> 485  (fault, score 35)
+//   main(0, 0, 0, 0) -> 49  (healthy, score -1)
+//   main(10, 0, 0, 0) -> 49  (one high, healthy, score -1)
+//   main(5, 5, 5, 5) -> 49  (middling, healthy, score -1)
+//   main(8, 8, 8, 8) -> 461  (fault, score 11)
 // ==============================================================================
 
 include "std/math.omni";
@@ -80,11 +91,11 @@ fn main(x0: i64, x1: i64, x2: i64, x3: i64) -> i64 {
     let h13: i64 = neuron(a1, a3, -14);
     let h23: i64 = neuron(a2, a3, -14);
     // Hidden layer 2: conjunctions of opposite pair detectors.
-    let g0: i64 = neuron(h01, h23, -8);
-    let g1: i64 = neuron(h02, h13, -8);
-    let g2: i64 = neuron(h03, h12, -8);
+    let g0: i64 = neuron(h01, h23, 0);
+    let g1: i64 = neuron(h02, h13, 0);
+    let g2: i64 = neuron(h03, h12, 0);
     // Output: combined evidence vs. a threshold, then the sign.
-    let score: i64 = g0 + g1 + g2 + (-3);
+    let score: i64 = g0 + g1 + g2 + (-1);
     let y: trit = egate(score);
     // Pack the classification and the raw score into one i64.
     let s: i64 = std_clamp(score, -50, 50);
