@@ -44,20 +44,35 @@
 // [0, 20] — and the tuner bounds declare exactly that, by the
 // family's rule of (-8n, 0) for an n-input hinge.
 //
-// The literals below are the UNTUNED reference theta (triple
-// biases -22, global bias -35, t -3), written 2026-12-03 for
-// the TRIO experiment (mode63/trio.py). If a 0-error theta for
-// this architecture on the TRIO task is discovered — by the
-// standing tuner or by construction — and the adoption gate
-// passes, the winning theta replaces these literals and this
-// header gains an adoption note, exactly as mlp.omni's did.
+// ADOPTED 2026-12-04 by CONSTRUCTION — discovery channel:
+// construction (store/construct_trio.py), NOT the
+// standing tuner. The standing v5 tuner, run under
+// this increment's registration on the TRIO task,
+// found no 0-error theta for this architecture
+// (see trio-run-2026-12-03/mlp11t/summary.json).
+// The theta below was derived by hand (full
+// derivation in the formation record) and verified
+// at 0 errors on all 262 TRIO cases on the three
+// sound omnic routes; on the defective default
+// `run` route its outputs match the simulation with
+// x3 := 0 and x4 := 0 exactly (the isolated argument
+// defect, neuron-growth report SS1.7). Formation
+// record: store/records/construction-formation-mlp11t-2026-12-04.json; provenance node
+// mlp11t-construction-adoption.
 //
-// Examples at the reference theta (omnic run mlp11t.omni <x0..x4>):
-//   main(9, 9, 9, 9, 9)       -> 500  (fault, score 57)
-//   main(0, 0, 0, 0, 0)       -> 47   (healthy, score -3)
-//   main(10, 0, 0, 0, 0)      -> 47   (one high, healthy, score -3)
-//   main(5, 5, 5, 5, 5)       -> 47   (middling, healthy, score -3)
-//   main(8, 8, 8, 8, 8)       -> 472  (fault, score 22)
+// Derivation, in brief: triple bias -22 makes each triple
+// hinge a hot-triple detector (a triple sum reaches 23
+// exactly when all three sensors read >= 8); global bias
+// -35 keeps the strongest negative, (7,7,7,7,7), at exactly
+// zero global evidence; threshold -1 then splits the
+// weakest positive (score +1) from every negative (-1).
+//
+// Examples at the adopted theta (omnic run mlp11t.omni <x0..x4>):
+//   main(9, 9, 9, 9, 9) -> 500  (fault, score 59)
+//   main(0, 0, 0, 0, 0) -> 49  (healthy, score -1)
+//   main(10, 0, 0, 0, 0) -> 49  (one high, healthy, score -1)
+//   main(5, 5, 5, 5, 5) -> 49  (middling, healthy, score -1)
+//   main(8, 8, 8, 8, 8) -> 474  (fault, score 24)
 // ==============================================================================
 
 include "std/math.omni";
@@ -104,7 +119,7 @@ fn main(x0: i64, x1: i64, x2: i64, x3: i64, x4: i64) -> i64 {
     let h9: i64 = neuron3(a2, a3, a4, -22);
     let hg: i64 = neuron5(a0, a1, a2, a3, a4, -35);
     // Output: combined evidence vs. a threshold, then the sign.
-    let score: i64 = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + (-3);
+    let score: i64 = h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + hg + (-1);
     let y: trit = egate(score);
     // Pack the classification and the raw score into one i64.
     let s: i64 = std_clamp(score, -50, 50);
