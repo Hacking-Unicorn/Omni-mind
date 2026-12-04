@@ -352,11 +352,13 @@ def register_run_record(record_path, dag_path=DAG_FILE):
 # current recorded state — the subtree run's leg 6 measured its
 # surfaces identical to that baseline); the formation-traces
 # scratch-count delta is measured here against the CURRENT
-# baseline of 110 nodes (98 at the subtree branch point + the
-# subtree registration's 12).
+# baseline of 111 nodes (98 at the subtree branch point + the
+# subtree registration's 13 in the completed state; Amendment 1
+# in the parameters — the subtree report's 110 was a
+# mid-registration snapshot, proven by rewind measurement).
 # ---------------------------------------------------------------------------
 
-SCRATCH_BASELINE = 110
+SCRATCH_BASELINE = 111
 
 
 def regression(store_dir=STORE_DIR):
@@ -561,17 +563,23 @@ def gate_run(out_path, register=False):
                 "dag_node_count_at_record_time": len(dag["artifacts"])}
         leg6["pass"] = leg6["expected_nodes_present"] and ok
         scratch = scratch_node_count()
+        # Amendment 1: the delta is checked against the TOTAL of
+        # this increment's step-registration nodes present in
+        # the DAG (registration is idempotent — a re-run after a
+        # partial or failed attempt adds 0, and the leg must not
+        # fail for that bookkeeping reason).
+        present = [i for i in expected if i in have]
         leg7["formation_traces_scratch"] = {
             "baseline_node_count": SCRATCH_BASELINE,
             "measured_node_count_after_step_registration":
             scratch["node_count"],
-            "expected_delta": len(added),
+            "expected_delta": len(present),
             "measured_delta": scratch["node_count"]
             - SCRATCH_BASELINE,
             "scratch_verify_pass": scratch["pass"]}
         leg7["formation_traces_scratch"]["pass"] = \
             leg7["formation_traces_scratch"]["measured_delta"] \
-            == len(added) and scratch["pass"]
+            == len(present) and scratch["pass"]
         leg7["pass"] = leg7["pass"] and \
             leg7["formation_traces_scratch"]["pass"]
     else:
