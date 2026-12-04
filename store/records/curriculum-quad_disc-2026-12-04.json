@@ -1,0 +1,40 @@
+{
+ "tool": "store/curriculum.py",
+ "date": "2026-12-04",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/numerics-batch-1",
+ "lesson": 7,
+ "lesson_title": "quadratic discriminant (evaluation only)",
+ "program": "quad_disc",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int",
+ "source_file": "store/curriculum/quad_disc.omni",
+ "source_sha256": "9155ab8f522cf6666daf759d83921fd882de21d1e8a2a15753258f2bd8520a15",
+ "golden_file": "store/curriculum/quad_disc.goldens.json",
+ "golden_cases": 12,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 146 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 65,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 12,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}
