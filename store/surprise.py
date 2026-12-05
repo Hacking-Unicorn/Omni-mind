@@ -904,19 +904,30 @@ def regression():
                                         and minted_same}
 
     # (e) affect gate tests, unmodified — run in two states.
-    # Against the CURRENT store, Increment 2's TestProvenance case
-    # fails by construction: it asserts the affect run id appears
-    # in register_run's `added` list, which is only true against a
-    # DAG that does not yet contain the affect registration (the
-    # state the test was written and gated in; the official
-    # registration at 5570f50 made it permanently false). That is
-    # a state-sensitive test defect in Increment 2's suite, exposed
-    # here, not caused by this increment and not fixed here. The
-    # leg therefore requires: (i) in the current state, every
-    # BEHAVIORAL case passes and the only failure is that known
-    # assertion; (ii) against the pre-registration DAG (26 nodes,
-    # build/eve-contradiction-test's provenance.json) planted in a
-    # scratch store, the full suite passes 6/6.
+    # The criteria encode the contract test_affect.py asserts
+    # since chain item #6 (commit 86767b7 rewrote TestProvenance
+    # into two legs): register_run honours its full idempotence
+    # contract — into a DAG not yet containing the gate run it
+    # adds (and reports) exactly {the parameters node, the run
+    # record, one node per projection}; into a copy of the real
+    # DAG — which has contained the run since Increment 2's
+    # registration — it adds and reports nothing; in both legs
+    # every projection is present as a node and the DAG verifies
+    # via provenance.py itself. The test constructs both states
+    # itself (an empty DAG; a copy of the containing store's
+    # DAG), so the suite is no longer state-sensitive, and this
+    # leg requires the full suite, 6/6, in each state it runs:
+    # (i) the current store; (ii) a scratch copy of the current
+    # store — the state this regression itself works against,
+    # whose copied DAG must still satisfy the idempotency leg
+    # and verify. The superseded criteria (tolerate the
+    # TestProvenance failure in the current state; require 6/6
+    # only against a planted pre-registration DAG, 26 nodes from
+    # build/eve-contradiction-test) encoded the first-registration
+    # contract 86767b7 replaced, and are retired with it: against
+    # the planted DAG the rewritten idempotency leg cannot hold,
+    # because it reads the containing store's DAG as the real DAG
+    # and the planted one does not contain the run.
     def run_affect_tests(test_file):
         r = subprocess.run([sys.executable, str(test_file)],
                            capture_output=True, text=True, env=env)
@@ -927,32 +938,30 @@ def regression():
 
     rc_cur, fails_cur = run_affect_tests(
         STORE_DIR / "tests" / "test_affect.py")
-    known = ["test_every_projection_in_dag_and_dag_verifies"]
     with tempfile.TemporaryDirectory(prefix="surprise-affect-",
                                      dir=REPO) as td:
         root = Path(td)
         sstore = copy_store(root)
-        pre = subprocess.run(
-            ["git", "show",
-             "build/eve-contradiction-test:store/provenance.json"],
-            cwd=REPO, capture_output=True, text=True)
-        (sstore / "provenance.json").write_text(pre.stdout)
-        rc_pre, fails_pre = run_affect_tests(
+        rc_copy, fails_copy = run_affect_tests(
             sstore / "tests" / "test_affect.py")
     ev["affect_tests"] = {
         "current_state": {"returncode": rc_cur, "failures": fails_cur},
-        "pre_registration_state": {"returncode": rc_pre,
-                                   "failures": fails_pre},
-        "disclosed_finding": "store/tests/test_affect.py "
-            "TestProvenance.test_every_projection_in_dag_and_dag_"
-            "verifies asserts first-registration (run id in "
-            "register_run's added list); since Increment 2's "
-            "official registration it cannot pass against the real "
-            "DAG. All five behavioral cases pass in both states; "
-            "the full suite passes 6/6 in the pre-registration "
-            "state it was gated in.",
-        "pass": rc_pre == 0 and fails_pre == []
-                and set(fails_cur) <= set(known)}
+        "copied_current_state": {"returncode": rc_copy,
+                                 "failures": fails_copy},
+        "disclosed_finding": "store/tests/test_affect.py as "
+            "rewritten by 86767b7 (chain item #6): TestProvenance "
+            "asserts register_run's full idempotence contract "
+            "(exact add-set {parameters node, run record, one "
+            "node per projection} on fresh registration; adds "
+            "and reports nothing against the real DAG; every "
+            "projection present; the DAG verifies in both legs). "
+            "This leg requires the full suite to pass 6/6 in the "
+            "current state and against a copy of it; no failure "
+            "is tolerated in either state. (The key name is kept "
+            "from the superseded criteria: test_surprise.py "
+            "reads it as the assertion diagnostic.)",
+        "pass": rc_cur == 0 and fails_cur == []
+                and rc_copy == 0 and fails_copy == []}
     ev["pass"] = all(ev[k]["pass"] for k in
                      ("formation_reproduction", "golden_walk",
                       "conflicts", "fact_conflicts", "affect_tests"))
