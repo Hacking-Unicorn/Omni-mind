@@ -134,9 +134,22 @@ class TestLeg5ScratchProvenance(ScratchFixture):
             leg = seq["leg5_scratch_dag"]
             self.assertTrue(leg["verify_pass"])
             self.assertTrue(leg["trace_node_present"])
-            # 86 real-DAG nodes + formation record + memory +
-            # trace node.
-            self.assertEqual(leg["node_count"], 89)
+            # Node count, re-registered 2026-12-04. Derivation
+            # (counted from the store, not asserted): the scratch
+            # DAG starts as a copy of the real DAG — 169 artifacts
+            # in store/provenance.json — and form_gated appends
+            # exactly three nodes per formation (the three
+            # dag["artifacts"].append calls in store/surprise.py):
+            # the formation record (id surprise-formation-<mem>,
+            # kind formation-record), the memory itself (id <mem>,
+            # kind memory), and the trace node (id
+            # formation-trace-<mem>, kind formation-trace).
+            # 169 + 1 + 1 + 1 = 172. Measured directly: a scratch
+            # copy counts 169, and after one formation 172, the
+            # added ids being surprise-formation-mem_9, mem_9,
+            # formation-trace-mem_9. (The frozen 89 dated from
+            # this test's increment, when the real DAG held 86.)
+            self.assertEqual(leg["node_count"], 172)
             self.assertTrue(leg["pass"])
 
 
