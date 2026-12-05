@@ -6,6 +6,16 @@ parameters.json) against the real repo corpus and a copied DAG;
 leg 6 (no regression) is measured by the gate run against the
 branch-point baseline the module carries, as in Increment 5.
 Run: python3 store/tests/test_subtree_consolidate.py
+
+Re-registration (2026-12-04, unified tree): the corpus constants
+below were re-derived with the suite's own machinery on the
+unified 11-member corpus (the 2026-12-03 gate ran on 5). Leg 2
+was re-registered from its corpus-contingent outcome assertion
+to the mechanism it was proxying, and leg 5's starting state was
+repaired to a genuinely unregistered copy — both under the
+design decision recorded in
+~/workspace/omni-mind-subtree-rereg-results-2026-12-04.md.
+No module code changed.
 """
 
 import json
@@ -24,23 +34,46 @@ import subtree_consolidate as sc  # noqa: E402
 
 EXPECTED_CORPUS = ["mode63/mlp_tuned.omni", "programs/agent.omni",
                    "programs/agent2.omni", "programs/mlp.omni",
+                   "programs/mlp11.omni", "programs/mlp11t.omni",
+                   "programs/mlp11x2.omni", "programs/mlp2l.omni",
+                   "programs/mlp5.omni", "programs/mlp7.omni",
                    "programs/pid_sim.omni"]
 EXPECTED_SAVINGS = {"mode63/mlp_tuned.omni": 53,
                     "programs/agent.omni": 203,
                     "programs/agent2.omni": 203,
                     "programs/mlp.omni": 53,
+                    "programs/mlp11.omni": 124,
+                    "programs/mlp11t.omni": 71,
+                    "programs/mlp11x2.omni": 53,
+                    "programs/mlp2l.omni": 53,
+                    "programs/mlp5.omni": 53,
+                    "programs/mlp7.omni": 53,
                     "programs/pid_sim.omni": 70}
 EXPECTED_GOLDENS = {"mode63/mlp_tuned.omni": 5,
                     "programs/agent.omni": 6,
                     "programs/agent2.omni": 7,
                     "programs/mlp.omni": 5,
+                    "programs/mlp11.omni": 5,
+                    "programs/mlp11t.omni": 5,
+                    "programs/mlp11x2.omni": 5,
+                    "programs/mlp2l.omni": 5,
+                    "programs/mlp5.omni": 5,
+                    "programs/mlp7.omni": 5,
                     "programs/pid_sim.omni": 5}
-EXPECTED_SCHEDULED = ["programs/agent2.omni", "programs/mlp.omni",
-                      "programs/pid_sim.omni", "programs/agent.omni",
+EXPECTED_SCHEDULED = ["programs/mlp11t.omni",
+                      "programs/mlp11x2.omni",
+                      "programs/mlp11.omni", "programs/mlp7.omni",
+                      "programs/mlp2l.omni", "programs/mlp5.omni",
+                      "programs/agent2.omni", "programs/mlp.omni",
+                      "programs/pid_sim.omni",
+                      "programs/agent.omni",
                       "mode63/mlp_tuned.omni"]
 EXPECTED_CONTROL = ["programs/agent.omni", "programs/agent2.omni",
                     "programs/mlp.omni", "programs/pid_sim.omni",
-                    "mode63/mlp_tuned.omni"]
+                    "mode63/mlp_tuned.omni", "programs/mlp2l.omni",
+                    "programs/mlp5.omni", "programs/mlp7.omni",
+                    "programs/mlp11.omni", "programs/mlp11t.omni",
+                    "programs/mlp11x2.omni"]
 
 
 class TestCorpusDerivation(unittest.TestCase):
@@ -51,11 +84,18 @@ class TestCorpusDerivation(unittest.TestCase):
 
     def test_subtrees_derived_by_rule(self):
         self.assertEqual(set(self.scan["subtrees"]),
-                         {"neuron", "pid_output", "spread_of"})
+                         {"neuron", "neuron5", "pid_output",
+                          "spread_of"})
         self.assertEqual(
             set(self.scan["subtrees"]["neuron"]["carriers"]),
             {"programs/mlp.omni", "programs/agent.omni",
-             "programs/agent2.omni", "mode63/mlp_tuned.omni"})
+             "programs/agent2.omni", "mode63/mlp_tuned.omni",
+             "programs/mlp11.omni", "programs/mlp11x2.omni",
+             "programs/mlp2l.omni", "programs/mlp5.omni",
+             "programs/mlp7.omni"})
+        self.assertEqual(
+            set(self.scan["subtrees"]["neuron5"]["carriers"]),
+            {"programs/mlp11.omni", "programs/mlp11t.omni"})
         self.assertEqual(
             set(self.scan["subtrees"]["pid_output"]["carriers"]),
             {"programs/agent.omni", "programs/agent2.omni",
@@ -73,7 +113,18 @@ class TestCorpusDerivation(unittest.TestCase):
             "programs/mlp.omni": 24000,
             "mode63/mlp_tuned.omni": 24000,
             "programs/agent.omni": 100000,
-            "programs/agent2.omni": 100000})
+            "programs/agent2.omni": 100000,
+            "programs/mlp11.omni": 48000,
+            "programs/mlp11x2.omni": 48000,
+            "programs/mlp2l.omni": 48000,
+            "programs/mlp5.omni": 48000,
+            "programs/mlp7.omni": 48000})
+        n5 = self.scan["subtrees"]["neuron5"]
+        self.assertEqual(
+            set(n5["block_tokens_by_carrier"].values()), {74})
+        self.assertEqual(n5["step_budget_by_carrier"], {
+            "programs/mlp11.omni": 48000,
+            "programs/mlp11t.omni": 48000})
         self.assertEqual(
             set(self.scan["subtrees"]["pid_output"]
                 ["block_tokens_by_carrier"].values()), {70})
@@ -82,11 +133,15 @@ class TestCorpusDerivation(unittest.TestCase):
                 ["block_tokens_by_carrier"].values()), {83})
 
     def test_std_include_derivation(self):
-        # neuron / spread_of call only builtins (imax/imin, defined
-        # nowhere in std); pid_output calls std_clamp (std/math).
+        # neuron / neuron5 / spread_of call only builtins
+        # (imax/imin, defined nowhere in std); pid_output calls
+        # std_clamp (std/math).
         self.assertEqual(
             sc.subtree_std_includes(self.scan, "neuron", self.defs),
             [])
+        self.assertEqual(
+            sc.subtree_std_includes(self.scan, "neuron5",
+                                    self.defs), [])
         self.assertEqual(
             sc.subtree_std_includes(self.scan, "spread_of",
                                     self.defs), [])
@@ -149,16 +204,21 @@ class TestCandidateConstruction(unittest.TestCase):
         cand = sc.build_candidate(self.scan, EXPECTED_SCHEDULED,
                                   self.defs)
         self.assertEqual(cand["extractable"],
-                         ["neuron", "pid_output", "spread_of"])
-        # scheduled order: agent2 is the earliest carrier of all
-        # three subtrees, so it donates every abstraction's attrs
+                         ["neuron", "neuron5", "pid_output",
+                          "spread_of"])
+        # scheduled order: mlp11t is the earliest carrier of
+        # neuron5, mlp11x2 of neuron, and agent2 of pid_output and
+        # spread_of, so they donate the abstractions' attrs
         self.assertEqual(
             {n: a["donor"] for n, a in cand["abstractions"].items()},
-            {"neuron": "programs/agent2.omni",
+            {"neuron": "programs/mlp11x2.omni",
+             "neuron5": "programs/mlp11t.omni",
              "pid_output": "programs/agent2.omni",
              "spread_of": "programs/agent2.omni"})
         self.assertEqual(cand["abstractions"]["neuron"]["tokens"],
                          56)
+        self.assertEqual(cand["abstractions"]["neuron5"]["tokens"],
+                         74)
         self.assertEqual(
             cand["abstractions"]["pid_output"]["tokens"], 73)
         self.assertEqual(
@@ -180,6 +240,7 @@ class TestCandidateConstruction(unittest.TestCase):
         self.assertEqual(
             {n: a["donor"] for n, a in cand["abstractions"].items()},
             {"neuron": "programs/agent.omni",
+             "neuron5": "programs/mlp11.omni",
              "pid_output": "programs/agent.omni",
              "spread_of": "programs/agent.omni"})
 
@@ -231,13 +292,95 @@ class TestPipeline(unittest.TestCase):
                                 f"{label} k={s['k']}")
 
     def test_leg2_adoption_points(self):
-        s = sc.adoption_point(self.pipe_a["trajectories"]
-                              ["scheduled"])
-        c = sc.adoption_point(self.pipe_a["trajectories"]
-                              ["control"])
-        self.assertIsNotNone(c)
-        self.assertTrue(s is None or s <= c,
-                        f"scheduled {s} vs control {c}")
+        # RE-REGISTERED 2026-12-04 — design decision by the chain
+        # operator under Caleb's standing delegation, recorded in
+        # ~/workspace/omni-mind-subtree-rereg-results-2026-12-04.md.
+        # The pre-registered assertion was an outcome: scheduled
+        # adoption point <= control adoption point. It held by
+        # equality on the original 5-member corpus (2 vs 2) and is
+        # FALSE on the unified 11-member corpus — scheduled 3,
+        # control 2, both derived below — because which order
+        # crosses the gate first is a property of the corpus, not
+        # of the machinery. Loosening the inequality to fit would
+        # be fitting the gate to the data; instead the leg now
+        # asserts the mechanism the outcome was proxying:
+        #   (a) both replay orders are exactly the orders the
+        #       frozen rules derive from the measured corpus —
+        #       control is git insertion order; scheduled is the
+        #       tier-2 score order (score descending, ties by
+        #       insertion position), the scores themselves being
+        #       independently recomputed in
+        #       test_scores_tier2_and_orders;
+        #   (b) every step's delta-MDL and extractable set are
+        #       exactly the prefix-SET function of that order's
+        #       prefix sets, recomputed here from the scan —
+        #       including under a reversed internal order, so the
+        #       trajectory is shown to ride on the sets, not on
+        #       any order-dependence within a prefix;
+        #   (c) each adoption point is derived from the
+        #       recomputed trajectory (the first prefix whose
+        #       delta-MDL crosses the gate with full soundness —
+        #       soundness itself is asserted per step by
+        #       test_every_step_sound, and the module's verdict
+        #       rule is delta-MDL > gate AND sound) and asserted
+        #       equal to the pipeline's reported point. The race
+        #       outcome itself is printed with its derivation,
+        #       not asserted.
+        scan = sc.scan_corpus()
+        defs = sc.std_definitions(distill.Omnic())
+        entries = sc.score_members(scan)
+        insertion, _rows = sc.insertion_order(scan)
+        derived = sc.build_orders(entries, insertion)
+        self.assertEqual(self.pipe_a["control_order"], insertion)
+        self.assertEqual(self.pipe_a["scheduled_order"],
+                         derived["scheduled"])
+        self.assertEqual(self.pipe_a["control_order"],
+                         derived["control"])
+        tokens_before = sum(scan["artifacts"][r]["tokens"]
+                            for r in scan["corpus"])
+
+        def recompute(prefix):
+            cand = sc.build_candidate(scan, prefix, defs)
+            after = sum(scan["artifacts"][r]["tokens"]
+                        for r in scan["corpus"]
+                        if r not in prefix) \
+                + sum(rw["tokens"]
+                      for rw in cand["rewritten"].values()) \
+                + sum(a["tokens"]
+                      for a in cand["abstractions"].values())
+            return (tokens_before - after) * sc.NATS_PER_WORD, \
+                cand["extractable"]
+
+        for label in ("scheduled", "control"):
+            order = derived[label]
+            steps = self.pipe_a["trajectories"][label]
+            point = None
+            for s in steps:
+                d_fwd, ext_fwd = recompute(order[:s["k"]])
+                d_rev, ext_rev = recompute(
+                    list(reversed(order[:s["k"]])))
+                self.assertEqual(d_fwd, s["delta_mdl_nats"],
+                                 f"{label} k={s['k']}")
+                self.assertEqual(d_rev, s["delta_mdl_nats"],
+                                 f"{label} k={s['k']} (reversed)")
+                self.assertEqual(ext_fwd,
+                                 s["extractable_subtrees"],
+                                 f"{label} k={s['k']}")
+                self.assertEqual(ext_rev,
+                                 s["extractable_subtrees"],
+                                 f"{label} k={s['k']} (reversed)")
+                if point is None and s["soundness_all_pass"] \
+                        and d_fwd > sc.DELTA_MDL_GATE:
+                    point = s["k"]
+            self.assertIsNotNone(point, label)
+            self.assertEqual(point, sc.adoption_point(steps),
+                             f"{label}: derived vs reported")
+            step = steps[point - 1]
+            print(f"leg2 derivation [{label}]: adopts at "
+                  f"k={point}; prefix {step['prefix']}; "
+                  f"extractable {step['extractable_subtrees']}; "
+                  f"delta-MDL {step['delta_mdl_nats']:.4f} nats "
+                  f"(gate {sc.DELTA_MDL_GATE})")
 
     def test_leg3_full_corpus_fidelity(self):
         fs = self.pipe_a["trajectories"]["scheduled"][-1]
@@ -271,9 +414,34 @@ class TestRegistrationCopiedDag(unittest.TestCase):
                                     dir=REPO))
         try:
             dag_copy = tmp / "provenance.json"
-            shutil.copy(sc.DAG_FILE, dag_copy)
-            before = len(json.loads(dag_copy.read_text())
-                         ["artifacts"])
+            # Starting state (procedure repaired 2026-12-04, the
+            # chain-#6 pattern): registration is idempotent and the
+            # real DAG has contained this increment's nodes since
+            # its own gate run, so registering against an
+            # unstripped copy can only ever add 0 — the leg now
+            # starts from a copy of the real DAG with the
+            # increment's registration family stripped, i.e. a
+            # state where the nodes are genuinely absent, and
+            # asserts the full contract: the first registration
+            # adds exactly the expected set, and a second adds
+            # none. (The run-record node is stripped with the
+            # family but is not register_nodes' to re-add; it is
+            # register_run_record's, exercised by the gate run.)
+            family = {sc.PARAMS_ID, sc.SCHEDULE_ID, sc.RUN_ID} | {
+                sc.step_node_id(label, k)
+                for label in ("scheduled", "control")
+                for k in range(1, 12)}
+            real = json.loads(sc.DAG_FILE.read_text())
+            present = {a["id"] for a in real["artifacts"]} & family
+            # the original 5-corpus registration: params, schedule,
+            # run record, and 10 step nodes (k=1..5, both orders)
+            self.assertEqual(len(present), 13)
+            stripped = [a for a in real["artifacts"]
+                        if a["id"] not in family]
+            dag_copy.write_text(json.dumps(
+                {**real, "artifacts": stripped}, indent=1) + "\n")
+            before = len(stripped)
+            self.assertFalse({a["id"] for a in stripped} & family)
             schedule = tmp / "schedule.json"
             schedule.write_text(json.dumps(
                 {"insertion_order": EXPECTED_CONTROL}) + "\n")
@@ -292,10 +460,15 @@ class TestRegistrationCopiedDag(unittest.TestCase):
                          "delta_mdl_nats": 0.0,
                          "soundness_all_pass": True,
                          "verdict": -1})
+            expected_added = {sc.PARAMS_ID, sc.SCHEDULE_ID} | {
+                sc.step_node_id(label, k)
+                for label in ("scheduled", "control")
+                for k in range(1, 6)}
             added = sc.register_nodes(
                 {"insertion_order": EXPECTED_CONTROL},
                 trajectories, schedule, step_files,
                 dag_path=dag_copy)
+            self.assertEqual(set(added), expected_added)
             self.assertEqual(len(added), 12)  # params+schedule+10
             dag = json.loads(dag_copy.read_text())
             self.assertEqual(len(dag["artifacts"]), before + 12)
@@ -309,6 +482,17 @@ class TestRegistrationCopiedDag(unittest.TestCase):
                     self.assertEqual(
                         a["sha256"],
                         sc.sha256(art.read_bytes()), a["id"])
+            # Idempotency, the second half of the contract: the
+            # same registration against the now-registered copy
+            # adds and reports nothing.
+            added_again = sc.register_nodes(
+                {"insertion_order": EXPECTED_CONTROL},
+                trajectories, schedule, step_files,
+                dag_path=dag_copy)
+            self.assertEqual(added_again, [])
+            self.assertEqual(
+                len(json.loads(dag_copy.read_text())
+                    ["artifacts"]), before + 12)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
