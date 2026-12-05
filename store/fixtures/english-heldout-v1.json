@@ -1,1 +1,443 @@
-{"documents":[{"assembly":"The 10 sentences, in fixture order, joined by a single newline each.","id":"eve-companion-review-2026-12-03-excerpts","items":[{"expected":{"class":"multi-clause","outcome":"refuses"},"n":1,"sentence":"Nothing in the folder was edited, moved, or shared."},{"expected":{"class":"out-of-grammar","outcome":"refuses"},"n":2,"sentence":"Birth year 1998 and age 28 are arithmetically consistent throughout."},{"expected":{"class":"unparseable-subject","outcome":"refuses"},"n":3,"sentence":"There is no mechanism specified for retiring or correcting a fact once written."},{"expected":{"class":"unexpanded-contraction","outcome":"refuses"},"n":4,"sentence":"Section 3 shows it isn't, quite."},{"expected":{"class":"multi-clause","outcome":"refuses"},"n":5,"sentence":"The father's Japanese & Thai ancestry, by contrast, is stable everywhere."},{"expected":{"class":"pronoun-subject","outcome":"refuses"},"n":6,"sentence":"It is the one document that would survive being handed to an engineer unchanged."},{"expected":{"class":"out-of-grammar","outcome":"refuses"},"n":7,"sentence":"Public businesses are named (coffee shops, restaurants, the zoo)."},{"expected":{"class":"out-of-grammar","outcome":"refuses"},"n":8,"sentence":"Mind's provenance DAG is the direct answer."},{"expected":{"class":"out-of-grammar","outcome":"refuses"},"n":9,"sentence":"The event skeleton is already coherent — the attribute layer is what needs a single source of truth."},{"expected":{"class":"pronoun-subject","outcome":"refuses"},"n":10,"sentence":"They compose (gate over daemon) better than either replaces the other."}],"source_note":"Sentences verbatim from eve-companion-review-2026-12-03.md (Nova's review of the Eve Companion Knowledge Base corpus) — a real document, not in brief section 5. Expected outcomes registered before the parser ran on any of them (brief section 6, gate leg 4)."},{"assembly":"The 12 sentences, in fixture order, joined by a single newline each.","id":"english-heldout-scope-v1","items":[{"expected":{"claim":{"attribute":"bust_size","kind":"assertion","modality":"asserted","polarity":1,"subject":"Eve","tense":"present","value":"28A"},"outcome":"maps","rerender":true},"n":1,"sentence":"Eve's bust size is 28A."},{"expected":{"claim":{"attribute":"eye_color","kind":"assertion","modality":"asserted","polarity":1,"subject":"Eve","tense":"present","value":"hazel-green"},"outcome":"maps","rerender":true},"n":2,"sentence":"The eye color of Eve is hazel-green."},{"expected":{"claim":{"attribute":"eye_color","kind":"assertion","modality":"asserted","polarity":1,"subject":"Eve","tense":"present","value":"gray-amber"},"outcome":"maps","rerender":true},"n":3,"sentence":"The eye color of Eve is gray-amber."},{"expected":{"claim":{"attribute":"born_in","kind":"assertion","modality":"asserted","polarity":1,"subject":"Eve","tense":"past","value":"Melbourne"},"outcome":"maps","rerender":true},"n":4,"sentence":"Eve was born in Melbourne."},{"expected":{"claim":{"attribute":"father_of","kind":"assertion","modality":"asserted","polarity":1,"subject":"Claire","tense":"present","value":"Daniel"},"outcome":"maps","rerender":true},"n":5,"sentence":"Claire is the father of Daniel."},{"expected":{"claim":{"attribute":"married_to","kind":"assertion","modality":"asserted","polarity":1,"subject":"Daniel","tense":"present","value":"Eve"},"outcome":"maps","rerender":true},"n":6,"sentence":"Daniel is married to Eve."},{"expected":{"claim":{"attribute":"author_of","kind":"assertion","modality":"asserted","polarity":1,"subject":"Claire","tense":"past","value":"Family History"},"outcome":"maps","rerender":true},"n":7,"sentence":"Claire was the author of the Family History."},{"expected":{"claim":{"attribute":"bust_size","kind":"assertion","modality":"asserted","polarity":-1,"subject":"Eve","tense":"present","value":"30B"},"outcome":"maps","rerender":true},"n":8,"sentence":"Eve's bust size is not 30B."},{"expected":{"claim":{"attribute":"kind","kind":"assertion","modality":"hedged","polarity":1,"subject":"Eve's mother","tense":"present","value":"cartographer"},"outcome":"maps","rerender":true},"n":9,"sentence":"Eve's mother may be a cartographer."},{"expected":{"claim":{"attribute":"subfolder_count","kind":"assertion","modality":"asserted","polarity":1,"subject":"Eve Companion Knowledge Base","tense":"present","value":"7"},"outcome":"maps","rerender":true},"n":10,"sentence":"The Eve Companion Knowledge Base contains 7 subfolders."},{"expected":{"claim":{"attribute":"married_to","kind":"assertion","modality":"asserted","polarity":-1,"subject":"Eve","tense":"present","value":"Daniel"},"outcome":"maps","rerender":true},"n":11,"sentence":"Eve is not married to Daniel."},{"expected":{"claim":{"attribute":"eye_color","kind":"index_attribution","modality":"asserted","polarity":1,"subject":"Eve","target":"Personal History","tense":"present","value":"hazel-green"},"outcome":"maps","rerender":true},"n":12,"sentence":"In the Personal History, Eve's eye color is hazel-green."}],"source_note":"In-scope sentences over Eve-corpus content (subjects, values, and relations drawn from store/fixtures/eve-facts.json and the governed relation table), none of them in brief section 5. Exercises the relations section 5 never uses (born_in, father_of, author_of), a hedged G1, a G2 denial of an unasserted value, a G3 negation, and a G5 over a second document. Expected mappings registered before the parser ran on any of them."}],"format":"omni-mind-english-heldout/1","id":"english-heldout-v1","projection_expectations":{"note":"The /1 projection (assertion-kind, polarity +1, modality asserted claims only — denials, hedges, and attributions excluded, /1 having no polarity or modality) of appendix + H2 claims, judged by fact_conflicts.slot_table/judge_slot. Registered before the parser ran.","slots":[{"attribute":"eye_color","distinct_values":["gray-amber","hazel-green"],"state":"contested","subject":"Eve"},{"attribute":"lives_in","distinct_values":["Melbourne","Paris"],"state":"contested","subject":"Eve"},{"attribute":"ancestry","distinct_values":["French & Czech"],"state":"agreed","subject":"Eve's mother"},{"attribute":"kind","distinct_values":["cartographer"],"state":"agreed","subject":"Eve"},{"attribute":"bust_size","distinct_values":["28A"],"state":"agreed","subject":"Eve"},{"attribute":"married_to","distinct_values":["Daniel"],"state":"agreed","subject":"Eve"},{"attribute":"married_to","distinct_values":["Eve"],"state":"agreed","subject":"Daniel"},{"attribute":"mother_of","distinct_values":["Eve"],"state":"agreed","subject":"Claire"},{"attribute":"father_of","distinct_values":["Daniel"],"state":"agreed","subject":"Claire"},{"attribute":"author_of","distinct_values":["Family History"],"state":"agreed","subject":"Claire"},{"attribute":"born_in","distinct_values":["Melbourne"],"state":"agreed","subject":"Eve"},{"attribute":"favorite_place","distinct_values":["bank"],"state":"agreed","subject":"Eve"},{"attribute":"file_count","distinct_values":["33"],"state":"agreed","subject":"Eve Companion Knowledge Base"},{"attribute":"subfolder_count","distinct_values":["7"],"state":"agreed","subject":"Eve Companion Knowledge Base"}]},"provenance":"Frozen in the reader pre-registration commit (design/english-reader-registration.md), before the parser ran on any held-out sentence — brief section 6, gate leg 4: the appendix proves the parser fits the brief; the held-out corpus proves it was not taught to the test."}
+{
+ "documents": [
+  {
+   "assembly": "The 10 sentences, in fixture order, joined by a single newline each.",
+   "id": "eve-companion-review-2026-12-03-excerpts",
+   "items": [
+    {
+     "expected": {
+      "class": "multi-clause",
+      "outcome": "refuses"
+     },
+     "n": 1,
+     "sentence": "Nothing in the folder was edited, moved, or shared."
+    },
+    {
+     "expected": {
+      "class": "out-of-grammar",
+      "outcome": "refuses"
+     },
+     "n": 2,
+     "sentence": "Birth year 1998 and age 28 are arithmetically consistent throughout."
+    },
+    {
+     "expected": {
+      "class": "unparseable-subject",
+      "outcome": "refuses"
+     },
+     "n": 3,
+     "sentence": "There is no mechanism specified for retiring or correcting a fact once written."
+    },
+    {
+     "expected": {
+      "class": "unexpanded-contraction",
+      "outcome": "refuses"
+     },
+     "n": 4,
+     "sentence": "Section 3 shows it isn't, quite."
+    },
+    {
+     "expected": {
+      "class": "multi-clause",
+      "outcome": "refuses"
+     },
+     "n": 5,
+     "sentence": "The father's Japanese & Thai ancestry, by contrast, is stable everywhere."
+    },
+    {
+     "expected": {
+      "class": "pronoun-subject",
+      "outcome": "refuses"
+     },
+     "n": 6,
+     "sentence": "It is the one document that would survive being handed to an engineer unchanged."
+    },
+    {
+     "expected": {
+      "class": "out-of-grammar",
+      "outcome": "refuses"
+     },
+     "n": 7,
+     "sentence": "Public businesses are named (coffee shops, restaurants, the zoo)."
+    },
+    {
+     "expected": {
+      "outcome": "maps",
+      "rerender": false,
+      "claim": {
+       "subject": "Mind",
+       "attribute": "provenance_dag",
+       "value": "direct answer",
+       "kind": "assertion",
+       "polarity": 1,
+       "modality": "asserted",
+       "tense": "present"
+      },
+      "amendment_note": "Expectation corrected by amendment commit (see design/english-reader-registration.md, Amendment 1): the sentence is G2-shaped under the brief's grammar (SUBJ's ATTR is VALUE); the original registration misapplied G1's indefinite-article rule to G2."
+     },
+     "n": 8,
+     "sentence": "Mind's provenance DAG is the direct answer."
+    },
+    {
+     "expected": {
+      "class": "out-of-grammar",
+      "outcome": "refuses"
+     },
+     "n": 9,
+     "sentence": "The event skeleton is already coherent \u2014 the attribute layer is what needs a single source of truth."
+    },
+    {
+     "expected": {
+      "class": "pronoun-subject",
+      "outcome": "refuses"
+     },
+     "n": 10,
+     "sentence": "They compose (gate over daemon) better than either replaces the other."
+    }
+   ],
+   "source_note": "Sentences verbatim from eve-companion-review-2026-12-03.md (Nova's review of the Eve Companion Knowledge Base corpus) \u2014 a real document, not in brief section 5. Expected outcomes registered before the parser ran on any of them (brief section 6, gate leg 4)."
+  },
+  {
+   "assembly": "The 12 sentences, in fixture order, joined by a single newline each.",
+   "id": "english-heldout-scope-v1",
+   "items": [
+    {
+     "expected": {
+      "claim": {
+       "attribute": "bust_size",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve",
+       "tense": "present",
+       "value": "28A"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 1,
+     "sentence": "Eve's bust size is 28A."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "eye_color",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve",
+       "tense": "present",
+       "value": "hazel-green"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 2,
+     "sentence": "The eye color of Eve is hazel-green."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "eye_color",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve",
+       "tense": "present",
+       "value": "gray-amber"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 3,
+     "sentence": "The eye color of Eve is gray-amber."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "born_in",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve",
+       "tense": "past",
+       "value": "Melbourne"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 4,
+     "sentence": "Eve was born in Melbourne."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "father_of",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Claire",
+       "tense": "present",
+       "value": "Daniel"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 5,
+     "sentence": "Claire is the father of Daniel."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "married_to",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Daniel",
+       "tense": "present",
+       "value": "Eve"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 6,
+     "sentence": "Daniel is married to Eve."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "author_of",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Claire",
+       "tense": "past",
+       "value": "Family History"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 7,
+     "sentence": "Claire was the author of the Family History."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "bust_size",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": -1,
+       "subject": "Eve",
+       "tense": "present",
+       "value": "30B"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 8,
+     "sentence": "Eve's bust size is not 30B."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "kind",
+       "kind": "assertion",
+       "modality": "hedged",
+       "polarity": 1,
+       "subject": "Eve's mother",
+       "tense": "present",
+       "value": "cartographer"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 9,
+     "sentence": "Eve's mother may be a cartographer."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "subfolder_count",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve Companion Knowledge Base",
+       "tense": "present",
+       "value": "7"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 10,
+     "sentence": "The Eve Companion Knowledge Base contains 7 subfolders."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "married_to",
+       "kind": "assertion",
+       "modality": "asserted",
+       "polarity": -1,
+       "subject": "Eve",
+       "tense": "present",
+       "value": "Daniel"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 11,
+     "sentence": "Eve is not married to Daniel."
+    },
+    {
+     "expected": {
+      "claim": {
+       "attribute": "eye_color",
+       "kind": "index_attribution",
+       "modality": "asserted",
+       "polarity": 1,
+       "subject": "Eve",
+       "target": "Personal History",
+       "tense": "present",
+       "value": "hazel-green"
+      },
+      "outcome": "maps",
+      "rerender": true
+     },
+     "n": 12,
+     "sentence": "In the Personal History, Eve's eye color is hazel-green."
+    }
+   ],
+   "source_note": "In-scope sentences over Eve-corpus content (subjects, values, and relations drawn from store/fixtures/eve-facts.json and the governed relation table), none of them in brief section 5. Exercises the relations section 5 never uses (born_in, father_of, author_of), a hedged G1, a G2 denial of an unasserted value, a G3 negation, and a G5 over a second document. Expected mappings registered before the parser ran on any of them."
+  }
+ ],
+ "format": "omni-mind-english-heldout/1",
+ "id": "english-heldout-v1",
+ "projection_expectations": {
+  "note": "The /1 projection (assertion-kind, polarity +1, modality asserted claims only \u2014 denials, hedges, and attributions excluded, /1 having no polarity or modality) of appendix + H2 claims, judged by fact_conflicts.slot_table/judge_slot. Registered before the parser ran.",
+  "slots": [
+   {
+    "attribute": "eye_color",
+    "distinct_values": [
+     "gray-amber",
+     "hazel-green"
+    ],
+    "state": "contested",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "lives_in",
+    "distinct_values": [
+     "Melbourne",
+     "Paris"
+    ],
+    "state": "contested",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "ancestry",
+    "distinct_values": [
+     "French & Czech"
+    ],
+    "state": "agreed",
+    "subject": "Eve's mother"
+   },
+   {
+    "attribute": "kind",
+    "distinct_values": [
+     "cartographer"
+    ],
+    "state": "agreed",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "bust_size",
+    "distinct_values": [
+     "28A"
+    ],
+    "state": "agreed",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "married_to",
+    "distinct_values": [
+     "Daniel"
+    ],
+    "state": "agreed",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "married_to",
+    "distinct_values": [
+     "Eve"
+    ],
+    "state": "agreed",
+    "subject": "Daniel"
+   },
+   {
+    "attribute": "mother_of",
+    "distinct_values": [
+     "Eve"
+    ],
+    "state": "agreed",
+    "subject": "Claire"
+   },
+   {
+    "attribute": "father_of",
+    "distinct_values": [
+     "Daniel"
+    ],
+    "state": "agreed",
+    "subject": "Claire"
+   },
+   {
+    "attribute": "author_of",
+    "distinct_values": [
+     "Family History"
+    ],
+    "state": "agreed",
+    "subject": "Claire"
+   },
+   {
+    "attribute": "born_in",
+    "distinct_values": [
+     "Melbourne"
+    ],
+    "state": "agreed",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "favorite_place",
+    "distinct_values": [
+     "bank"
+    ],
+    "state": "agreed",
+    "subject": "Eve"
+   },
+   {
+    "attribute": "file_count",
+    "distinct_values": [
+     "33"
+    ],
+    "state": "agreed",
+    "subject": "Eve Companion Knowledge Base"
+   },
+   {
+    "attribute": "subfolder_count",
+    "distinct_values": [
+     "7"
+    ],
+    "state": "agreed",
+    "subject": "Eve Companion Knowledge Base"
+   },
+   {
+    "subject": "Mind",
+    "attribute": "provenance_dag",
+    "state": "agreed",
+    "distinct_values": [
+     "direct answer"
+    ]
+   }
+  ]
+ },
+ "provenance": "Frozen in the reader pre-registration commit (design/english-reader-registration.md), before the parser ran on any held-out sentence \u2014 brief section 6, gate leg 4: the appendix proves the parser fits the brief; the held-out corpus proves it was not taught to the test."
+}

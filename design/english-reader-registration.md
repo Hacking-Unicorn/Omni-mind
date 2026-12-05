@@ -205,11 +205,11 @@ its hedge removed refuses with the underlying failure class
 > frozen in the pre-registration commit, before the parser ran
 > on any of it: H1 — 10 sentences verbatim from
 > `eve-companion-review-2026-12-03.md` (a real document not in
-> §5), all refusing with their registered classes, 0 claims;
-> H2 — 12 in-scope sentences over Eve-corpus content, none of
-> them in §5, mapping exactly, re-rendering to identical
-> tuples, and satisfying the projection outcomes registered in
-> the fixture.
+> §5): 9 refusing with their registered classes and 1 mapping
+> exactly (item 8, as corrected by Amendment 1 below); H2 — 12
+> in-scope sentences over Eve-corpus content, none of them in
+> §5, mapping exactly, re-rendering to identical tuples, and
+> satisfying the projection outcomes registered in the fixture.
 >
 > (f) **Determinism.** The same documents ingested twice yield
 > byte-identical claims fixture and ingest record payloads
@@ -248,7 +248,24 @@ that says it is one, with the reason — or the leg stands red.
 ## Registered prediction
 
 Appendix: 13 claims emitted (12 mappings + ex. 19), 7
-refusals. Held-out: H1 0 claims / 10 refusals; H2 12 claims /
-0 refusals. Combined claims fixture: 25 claims. View
-round-trip: 36/36 exact. DAG 209 → 215. Census 126/126 with
-the leg5 derived re-registration above.
+refusals. Held-out: H1 1 claim / 9 refusals (as amended); H2
+12 claims / 0 refusals. Combined claims fixture: 26 claims.
+View round-trip: 36/36 exact. DAG 209 → 215. Census 126/126
+with the leg5 derived re-registration above.
+
+## Amendment 1 (2026-12-05, before any parser result)
+
+H1 item 8 — "Mind's provenance DAG is the direct answer." —
+was registered as refusing `out-of-grammar`. That expectation
+was wrong, caught on design review during implementation,
+before the parser existed: the sentence is G2-shaped under the
+brief's own grammar (`SUBJ's ATTR is VALUE.` — subject `Mind`,
+attribute `provenance DAG`, value `the direct answer`), and
+the registration had misapplied G1's indefinite-article
+requirement to the G2 shape. The fixture now registers the
+mapping (Mind, provenance_dag, "direct answer"), the
+projection expectations gain that slot (agreed), gate leg (e)
+and the registered prediction are corrected above (26 claims,
+16 refusals), and the H1 coverage claim is restated honestly:
+real prose refused 9 of 10 — and the tenth it *transcribed*,
+because the grammar, not the prose's intent, decides.
