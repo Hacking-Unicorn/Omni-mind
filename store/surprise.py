@@ -530,19 +530,41 @@ def form_gated(store_dir, source_text, name, value, decision,
 # ---------------------------------------------------------------------------
 
 def copy_store(root):
-    """Copy the real store into root/store and mirror the DAG's
-    repo-level artifact files (mind/, mode63/population.py,
-    programs/mlp.omni) alongside it, so a copied provenance DAG
-    verifies outside the real tree. Returns the store path."""
+    """Copy the real store into root/store and mirror every
+    artifact file the DAG references outside store/ alongside it,
+    so a copied provenance DAG verifies outside the real tree.
+    The mirror set is DERIVED from the copied provenance.json
+    itself — every node's `file` / `embedded_source_in` path that
+    does not live under store/ is carried over — so a copy is
+    complete by construction and cannot drift when future nodes
+    reference new repo-root files. (The previous hardcoded mirror
+    list — the whole mind/ tree, mode63/population.py,
+    programs/mlp.omni — predated the construction adoptions and
+    silently dropped their five programs/*.omni artifacts.)
+    `git_blob` artifacts carry no files: they resolve by
+    `git show` because scratch roots live inside the real repo
+    (see regression()). Returns the store path."""
     root = Path(root)
     dst = root / "store"
     shutil.copytree(STORE_DIR, dst,
                     ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(REPO / "mind", root / "mind")
-    for rel in ("mode63/population.py", "programs/mlp.omni"):
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / rel, target)
+    dag = json.loads((dst / "provenance.json").read_text())
+    mirrored = set()
+    for node in dag["artifacts"]:
+        art = node.get("artifact", {})
+        for key in ("file", "embedded_source_in"):
+            rel = art.get(key)
+            if not rel or rel.startswith("store/") \
+                    or rel in mirrored:
+                continue
+            mirrored.add(rel)
+            src = REPO / rel
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_dir():
+                shutil.copytree(src, target)
+            else:
+                shutil.copy(src, target)
     return dst
 
 
@@ -727,6 +749,21 @@ def gate_sequence():
 # Gate leg 4 — no regression.
 # ---------------------------------------------------------------------------
 
+def _written_record_path(stdout):
+    """The path a writer states it wrote: the `run record: <path>`
+    line conflicts.py and fact_conflicts.py print as their final
+    line. A fresh run's record is read from the writer's own
+    statement, so reader and writer agree by construction — the
+    writer names its record with the RUN date, and any hardcoded
+    date on the reader's side (the former GATE_DATE construction)
+    silently breaks on every other day."""
+    for line in reversed(stdout.splitlines()):
+        line = line.strip()
+        if line.startswith("run record:"):
+            return Path(line.split(":", 1)[1].strip())
+    raise ValueError("tool output has no 'run record:' line")
+
+
 def _record_diff(a, b, skip):
     """Key-by-key diff of two JSON records, skipping volatile keys."""
     diffs = []
@@ -824,8 +861,7 @@ def regression():
                  "--scratch", str(root / f"{out_name}-scratch")],
                 capture_output=True, text=True, env=env)
             rec = json.loads(
-                (out_c / f"conflict-check-{GATE_DATE}.json")
-                .read_text())
+                _written_record_path(r.stdout).read_text())
             return r.returncode, rec
 
         rc1, c1 = run_conflicts("out-conflicts-1")
@@ -853,7 +889,7 @@ def regression():
              "--out-dir", str(out_f)],
             capture_output=True, text=True, env=env)
         new_rec = json.loads(
-            (out_f / f"fact-conflict-check-{GATE_DATE}.json").read_text())
+            _written_record_path(r.stdout).read_text())
         old_rec = json.loads(
             (RECORDS_DIR / f"fact-conflict-check-{GATE_DATE}.json")
             .read_text())
