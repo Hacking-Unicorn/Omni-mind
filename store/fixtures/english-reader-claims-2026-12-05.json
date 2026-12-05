@@ -1,0 +1,504 @@
+{
+ "format": "omni-mind-fact-claims/2",
+ "id": "english-reader-claims-2026-12-05",
+ "date": "2026-12-05",
+ "tool": "store/english.py",
+ "parameters": "english-reader-parameters-v1",
+ "relations_parameters": "english-parameters-v1",
+ "source_documents": [
+  "english-corpus-v1",
+  "eve-companion-review-2026-12-03-excerpts",
+  "english-heldout-scope-v1"
+ ],
+ "claims": [
+  {
+   "id": "r001",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The ancestry of Eve's mother is French and Czech.",
+   "span": [
+    0,
+    49
+   ],
+   "judgment_log": [
+    "blend-and-to-ampersand: value"
+   ]
+  },
+  {
+   "id": "r002",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "gray-amber",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve's eye color is gray-amber.",
+   "span": [
+    50,
+    80
+   ],
+   "judgment_log": [
+    "attribute-normalized: eye color -> eye_color"
+   ]
+  },
+  {
+   "id": "r003",
+   "subject": "Eve",
+   "attribute": "kind",
+   "value": "cartographer",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve is a cartographer.",
+   "span": [
+    81,
+    103
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r004",
+   "subject": "Eve",
+   "attribute": "kind",
+   "value": "cartographer",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": -1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve is not a cartographer.",
+   "span": [
+    104,
+    130
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r005",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": -1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The ancestry of Eve's mother is not Czech and Russian.",
+   "span": [
+    131,
+    185
+   ],
+   "judgment_log": [
+    "blend-and-to-ampersand: value"
+   ]
+  },
+  {
+   "id": "r006",
+   "subject": "Eve",
+   "attribute": "lives_in",
+   "value": "Melbourne",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve lives in Melbourne.",
+   "span": [
+    186,
+    209
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r007",
+   "subject": "Eve",
+   "attribute": "married_to",
+   "value": "Daniel",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve is married to Daniel.",
+   "span": [
+    210,
+    235
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r008",
+   "subject": "Claire",
+   "attribute": "mother_of",
+   "value": "Eve",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Claire is the mother of Eve.",
+   "span": [
+    236,
+    264
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r009",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "hedged",
+   "tense": "present",
+   "quote": "Eve's eye color may be hazel-green.",
+   "span": [
+    265,
+    300
+   ],
+   "judgment_log": [
+    "hedge: modal copula (may/might/could be)",
+    "attribute-normalized: eye color -> eye_color"
+   ]
+  },
+  {
+   "id": "r010",
+   "subject": "Eve",
+   "attribute": "lives_in",
+   "value": "Paris",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "past",
+   "quote": "Eve lived in Paris.",
+   "span": [
+    301,
+    320
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r011",
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "source": "english-corpus-v1",
+   "kind": "index_attribution",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "In the Family History, the ancestry of Eve's mother is French and Czech.",
+   "span": [
+    321,
+    393
+   ],
+   "judgment_log": [
+    "article-stripped: attribution target",
+    "blend-and-to-ampersand: value"
+   ],
+   "target": "Family History"
+  },
+  {
+   "id": "r012",
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "value": "33",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The Eve Companion Knowledge Base contains 33 files.",
+   "span": [
+    394,
+    445
+   ],
+   "judgment_log": [
+    "subject-article-stripped"
+   ]
+  },
+  {
+   "id": "r013",
+   "subject": "Eve",
+   "attribute": "favorite_place",
+   "value": "bank",
+   "source": "english-corpus-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve's favorite place is the bank.",
+   "span": [
+    663,
+    696
+   ],
+   "judgment_log": [
+    "attribute-normalized: favorite place -> favorite_place",
+    "article-stripped: value"
+   ],
+   "ambiguity": {
+    "value": "bank",
+    "categories": [
+     "financial institution",
+     "river edge"
+    ],
+    "note": "surface ambiguity at the filing surface; recorded, never resolved (brief section 5 ex. 19)"
+   }
+  },
+  {
+   "id": "r014",
+   "subject": "Mind",
+   "attribute": "provenance_dag",
+   "value": "direct answer",
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Mind's provenance DAG is the direct answer.",
+   "span": [
+    455,
+    498
+   ],
+   "judgment_log": [
+    "attribute-normalized: provenance DAG -> provenance_dag",
+    "article-stripped: value"
+   ]
+  },
+  {
+   "id": "r015",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve's bust size is 28A.",
+   "span": [
+    0,
+    23
+   ],
+   "judgment_log": [
+    "attribute-normalized: bust size -> bust_size"
+   ]
+  },
+  {
+   "id": "r016",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The eye color of Eve is hazel-green.",
+   "span": [
+    24,
+    60
+   ],
+   "judgment_log": [
+    "attribute-normalized: eye color -> eye_color"
+   ]
+  },
+  {
+   "id": "r017",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "gray-amber",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The eye color of Eve is gray-amber.",
+   "span": [
+    61,
+    96
+   ],
+   "judgment_log": [
+    "attribute-normalized: eye color -> eye_color"
+   ]
+  },
+  {
+   "id": "r018",
+   "subject": "Eve",
+   "attribute": "born_in",
+   "value": "Melbourne",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "past",
+   "quote": "Eve was born in Melbourne.",
+   "span": [
+    97,
+    123
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r019",
+   "subject": "Claire",
+   "attribute": "father_of",
+   "value": "Daniel",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Claire is the father of Daniel.",
+   "span": [
+    124,
+    155
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r020",
+   "subject": "Daniel",
+   "attribute": "married_to",
+   "value": "Eve",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Daniel is married to Eve.",
+   "span": [
+    156,
+    181
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r021",
+   "subject": "Claire",
+   "attribute": "author_of",
+   "value": "Family History",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "past",
+   "quote": "Claire was the author of the Family History.",
+   "span": [
+    182,
+    226
+   ],
+   "judgment_log": [
+    "article-stripped: object"
+   ]
+  },
+  {
+   "id": "r022",
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "30B",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": -1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve's bust size is not 30B.",
+   "span": [
+    227,
+    254
+   ],
+   "judgment_log": [
+    "attribute-normalized: bust size -> bust_size"
+   ]
+  },
+  {
+   "id": "r023",
+   "subject": "Eve's mother",
+   "attribute": "kind",
+   "value": "cartographer",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "hedged",
+   "tense": "present",
+   "quote": "Eve's mother may be a cartographer.",
+   "span": [
+    255,
+    290
+   ],
+   "judgment_log": [
+    "hedge: modal copula (may/might/could be)"
+   ]
+  },
+  {
+   "id": "r024",
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "subfolder_count",
+   "value": "7",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "The Eve Companion Knowledge Base contains 7 subfolders.",
+   "span": [
+    291,
+    346
+   ],
+   "judgment_log": [
+    "subject-article-stripped"
+   ]
+  },
+  {
+   "id": "r025",
+   "subject": "Eve",
+   "attribute": "married_to",
+   "value": "Daniel",
+   "source": "english-heldout-scope-v1",
+   "kind": "assertion",
+   "polarity": -1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "Eve is not married to Daniel.",
+   "span": [
+    347,
+    376
+   ],
+   "judgment_log": []
+  },
+  {
+   "id": "r026",
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "source": "english-heldout-scope-v1",
+   "kind": "index_attribution",
+   "polarity": 1,
+   "modality": "asserted",
+   "tense": "present",
+   "quote": "In the Personal History, Eve's eye color is hazel-green.",
+   "span": [
+    377,
+    433
+   ],
+   "judgment_log": [
+    "article-stripped: attribution target",
+    "attribute-normalized: eye color -> eye_color"
+   ],
+   "target": "Personal History"
+  }
+ ]
+}

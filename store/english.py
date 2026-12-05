@@ -45,6 +45,7 @@ import datetime
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -689,25 +690,54 @@ def relation_table(params=None):
 # unterminated residue as a fragment item (refused downstream).
 # ----------------------------------------------------------------
 
-_SENT_RE = re.compile(r"\S[^.!?]*[.!?]")
+_SENT_CLOSERS = '”"\')]'
 
 
 def split_sentences(text):
+    """Split into orthographic sentences with char spans, every
+    character accounted for (sentences plus the whitespace
+    between them cover the document; a trailing fragment with
+    no terminator is still an item). A '.', '!' or '?' ends a
+    sentence only when followed — after any closing quotes or
+    brackets — by whitespace or end of text; a '.' between two
+    digits (a decimal point, 0.541685) never terminates, and
+    neither does a '.' inside a dotted name (mem_0.omni),
+    being followed by a letter. (Gate-found: the naive
+    first-terminator split fragmented the renderer's own trust
+    and filing sentences at their decimals and file names, and
+    the fragments misparsed as claims.)"""
     items = []
-    pos = 0
-
-    def residue(a, b):
-        gap = text[a:b]
-        if gap.strip():
-            s = a + (len(gap) - len(gap.lstrip()))
-            e = a + len(gap.rstrip())
-            items.append((s, e, text[s:e]))
-
-    for m in _SENT_RE.finditer(text):
-        residue(pos, m.start())
-        items.append((m.start(), m.end(), m.group(0)))
-        pos = m.end()
-    residue(pos, len(text))
+    n = len(text)
+    start = None
+    i = 0
+    while i < n:
+        ch = text[i]
+        if start is None:
+            if ch.isspace():
+                i += 1
+                continue
+            start = i
+        if ch in ".!?":
+            if ch == "." and 0 < i < n - 1 \
+                    and text[i - 1].isdigit() \
+                    and text[i + 1].isdigit():
+                i += 1
+                continue
+            j = i + 1
+            while j < n and text[j] in _SENT_CLOSERS:
+                j += 1
+            if j >= n or text[j].isspace():
+                items.append((start, j, text[start:j]))
+                start = None
+                i = j
+                continue
+        i += 1
+    if start is not None:
+        end = n
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if end > start:
+            items.append((start, end, text[start:end]))
     return items
 
 
@@ -1562,6 +1592,66 @@ def build_recover(date, render_record=None, params=None):
     }
 
 
+def render_claim(claim, rparams, relations):
+    """The canonical re-rendering of a parsed claim (reader
+    parameters, canonical_rendering templates): the surface a
+    claim's structure renders back to, for the held-out
+    meaning-preservation leg. Equivalence is on claim tuples
+    after re-parsing, not on surface identity with the original
+    sentence. Hedged G3/G5/G6 and denied verb-led G3 have no
+    canonical form in v1 (declared limitation; no registered
+    claim needs one) and raise ValueError."""
+    t = rparams["canonical_rendering"]["templates"]
+    inner = dict(claim)
+    target = inner.pop("target", None)
+    if target is not None:
+        s = render_claim(inner, rparams, relations)
+        if s.startswith("The "):
+            s = "the " + s[4:]
+        return t["g5"].format(target_surface="the " + target,
+                              inner=s)
+    subject, attribute, value = (claim["subject"],
+                                 claim["attribute"],
+                                 claim["value"])
+    pol, mod = claim["polarity"], claim["modality"]
+    if attribute == "kind":
+        article = "an" if value[:1].lower() in "aeiou" else "a"
+        key = ("g1_hedged" if mod == "hedged"
+               else "g1_denied" if pol < 1 else "g1_asserted")
+        return t[key].format(subject=subject, article=article,
+                             value=value)
+    if attribute.endswith("_count"):
+        if pol < 1 or mod == "hedged":
+            raise ValueError("no canonical G6 denied/hedged form")
+        return t["g6"].format(
+            subject=subject, number=value,
+            plural=attribute[:-len("_count")] + "s")
+    rel = next((r for r in relations
+                if r["slot_key"] == attribute), None)
+    if rel is not None:
+        surface = (rel["surface_past"] if claim["tense"] == "past"
+                   else rel["surface_present"])
+        if mod == "hedged":
+            raise ValueError("no canonical G3 hedged form")
+        if pol < 1:
+            toks = surface.split(" ")
+            if toks[0] not in ("is", "was"):
+                raise ValueError("no canonical verb-led G3 "
+                                 "denied form (do-support is out "
+                                 "of grammar)")
+            return t["g3_denied_copula_led"].format(
+                subject=subject, first_word=toks[0],
+                rest=" ".join(toks[1:]), object=value)
+        return t["g3"].format(subject=subject, surface=surface,
+                              object=value)
+    key = ("g2_hedged" if mod == "hedged"
+           else "g2_denied" if pol < 1 else "g2_asserted")
+    return t[key].format(
+        subject=subject,
+        attribute_display=attribute.replace("_", " "),
+        value=value)
+
+
 # ----------------------------------------------------------------
 # Ingestion: documents -> claims fixture + ingest record.
 # ----------------------------------------------------------------
@@ -1582,22 +1672,39 @@ def parse_document(text, doc_id, rparams, relations, params):
     """(claims, refusals, views) for one document. Claims and
     refusals carry their verbatim quote and char span."""
     claims, refusals, views = [], [], []
+    stripped = text.strip()
+    if stripped.startswith("{"):
+        try:
+            obj = json.loads(stripped)
+        except ValueError:
+            obj = None
+        if isinstance(obj, dict) and \
+                obj.get("format") == "omni-mind-english-render/1":
+            # A rendering is never a source for the claims it
+            # renders (brief section 1): refused wholesale.
+            return [], [{"source": doc_id, "quote": text,
+                         "span": [0, len(text)],
+                         "class": "rendering-not-a-source"}], []
     items = split_sentences(text)
     i = 0
     while i < len(items):
         start, end, sent = items[i]
         span = [start, end]
         recovered = recover_sentence(sent, params)
-        if recovered is None and i + 1 < len(items):
-            # View units are render-record sentences; one family
-            # (filing_memory) spans two orthographic sentences.
-            # The longest view match wins (dispatch law).
-            pair = text[start:items[i + 1][1]]
-            recovered = recover_sentence(pair, params)
-            if recovered is not None:
-                sent = pair
-                span = [start, items[i + 1][1]]
-                i += 1
+        if recovered is None:
+            # View units are render-record sentences; some span
+            # two or three orthographic sentences (filing_memory
+            # two; advisory leanings three). The longest view
+            # match wins (dispatch law).
+            for k in (3, 2):
+                if i + k - 1 < len(items):
+                    joined = text[start:items[i + k - 1][1]]
+                    recovered = recover_sentence(joined, params)
+                    if recovered is not None:
+                        sent = joined
+                        span = [start, items[i + k - 1][1]]
+                        i += k - 1
+                        break
         i += 1
         if recovered is not None:
             views.append({"source": doc_id, "quote": sent,

@@ -1,0 +1,422 @@
+{
+ "format": "omni-mind-english-ingest/1",
+ "run_id": "english-ingest-2026-12-05",
+ "date": "2026-12-05",
+ "tool": "store/english.py",
+ "parameters": "english-reader-parameters-v1",
+ "relations_parameters": "english-parameters-v1",
+ "claims_fixture": "english-reader-claims-2026-12-05",
+ "claims_fixture_format": "omni-mind-fact-claims/2",
+ "note": "Transcription, not judgment (brief section 1): this record carries claims, refusals, and the section 2.3 proposition bookkeeping of the transcription layer. It contains no slot verdicts; fact_conflicts judges the emitted claims.",
+ "documents": [
+  {
+   "id": "english-corpus-v1",
+   "text_sha256": "5a58f83d0eb38dd7421591110d51f31fb1fdc7185d07bd251b2ba3d96cb79705",
+   "sentences": 20,
+   "claims": 13,
+   "refusals": 7,
+   "view_sentences": 0
+  },
+  {
+   "id": "eve-companion-review-2026-12-03-excerpts",
+   "text_sha256": "1e6c5e8fe64a0774784f4eb10001414957b444158fbeee6ae88495e0086d19c9",
+   "sentences": 10,
+   "claims": 1,
+   "refusals": 9,
+   "view_sentences": 0
+  },
+  {
+   "id": "english-heldout-scope-v1",
+   "text_sha256": "73f488c86c862025470387aee9bc10ede1eaa26334679027f0e0092d40809149",
+   "sentences": 12,
+   "claims": 12,
+   "refusals": 0,
+   "view_sentences": 0
+  }
+ ],
+ "refusals": [
+  {
+   "source": "english-corpus-v1",
+   "quote": "I do not feel safe.",
+   "span": [
+    446,
+    465
+   ],
+   "class": "unparseable-subject"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "She has hazel-green eyes.",
+   "span": [
+    466,
+    491
+   ],
+   "class": "pronoun-subject"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "All engineers are careful.",
+   "span": [
+    492,
+    518
+   ],
+   "class": "quantified-claim"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "Eve is probably the best cartographer in Florida.",
+   "span": [
+    519,
+    568
+   ],
+   "class": "out-of-grammar"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "Eve's eye color is not gray-amber, they are hazel-green.",
+   "span": [
+    569,
+    625
+   ],
+   "class": "multi-clause"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "The index is wrong about her mother.",
+   "span": [
+    626,
+    662
+   ],
+   "class": "meta-claim"
+  },
+  {
+   "source": "english-corpus-v1",
+   "quote": "Eve must be French.",
+   "span": [
+    697,
+    716
+   ],
+   "class": "unlisted-modal"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "Nothing in the folder was edited, moved, or shared.",
+   "span": [
+    0,
+    51
+   ],
+   "class": "multi-clause"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "Birth year 1998 and age 28 are arithmetically consistent throughout.",
+   "span": [
+    52,
+    120
+   ],
+   "class": "out-of-grammar"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "There is no mechanism specified for retiring or correcting a fact once written.",
+   "span": [
+    121,
+    200
+   ],
+   "class": "unparseable-subject"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "Section 3 shows it isn't, quite.",
+   "span": [
+    201,
+    233
+   ],
+   "class": "unexpanded-contraction"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "The father's Japanese & Thai ancestry, by contrast, is stable everywhere.",
+   "span": [
+    234,
+    307
+   ],
+   "class": "multi-clause"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "It is the one document that would survive being handed to an engineer unchanged.",
+   "span": [
+    308,
+    388
+   ],
+   "class": "pronoun-subject"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "Public businesses are named (coffee shops, restaurants, the zoo).",
+   "span": [
+    389,
+    454
+   ],
+   "class": "out-of-grammar"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "The event skeleton is already coherent \u2014 the attribute layer is what needs a single source of truth.",
+   "span": [
+    499,
+    599
+   ],
+   "class": "out-of-grammar"
+  },
+  {
+   "source": "eve-companion-review-2026-12-03-excerpts",
+   "quote": "They compose (gate over daemon) better than either replaces the other.",
+   "span": [
+    600,
+    670
+   ],
+   "class": "pronoun-subject"
+  }
+ ],
+ "view_sentences": [],
+ "propositions": [
+  {
+   "subject": "Claire",
+   "attribute": "author_of",
+   "value": "Family History",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Claire",
+   "attribute": "father_of",
+   "value": "Daniel",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Claire",
+   "attribute": "mother_of",
+   "value": "Eve",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Daniel",
+   "attribute": "married_to",
+   "value": "Eve",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "born_in",
+   "value": "Melbourne",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "28A",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "bust_size",
+   "value": "30B",
+   "assertions": 0,
+   "denials": 1,
+   "hedges": 0,
+   "standing_trit": -1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "gray-amber",
+   "assertions": 2,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "eye_color",
+   "value": "hazel-green",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 1,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "favorite_place",
+   "value": "bank",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "kind",
+   "value": "cartographer",
+   "assertions": 1,
+   "denials": 1,
+   "hedges": 0,
+   "standing_trit": 0,
+   "negation_fork": true,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "lives_in",
+   "value": "Melbourne",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "lives_in",
+   "value": "Paris",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve",
+   "attribute": "married_to",
+   "value": "Daniel",
+   "assertions": 1,
+   "denials": 1,
+   "hedges": 0,
+   "standing_trit": 0,
+   "negation_fork": true,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "file_count",
+   "value": "33",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve Companion Knowledge Base",
+   "attribute": "subfolder_count",
+   "value": "7",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "Czech & Russian",
+   "assertions": 0,
+   "denials": 1,
+   "hedges": 0,
+   "standing_trit": -1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve's mother",
+   "attribute": "ancestry",
+   "value": "French & Czech",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  },
+  {
+   "subject": "Eve's mother",
+   "attribute": "kind",
+   "value": "cartographer",
+   "assertions": 0,
+   "denials": 0,
+   "hedges": 1,
+   "standing_trit": 0,
+   "negation_fork": false,
+   "hedged_only": true
+  },
+  {
+   "subject": "Mind",
+   "attribute": "provenance_dag",
+   "value": "direct answer",
+   "assertions": 1,
+   "denials": 0,
+   "hedges": 0,
+   "standing_trit": 1,
+   "negation_fork": false,
+   "hedged_only": false
+  }
+ ],
+ "coverage": {
+  "sentences": 42,
+  "claims": 26,
+  "refusals": 16,
+  "view_sentences": 0,
+  "refusals_by_class": {
+   "meta-claim": 1,
+   "multi-clause": 3,
+   "out-of-grammar": 4,
+   "pronoun-subject": 3,
+   "quantified-claim": 1,
+   "unexpanded-contraction": 1,
+   "unlisted-modal": 1,
+   "unparseable-subject": 2
+  }
+ }
+}

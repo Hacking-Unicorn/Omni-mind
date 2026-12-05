@@ -4272,6 +4272,116 @@
     "teacher_channel": "authored-by-Nova's-builders",
     "oracle": "python-int/Fraction"
    }
+  },
+  {
+   "id": "english-reader-parameters-v1",
+   "kind": "english-reader-parameters",
+   "artifact": {
+    "file": "store/english-reader-parameters.json"
+   },
+   "parents": [
+    "english-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-reader-increment",
+    "tool": "store/english.py"
+   },
+   "note": "Governed parameters for the English reader: hedge markers, refused modals, quantifier/pronoun/contraction sets, refusal classes with precedence, the ambiguity lexicon, canonical re-rendering templates. Relations are consumed from english-parameters-v1, never duplicated.",
+   "sha256": "4276dc2368a097f90ee32f8f351928ee22d3e9c90a54d80c08d2b6656e73ab96"
+  },
+  {
+   "id": "english-corpus-v1",
+   "kind": "english-corpus-fixture",
+   "artifact": {
+    "file": "store/fixtures/english-corpus-v1.json"
+   },
+   "parents": [
+    "english-reader-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-reader-increment",
+    "tool": "store/english.py"
+   },
+   "note": "The brief section 5 appendix as a fixture (omni-mind-english-corpus/1): 20 frozen examples, transcribed verbatim from design/english-skill-brief.md.",
+   "sha256": "f80d1c99f2ac668ac7e2892da9797752e867e10a9e92302884229a2b4e7e74f7"
+  },
+  {
+   "id": "english-heldout-v1",
+   "kind": "english-heldout-fixture",
+   "artifact": {
+    "file": "store/fixtures/english-heldout-v1.json"
+   },
+   "parents": [
+    "english-reader-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-reader-increment",
+    "tool": "store/english.py"
+   },
+   "note": "Held-out corpus (omni-mind-english-heldout/1), frozen in the reader pre-registration commit before the parser ran: 10 sentences verbatim from the Eve companion review + 12 in-scope Eve-content sentences, with expected mappings and projection outcomes.",
+   "sha256": "03642100210913ae93b8611dd4c9a2850700e5f93554e1fd34e8dad88b4f8178"
+  },
+  {
+   "id": "english-reader-claims-2026-12-05",
+   "kind": "fact-claims-fixture",
+   "artifact": {
+    "file": "store/fixtures/english-reader-claims-2026-12-05.json"
+   },
+   "parents": [
+    "english-corpus-v1",
+    "english-heldout-v1",
+    "english-reader-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-ingest-2026-12-05",
+    "tool": "store/english.py"
+   },
+   "note": "Claims transcribed by the English reader (omni-mind-fact-claims/2): every claim quote-anchored to a verbatim span of its source document, normalizations logged per claim.",
+   "sha256": "005c1e9bedf0551426ddbba0e575f482e36123a54453f0dd3979d9c65b6cb99c"
+  },
+  {
+   "id": "english-ingest-2026-12-05",
+   "kind": "english-ingest-record",
+   "artifact": {
+    "file": "store/records/english-ingest-2026-12-05.json"
+   },
+   "parents": [
+    "english-reader-claims-2026-12-05",
+    "english-corpus-v1",
+    "english-heldout-v1",
+    "english-reader-parameters-v1",
+    "english-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-ingest-2026-12-05",
+    "tool": "store/english.py"
+   },
+   "note": "Reader run record: claims emitted, every refusal logged with its class and span, coverage, and the section 2.3 proposition bookkeeping. Transcription, not judgment.",
+   "sha256": "2d0bca0e5189aa3ff215d0d79e7533bfc3d802cbfca66e0c2e4783bf067a8e5d"
+  },
+  {
+   "id": "english-recover-2026-12-05",
+   "kind": "english-recover-record",
+   "artifact": {
+    "file": "store/records/english-recover-2026-12-05.json"
+   },
+   "parents": [
+    "english-render-2026-12-04",
+    "english-parameters-v1",
+    "english-reader-parameters-v1"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "english-recover-2026-12-05",
+    "tool": "store/english.py"
+   },
+   "note": "Round-trip recovery over the render record's 36 sentences: every sentence parsed back to its traced structure under the registration's declared equivalence. source_eligible: false \u2014 recovered views are never claims.",
+   "sha256": "54a59d2ba620d7969bf910e3756f2b2f97f01c2d5ad93ee30e9f00e35f0d7771"
   }
  ],
  "format": "omni-mind-provenance/1"

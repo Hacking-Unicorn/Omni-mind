@@ -1,0 +1,2250 @@
+{
+ "format": "omni-mind-english-recover/1",
+ "run_id": "english-recover-2026-12-05",
+ "date": "2026-12-05",
+ "tool": "store/english.py",
+ "parameters": "english-reader-parameters-v1",
+ "source_eligible": false,
+ "source_note": "Recovered view structures are views of the renderer's views. They are never claims and never enter fact_conflicts (brief section 1; reader registration, dispatch law).",
+ "input": {
+  "path": "store/records/english-render-2026-12-04.json",
+  "sha256": "2f214b70f21c491d0ef16e71e7b1c03920866e23b5a3c95302b7fa81da53cf73"
+ },
+ "counts": {
+  "sentences": 36,
+  "exact": 36
+ },
+ "all_exact": true,
+ "sentences": [
+  {
+   "id": "V1",
+   "view": "verdict",
+   "kind": "contested_slot:value_fork",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "contested_slot:value_fork",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "ancestry_blend"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry_blend",
+      "rendered": "ancestry blend",
+      "kind": "display"
+     },
+     "clauses": {
+      "raw": null,
+      "rendered": "\u201cJapanese/Czech\u201d \u2014 stated by Eve - Operational System Enhancements & Architecture Specs (\u201cEurasian heritage (Japanese/Czech ancestry)\u201d); \u201cJapanese/Thai/Czech/Russian\u201d \u2014 stated by Eve - Companion Data Architecture & Memory Bank (spreadsheet) (\u201cJapanese/Thai/Czech/Russian ancestry\u201d)",
+      "kind": "template"
+     }
+    },
+    "clause_fills": [
+     {
+      "value": {
+       "raw": "Japanese/Czech",
+       "rendered": "Japanese/Czech",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Operational System Enhancements & Architecture Specs",
+       "rendered": "Eve - Operational System Enhancements & Architecture Specs",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "Eurasian heritage (Japanese/Czech ancestry)",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 1,
+       "rendered": "",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     },
+     {
+      "value": {
+       "raw": "Japanese/Thai/Czech/Russian",
+       "rendered": "Japanese/Thai/Czech/Russian",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "rendered": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "Japanese/Thai/Czech/Russian ancestry",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 1,
+       "rendered": "",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V2",
+   "view": "verdict",
+   "kind": "contested_slot:value_fork",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "contested_slot:value_fork",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "bust_size",
+      "rendered": "bust size",
+      "kind": "display"
+     },
+     "clauses": {
+      "raw": null,
+      "rendered": "\u201c28A\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cBust Size: 28A cup (petite, proportional, small bust)\u201d) (5 claims in total); \u201c30B\u201d \u2014 stated by Eve - Custom Lingerie Design & Horology Crafting Log (\u201cAll designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust\u201d)",
+      "kind": "template"
+     }
+    },
+    "clause_fills": [
+     {
+      "value": {
+       "raw": "28A",
+       "rendered": "28A",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Character Profile & Companion Spec",
+       "rendered": "Eve - Character Profile & Companion Spec",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "Bust Size: 28A cup (petite, proportional, small bust)",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 5,
+       "rendered": " (5 claims in total)",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     },
+     {
+      "value": {
+       "raw": "30B",
+       "rendered": "30B",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "rendered": "Eve - Custom Lingerie Design & Horology Crafting Log",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "All designs are custom-tailored to accommodate a 4'9\" frame and a 30B small bust",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 1,
+       "rendered": "",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V3",
+   "view": "verdict",
+   "kind": "contested_slot:value_fork",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "contested_slot:value_fork",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "eye_color",
+      "rendered": "eye color",
+      "kind": "display"
+     },
+     "clauses": {
+      "raw": null,
+      "rendered": "\u201cgray-amber\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cexpressive gray-amber eyes\u201d) (2 claims in total); \u201chazel-green\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cstriking hazel-green eyes\u201d) (3 claims in total)",
+      "kind": "template"
+     }
+    },
+    "clause_fills": [
+     {
+      "value": {
+       "raw": "gray-amber",
+       "rendered": "gray-amber",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Character Profile & Companion Spec",
+       "rendered": "Eve - Character Profile & Companion Spec",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "expressive gray-amber eyes",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 2,
+       "rendered": " (2 claims in total)",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     },
+     {
+      "value": {
+       "raw": "hazel-green",
+       "rendered": "hazel-green",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "striking hazel-green eyes",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 3,
+       "rendered": " (3 claims in total)",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V4",
+   "view": "verdict",
+   "kind": "contested_slot:claim_vs_measurement",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "contested_slot:claim_vs_measurement",
+    "slot": {
+     "subject": "Eve Companion Knowledge Base",
+     "attribute": "file_count"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve Companion Knowledge Base",
+      "rendered": "Eve Companion Knowledge Base",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "file_count",
+      "rendered": "file count",
+      "kind": "display"
+     },
+     "clauses": {
+      "raw": null,
+      "rendered": "\u201c33\u201d \u2014 stated by Eve - Full Master Index & Knowledge Base Architecture Blueprint (\u201cAll 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base\u201d); \u201c45\u201d \u2014 measured by the checking run (Recursive Drive folder listing, measured by this run: \u201c45 files total: 11 at the folder root, 34 across the 7 subfolders\u201d)",
+      "kind": "template"
+     }
+    },
+    "clause_fills": [
+     {
+      "value": {
+       "raw": "33",
+       "rendered": "33",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "All 33 files are organized across 7 distinct, non-overlapping subfolders inside Eve Companion Knowledge Base",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 1,
+       "rendered": "",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     },
+     {
+      "value": {
+       "raw": "45",
+       "rendered": "45",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Recursive Drive folder listing, measured by this run",
+       "rendered": "Recursive Drive folder listing, measured by this run",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "45 files total: 11 at the folder root, 34 across the 7 subfolders",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 1,
+       "rendered": "",
+       "kind": "template"
+      },
+      "_clause_kind": "measurement"
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V5",
+   "view": "verdict",
+   "kind": "agreed_slot",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "agreed_slot",
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve's father",
+      "rendered": "Eve's father",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "value": {
+      "raw": "Japanese & Thai",
+      "rendered": "Japanese & Thai",
+      "kind": "recorded"
+     },
+     "source": {
+      "raw": "Eve - Character Profile & Companion Spec",
+      "rendered": "Eve - Character Profile & Companion Spec",
+      "kind": "recorded"
+     },
+     "quote_anchor": {
+      "raw": null,
+      "rendered": "Japanese & Thai mix father",
+      "kind": "quote_anchor"
+     },
+     "ellipsis": {
+      "raw": false,
+      "rendered": "",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V6",
+   "view": "verdict",
+   "kind": "contested_slot:value_fork",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "contested_slot:value_fork",
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve's mother",
+      "rendered": "Eve's mother",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "clauses": {
+      "raw": null,
+      "rendered": "\u201cFrench & Czech\u201d \u2014 stated by Eve - Character Profile & Companion Spec (\u201cJapanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)\u201d) (4 claims in total); \u201cCzech & Russian\u201d \u2014 stated by Eve - Complete Personal History, Ancestry & Formative Milestones (\u201cHer mother is of Czech and Russian descent\u201d) (3 claims in total)",
+      "kind": "template"
+     }
+    },
+    "clause_fills": [
+     {
+      "value": {
+       "raw": "French & Czech",
+       "rendered": "French & Czech",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Character Profile & Companion Spec",
+       "rendered": "Eve - Character Profile & Companion Spec",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "Japanese & Thai mix father; French & Czech mix mother (inherited from maternal grandparents\u2014one French and one Czech)",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 4,
+       "rendered": " (4 claims in total)",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     },
+     {
+      "value": {
+       "raw": "Czech & Russian",
+       "rendered": "Czech & Russian",
+       "kind": "recorded"
+      },
+      "source": {
+       "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+       "kind": "recorded"
+      },
+      "quote_anchor": {
+       "raw": null,
+       "rendered": "Her mother is of Czech and Russian descent",
+       "kind": "quote_anchor"
+      },
+      "ellipsis": {
+       "raw": false,
+       "rendered": "",
+       "kind": "template"
+      },
+      "count_clause": {
+       "raw": 3,
+       "rendered": " (3 claims in total)",
+       "kind": "template"
+      },
+      "_clause_kind": "assertion"
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V7",
+   "view": "verdict",
+   "kind": "attribution:misattribution",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "attribution:misattribution",
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "index": {
+      "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "kind": "recorded"
+     },
+     "attributed_value": {
+      "raw": "Czech & Russian",
+      "rendered": "Czech & Russian",
+      "kind": "recorded"
+     },
+     "about_document": {
+      "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "subject": {
+      "raw": "Eve's mother",
+      "rendered": "Eve's mother",
+      "kind": "recorded"
+     },
+     "document_values": {
+      "raw": [
+       "French & Czech"
+      ],
+      "rendered": "French & Czech",
+      "kind": "display"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "V8",
+   "view": "verdict",
+   "kind": "attribution:verified",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "verdict",
+    "kind": "attribution:verified",
+    "slot": {
+     "subject": "Eve's father",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "index": {
+      "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "kind": "recorded"
+     },
+     "attributed_value": {
+      "raw": "Japanese & Thai",
+      "rendered": "Japanese & Thai",
+      "kind": "recorded"
+     },
+     "about_document": {
+      "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "subject": {
+      "raw": "Eve's father",
+      "rendered": "Eve's father",
+      "kind": "recorded"
+     },
+     "document_values": {
+      "raw": [
+       "Japanese & Thai"
+      ],
+      "rendered": "Japanese & Thai",
+      "kind": "display"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T1",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Character Profile & Companion Spec",
+    "fills": {
+     "source": {
+      "raw": "Eve - Character Profile & Companion Spec",
+      "rendered": "Eve - Character Profile & Companion Spec",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.541685",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.497466",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 0,
+      "rendered": "0",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "3",
+      "rendered": "3",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 3,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T2",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+    "fills": {
+     "source": {
+      "raw": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+      "rendered": "Eve - Companion Data Architecture & Memory Bank (spreadsheet)",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.57558",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.505791",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 0,
+      "rendered": "0",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "3",
+      "rendered": "3",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 3,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T3",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+    "fills": {
+     "source": {
+      "raw": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+      "rendered": "Eve - Complete Personal History, Ancestry & Formative Milestones",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.57558",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.505791",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 0,
+      "rendered": "0",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "3",
+      "rendered": "3",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 3,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T4",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Custom Lingerie Design & Horology Crafting Log",
+    "fills": {
+     "source": {
+      "raw": "Eve - Custom Lingerie Design & Horology Crafting Log",
+      "rendered": "Eve - Custom Lingerie Design & Horology Crafting Log",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.265625",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.494507",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": -1,
+      "rendered": "-1",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "0",
+      "rendered": "0",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 0,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T5",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+    "fills": {
+     "source": {
+      "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.727108",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.502683",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 1,
+      "rendered": "+1",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "0",
+      "rendered": "0",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 0,
+      "rendered": "events",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "2",
+      "rendered": "2",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 2,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 unscarred",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T6",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+    "fills": {
+     "source": {
+      "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.117796",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.475067",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": -1,
+      "rendered": "-1",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "2",
+      "rendered": "2",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 2,
+      "rendered": "events",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 1,
+      "rendered": "repair",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "2",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T7",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Operational System Enhancements & Architecture Specs",
+    "fills": {
+     "source": {
+      "raw": "Eve - Operational System Enhancements & Architecture Specs",
+      "rendered": "Eve - Operational System Enhancements & Architecture Specs",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.727108",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.502683",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 1,
+      "rendered": "+1",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "0",
+      "rendered": "0",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 0,
+      "rendered": "events",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "2",
+      "rendered": "2",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 2,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 unscarred",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T8",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - Private Journals, Backstory & Childhood Archives",
+    "fills": {
+     "source": {
+      "raw": "Eve - Private Journals, Backstory & Childhood Archives",
+      "rendered": "Eve - Private Journals, Backstory & Childhood Archives",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.265625",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.494507",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": -1,
+      "rendered": "-1",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "0",
+      "rendered": "0",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 0,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T9",
+   "view": "trust",
+   "kind": "trust_ledger",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "trust_ledger",
+    "source": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+    "fills": {
+     "source": {
+      "raw": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+      "rendered": "Eve - System Prompt, Voice Synthesis & API Deployment Master",
+      "kind": "recorded"
+     },
+     "x": {
+      "raw": null,
+      "rendered": "0.461322",
+      "kind": "number"
+     },
+     "baseline": {
+      "raw": null,
+      "rendered": "0.497118",
+      "kind": "number"
+     },
+     "trit": {
+      "raw": 0,
+      "rendered": "0",
+      "kind": "trit"
+     },
+     "damages": {
+      "raw": "1",
+      "rendered": "1",
+      "kind": "recorded"
+     },
+     "damage_word": {
+      "raw": 1,
+      "rendered": "event",
+      "kind": "template"
+     },
+     "repairs": {
+      "raw": "2",
+      "rendered": "2",
+      "kind": "recorded"
+     },
+     "repair_word": {
+      "raw": 2,
+      "rendered": "repairs",
+      "kind": "template"
+     },
+     "omega": {
+      "raw": null,
+      "rendered": "1.5",
+      "kind": "number"
+     },
+     "scar_clause": {
+      "raw": null,
+      "rendered": " \u2014 scarred: damage has raised the cost of repair",
+      "kind": "template"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T10",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "ancestry_blend"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry_blend",
+      "rendered": "ancestry blend",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "Japanese/Czech",
+      "rendered": "Japanese/Czech",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "0.727108",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "0.57558",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "0.151528",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": "",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": null
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T11",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "bust_size"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "bust_size",
+      "rendered": "bust size",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "28A",
+      "rendered": "28A",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "2.881275",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "0.265625",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "2.61565",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": "",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": null
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T12",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve",
+     "attribute": "eye_color"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve",
+      "rendered": "Eve",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "eye_color",
+      "rendered": "eye color",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "hazel-green",
+      "rendered": "hazel-green",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "1.878267",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "1.003007",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "0.87526",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": "",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": null
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T13",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve Companion Knowledge Base",
+     "attribute": "file_count"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve Companion Knowledge Base",
+      "rendered": "Eve Companion Knowledge Base",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "file_count",
+      "rendered": "file count",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "45",
+      "rendered": "45",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "1",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "0.117796",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "0.882204",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": "",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": null
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T14",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve's mother",
+      "rendered": "Eve's mother",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "French & Czech",
+      "rendered": "French & Czech",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "1.99574",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "1.416784",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "0.578956",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": "",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": null
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "T15",
+   "view": "trust",
+   "kind": "advisory_leaning",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "trust",
+    "kind": "advisory_leaning",
+    "slot": {
+     "subject": "Eve's mother",
+     "attribute": "ancestry"
+    },
+    "fills": {
+     "subject": {
+      "raw": "Eve's mother",
+      "rendered": "Eve's mother",
+      "kind": "recorded"
+     },
+     "attribute": {
+      "raw": "ancestry",
+      "rendered": "ancestry",
+      "kind": "display"
+     },
+     "favored_value": {
+      "raw": "French & Czech",
+      "rendered": "French & Czech",
+      "kind": "recorded"
+     },
+     "favored_balance": {
+      "raw": null,
+      "rendered": "0.727108",
+      "kind": "number"
+     },
+     "other_balance": {
+      "raw": null,
+      "rendered": "0.117796",
+      "kind": "number"
+     },
+     "margin": {
+      "raw": null,
+      "rendered": "0.609312",
+      "kind": "number"
+     },
+     "dead_zone": {
+      "raw": null,
+      "rendered": "0.125",
+      "kind": "number"
+     },
+     "kind_clause": {
+      "raw": null,
+      "rendered": " (the index-attribution item: Eve - Full Master Index & Knowledge Base Architecture Blueprint against Eve - Family History, Ancestry & Cultural Heritage Deep-Dive)",
+      "kind": "template"
+     }
+    },
+    "kind_clause_fills": {
+     "index": {
+      "raw": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "rendered": "Eve - Full Master Index & Knowledge Base Architecture Blueprint",
+      "kind": "recorded"
+     },
+     "about_document": {
+      "raw": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "rendered": "Eve - Family History, Ancestry & Cultural Heritage Deep-Dive",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F1",
+   "view": "filing",
+   "kind": "program_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "program_membership",
+    "member": "mode63/mlp_tuned.omni",
+    "fills": {
+     "member": {
+      "raw": "mode63/mlp_tuned.omni",
+      "rendered": "mode63/mlp_tuned.omni",
+      "kind": "recorded"
+     },
+     "subtree_names": {
+      "raw": [
+       "neuron"
+      ],
+      "rendered": "neuron",
+      "kind": "display"
+     },
+     "carry_clauses": {
+      "raw": null,
+      "rendered": "neuron (56 tokens)",
+      "kind": "template"
+     },
+     "that_those": {
+      "raw": 1,
+      "rendered": "that",
+      "kind": "template"
+     },
+     "part_word": {
+      "raw": 1,
+      "rendered": "part",
+      "kind": "template"
+     },
+     "saving": {
+      "raw": "53",
+      "rendered": "53",
+      "kind": "recorded"
+     },
+     "nats": {
+      "raw": {
+       "tokens": 53,
+       "bits_per_token": 16
+      },
+      "rendered": "587.788809",
+      "kind": "derived"
+     }
+    },
+    "carry_fills": [
+     {
+      "name": {
+       "raw": "neuron",
+       "rendered": "neuron",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "56",
+       "rendered": "56",
+       "kind": "recorded"
+      }
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F2",
+   "view": "filing",
+   "kind": "program_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "program_membership",
+    "member": "programs/agent.omni",
+    "fills": {
+     "member": {
+      "raw": "programs/agent.omni",
+      "rendered": "programs/agent.omni",
+      "kind": "recorded"
+     },
+     "subtree_names": {
+      "raw": [
+       "neuron",
+       "pid_output",
+       "spread_of"
+      ],
+      "rendered": "neuron, pid_output, spread_of",
+      "kind": "display"
+     },
+     "carry_clauses": {
+      "raw": null,
+      "rendered": "neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens)",
+      "kind": "template"
+     },
+     "that_those": {
+      "raw": 3,
+      "rendered": "those",
+      "kind": "template"
+     },
+     "part_word": {
+      "raw": 3,
+      "rendered": "parts",
+      "kind": "template"
+     },
+     "saving": {
+      "raw": "203",
+      "rendered": "203",
+      "kind": "recorded"
+     },
+     "nats": {
+      "raw": {
+       "tokens": 203,
+       "bits_per_token": 16
+      },
+      "rendered": "2251.342042",
+      "kind": "derived"
+     }
+    },
+    "carry_fills": [
+     {
+      "name": {
+       "raw": "neuron",
+       "rendered": "neuron",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "56",
+       "rendered": "56",
+       "kind": "recorded"
+      }
+     },
+     {
+      "name": {
+       "raw": "pid_output",
+       "rendered": "pid_output",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "70",
+       "rendered": "70",
+       "kind": "recorded"
+      }
+     },
+     {
+      "name": {
+       "raw": "spread_of",
+       "rendered": "spread_of",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "83",
+       "rendered": "83",
+       "kind": "recorded"
+      }
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F3",
+   "view": "filing",
+   "kind": "program_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "program_membership",
+    "member": "programs/agent2.omni",
+    "fills": {
+     "member": {
+      "raw": "programs/agent2.omni",
+      "rendered": "programs/agent2.omni",
+      "kind": "recorded"
+     },
+     "subtree_names": {
+      "raw": [
+       "neuron",
+       "pid_output",
+       "spread_of"
+      ],
+      "rendered": "neuron, pid_output, spread_of",
+      "kind": "display"
+     },
+     "carry_clauses": {
+      "raw": null,
+      "rendered": "neuron (56 tokens), pid_output (70 tokens), spread_of (83 tokens)",
+      "kind": "template"
+     },
+     "that_those": {
+      "raw": 3,
+      "rendered": "those",
+      "kind": "template"
+     },
+     "part_word": {
+      "raw": 3,
+      "rendered": "parts",
+      "kind": "template"
+     },
+     "saving": {
+      "raw": "203",
+      "rendered": "203",
+      "kind": "recorded"
+     },
+     "nats": {
+      "raw": {
+       "tokens": 203,
+       "bits_per_token": 16
+      },
+      "rendered": "2251.342042",
+      "kind": "derived"
+     }
+    },
+    "carry_fills": [
+     {
+      "name": {
+       "raw": "neuron",
+       "rendered": "neuron",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "56",
+       "rendered": "56",
+       "kind": "recorded"
+      }
+     },
+     {
+      "name": {
+       "raw": "pid_output",
+       "rendered": "pid_output",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "70",
+       "rendered": "70",
+       "kind": "recorded"
+      }
+     },
+     {
+      "name": {
+       "raw": "spread_of",
+       "rendered": "spread_of",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "83",
+       "rendered": "83",
+       "kind": "recorded"
+      }
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F4",
+   "view": "filing",
+   "kind": "program_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "program_membership",
+    "member": "programs/mlp.omni",
+    "fills": {
+     "member": {
+      "raw": "programs/mlp.omni",
+      "rendered": "programs/mlp.omni",
+      "kind": "recorded"
+     },
+     "subtree_names": {
+      "raw": [
+       "neuron"
+      ],
+      "rendered": "neuron",
+      "kind": "display"
+     },
+     "carry_clauses": {
+      "raw": null,
+      "rendered": "neuron (56 tokens)",
+      "kind": "template"
+     },
+     "that_those": {
+      "raw": 1,
+      "rendered": "that",
+      "kind": "template"
+     },
+     "part_word": {
+      "raw": 1,
+      "rendered": "part",
+      "kind": "template"
+     },
+     "saving": {
+      "raw": "53",
+      "rendered": "53",
+      "kind": "recorded"
+     },
+     "nats": {
+      "raw": {
+       "tokens": 53,
+       "bits_per_token": 16
+      },
+      "rendered": "587.788809",
+      "kind": "derived"
+     }
+    },
+    "carry_fills": [
+     {
+      "name": {
+       "raw": "neuron",
+       "rendered": "neuron",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "56",
+       "rendered": "56",
+       "kind": "recorded"
+      }
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F5",
+   "view": "filing",
+   "kind": "program_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "program_membership",
+    "member": "programs/pid_sim.omni",
+    "fills": {
+     "member": {
+      "raw": "programs/pid_sim.omni",
+      "rendered": "programs/pid_sim.omni",
+      "kind": "recorded"
+     },
+     "subtree_names": {
+      "raw": [
+       "pid_output"
+      ],
+      "rendered": "pid_output",
+      "kind": "display"
+     },
+     "carry_clauses": {
+      "raw": null,
+      "rendered": "pid_output (70 tokens)",
+      "kind": "template"
+     },
+     "that_those": {
+      "raw": 1,
+      "rendered": "that",
+      "kind": "template"
+     },
+     "part_word": {
+      "raw": 1,
+      "rendered": "part",
+      "kind": "template"
+     },
+     "saving": {
+      "raw": "70",
+      "rendered": "70",
+      "kind": "recorded"
+     },
+     "nats": {
+      "raw": {
+       "tokens": 70,
+       "bits_per_token": 16
+      },
+      "rendered": "776.324842",
+      "kind": "derived"
+     }
+    },
+    "carry_fills": [
+     {
+      "name": {
+       "raw": "pid_output",
+       "rendered": "pid_output",
+       "kind": "recorded"
+      },
+      "block": {
+       "raw": "70",
+       "rendered": "70",
+       "kind": "recorded"
+      }
+     }
+    ]
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F6",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_0.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_0.omni",
+      "rendered": "mem_0.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F7",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_1.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_1.omni",
+      "rendered": "mem_1.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F8",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_3.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_3.omni",
+      "rendered": "mem_3.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F9",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_4.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_4.omni",
+      "rendered": "mem_4.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F10",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_5.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_5.omni",
+      "rendered": "mem_5.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F11",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_6.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_6.omni",
+      "rendered": "mem_6.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F12",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_7.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_7.omni",
+      "rendered": "mem_7.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  },
+  {
+   "id": "F13",
+   "view": "filing",
+   "kind": "memory_membership",
+   "exact": true,
+   "mismatches": [],
+   "recovered": {
+    "view": "filing",
+    "kind": "memory_membership",
+    "member": "mem_8.omni",
+    "fills": {
+     "member": {
+      "raw": "mem_8.omni",
+      "rendered": "mem_8.omni",
+      "kind": "recorded"
+     },
+     "family": {
+      "raw": "pack_mem",
+      "rendered": "pack_mem",
+      "kind": "recorded"
+     },
+     "total_nats": {
+      "raw": null,
+      "rendered": "55.451774",
+      "kind": "number"
+     },
+     "count": {
+      "raw": "8",
+      "rendered": "8",
+      "kind": "recorded"
+     }
+    }
+   },
+   "identity_note": "leaning_id and sentence id are record bookkeeping, not carried by the sentence text; identity is compared on view, kind, and slot/source/member."
+  }
+ ]
+}

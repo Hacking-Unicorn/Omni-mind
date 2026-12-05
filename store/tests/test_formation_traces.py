@@ -156,7 +156,16 @@ class TestLeg5ScratchProvenance(ScratchFixture):
             # +18 lesson nodes, all registered by the module
             # gate), so the scratch count is 209 + 3 = 212 by
             # the same derivation.
-            self.assertEqual(leg["node_count"], 212)
+            # Re-registered 2026-12-05 for the English reader
+            # (branch build/english-reader): the real DAG grew
+            # 209 -> 215 (+6 reader artifacts registered by the
+            # reader's own runs: english-reader-parameters-v1,
+            # english-corpus-v1, english-heldout-v1,
+            # english-reader-claims-2026-12-05,
+            # english-ingest-2026-12-05,
+            # english-recover-2026-12-05), so the scratch count
+            # is 215 + 3 = 218 by the same derivation.
+            self.assertEqual(leg["node_count"], 218)
             self.assertTrue(leg["pass"])
 
 
