@@ -1,0 +1,72 @@
+// ==============================================================================
+// FACTOR_CHECK — verify a claimed factorization (batch 2, lesson 7)
+// ==============================================================================
+//
+//   main(P, c, r1, r2) -> payload * 8 + status
+//
+// The claim: P(x) = c * (x - r1) * (x - r2), where P is a
+// POLY3 packing and |c|, |r1|, |r2| <= 100. Answers:
+//   status 0, payload +1: PROVEN — the expansion's
+//       coefficients equal P's, coefficient by coefficient.
+//   status 6, payload = the first mismatching coefficient
+//       index (0, 1, or 2): DECIDED-NEGATIVE — a concrete
+//       refutation witness, not a shrug.
+//   status 1: REFUSED (packing out of range, or a parameter
+//       out of domain) — the trit-0 outcome: this checker
+//       cannot decide here.
+//
+// Derivation. Expanding: c*(x - r1)*(x - r2) =
+// c*x^2 - c*(r1 + r2)*x + c*r1*r2. Two polynomials of
+// degree <= 2 are identical iff all three coefficients
+// agree (a polynomial's coefficients are unique — the
+// monomials 1, x, x^2 are linearly independent), so the
+// three comparisons ARE the proof, and the first index
+// where they disagree is a complete refutation: at that
+// index the two sides differ, so the claimed identity is
+// false. The expansion's coefficients are bounded by
+// 100 * 200 = 20000 and 100 * 100 * 100 = 10^6, while P's
+// coefficients lie in [-25, 25] — a claim with large c can
+// therefore be refuted but never proven, which the
+// coefficient comparison expresses naturally.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(68775, 1, 1, 2) -> 8    (x^2 - 3x + 2, PROVEN)
+//   main(68776, 1, 1, 2) -> 6    (constant 3 vs 2: witness 0)
+//   main(132651, 1, 1, 2) -> 1   (REFUSED: packing range)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(p: i64, c: i64, r1: i64, r2: i64) -> i64 {
+    let badp: i64 = if_neg p { 1 } else { 0 };
+    let badp2: i64 = if_pos (p - 132650) { 1 } else { 0 };
+    let badc: i64 = if_pos (iabs(c) - 100) { 1 } else { 0 };
+    let badr1: i64 = if_pos (iabs(r1) - 100) { 1 } else { 0 };
+    let badr2: i64 = if_pos (iabs(r2) - 100) { 1 } else { 0 };
+    let bad: i64 = if_pos (badp + badp2 + badc + badr1 + badr2)
+        { 1 } else { 0 };
+    // Decode P and expand the claim.
+    let a0: i64 = p % 51 - 25;
+    let a1: i64 = (p / 51) % 51 - 25;
+    let a2: i64 = (p / 51) / 51 - 25;
+    let e2: i64 = c;
+    let e1: i64 = 0 - c * (r1 + r2);
+    let e0: i64 = c * r1 * r2;
+    // Compare from the constant term up; the first mismatch
+    // is the witness.
+    let d0: i64 = std_trit_mux(egate(a0 - e0), 0, 1, 0);
+    let d1: i64 = std_trit_mux(egate(a1 - e1), 0, 1, 0);
+    let d2: i64 = std_trit_mux(egate(a2 - e2), 0, 1, 0);
+    let proven: i64 = 1 * 8 + 0;
+    let at2: i64 = std_trit_mux(egate(d2), 2 * 8 + 6, 2 * 8 + 6, proven);
+    let at1: i64 = std_trit_mux(egate(d1), 1 * 8 + 6, 1 * 8 + 6, at2);
+    let verdict: i64 = std_trit_mux(egate(d0), 0 * 8 + 6, 0 * 8 + 6, at1);
+    return std_trit_mux(egate(bad), verdict, verdict, 1);
+}

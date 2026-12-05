@@ -1,0 +1,106 @@
+{
+ "program": "lin_inverse",
+ "lesson": "inverse of a linear function",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    2,
+    3
+   ],
+   "note": "alpha 1/2, beta -3/2",
+   "expected": 64144152007984
+  },
+  {
+   "args": [
+    0,
+    5
+   ],
+   "note": "REFUSAL: constant function",
+   "expected": 1
+  },
+  {
+   "args": [
+    -4,
+    0
+   ],
+   "note": "alpha -1/4, beta 0",
+   "expected": 64016056056000
+  },
+  {
+   "args": [
+    1,
+    0
+   ],
+   "note": "identity",
+   "expected": 64144120032000
+  },
+  {
+   "args": [
+    -1,
+    1000
+   ],
+   "note": "alpha -1, beta 1000",
+   "expected": 64015975992000
+  },
+  {
+   "args": [
+    1000,
+    -1000
+   ],
+   "note": "corner",
+   "expected": 64176112024008
+  },
+  {
+   "args": [
+    7,
+    3
+   ],
+   "note": "alpha 1/7, beta -3/7",
+   "expected": 64144312128024
+  },
+  {
+   "args": [
+    -7,
+    -3
+   ],
+   "note": "alpha -1/7, beta -3/7",
+   "expected": 64016152080024
+  },
+  {
+   "args": [
+    1000,
+    1000
+   ],
+   "note": "corner, beta -1",
+   "expected": 64176111991992
+  },
+  {
+   "args": [
+    -1000,
+    0
+   ],
+   "note": "alpha -1/1000",
+   "expected": 64047951960000
+  },
+  {
+   "args": [
+    1001,
+    0
+   ],
+   "note": "REFUSAL: m out of domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    1,
+    1001
+   ],
+   "note": "REFUSAL: t out of domain",
+   "expected": 1
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 4,
+ "lesson_title": "exact integer logarithm",
+ "program": "log_exact",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/log_exact.omni",
+ "source_sha256": "9a379f0ea6c9a976481d7f43da148b5971a047f10b2993f6286af0bbf8e3329e",
+ "golden_file": "store/modules/algebra-batch-2/goldens/log_exact.goldens.json",
+ "golden_cases": 17,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 193 nodes verified, graph is a DAG"
+ },
+ "attempt": 2,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 700,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 17,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 17,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 17,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

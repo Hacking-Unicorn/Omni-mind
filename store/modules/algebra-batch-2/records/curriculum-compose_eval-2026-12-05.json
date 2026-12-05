@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 3,
+ "lesson_title": "composition: evaluation",
+ "program": "compose_eval",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/compose_eval.omni",
+ "source_sha256": "8366381bfeb952d56f11e1252a1deb8bbb9c5b86f35992fba3633b389410ef71",
+ "golden_file": "store/modules/algebra-batch-2/goldens/compose_eval.goldens.json",
+ "golden_cases": 12,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 176 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 612,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 12,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

@@ -1,0 +1,98 @@
+// ==============================================================================
+// GEO_SUM — sum of n terms of a geometric sequence (batch 2, lesson 6)
+// ==============================================================================
+//
+//   main(a1, r, n) -> S * 8 + status,  S = sum_k a1 * r^k
+//
+// Domain: |a1| <= 10^6, |r| <= 10^3, 1 <= n <= 64 (else
+// status 1, REFUSED). Status: 0 = ok, 1 = REFUSED,
+// 4 = NOT REPRESENTABLE: any term a1 * r^k (k < n) or any
+// partial sum exceeds LIMIT = 10^18 in magnitude — the same
+// statement the bignum oracle checks. The program computes
+// the sum by accumulation (never by the closed form
+// a1*(r^n - 1)/(r - 1): the closed form's intermediate r^n
+// can overflow the register for sums that are themselves
+// representable, and its r = 1 case divides by zero —
+// accumulation has neither defect), guarding each term
+// before it is formed and each partial sum after it is
+// added (|S_new| <= 2 * 10^18 < 2^63, so the post-check
+// itself cannot wrap).
+//
+// The declared step budget (2000000) is sized for the
+// accumulation loop: the rust-wasm route enforces the
+// budget, and 64 iterations of this body measure past
+// 100000 steps (measured during this batch's adoption).
+//
+// Derivation. S is defined by the accumulation; the checks
+// are geo_nth's pre-check applied per term plus the partial
+// sums read off the accumulator. For |r| >= 1 term
+// magnitudes are non-decreasing, so a term that would pass
+// LIMIT is caught by the pre-check before it is formed
+// (a flagged "next term" counts only when another term
+// actually remains); for |r| <= 1 no term or sum can pass
+// LIMIT from an in-domain start except the sums of many
+// maximal terms, which the post-check catches.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(1, 2, 10) -> 1023 * 8 = 8184
+//   main(5, 1, 64) -> 320 * 8 = 2560   (the r = 1 case)
+//   main(1, 10, 20) -> 4   (a term passes LIMIT)
+//   main(1, 2, 0)  -> 1    (REFUSED: n < 1)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(2000000)]
+#[mem_budget(8192)]
+fn main(a1: i64, r: i64, n: i64) -> i64 {
+    let lim: i64 = 1000000000 * 1000000000;
+    let bada: i64 = if_pos (iabs(a1) - 1000000) { 1 } else { 0 };
+    let badr: i64 = if_pos (iabs(r) - 1000) { 1 } else { 0 };
+    let badn: i64 = if_neg (n - 1) { 1 } else { 0 };
+    let badn2: i64 = if_pos (n - 64) { 1 } else { 0 };
+    let bad: i64 = if_pos (bada + badr + badn + badn2)
+        { 1 } else { 0 };
+    let r_safe: i64 = std_trit_mux(egate(r), r, 1, r);
+    let ra: i64 = iabs(r_safe);
+    let term: i64 = a1;
+    let sum: i64 = 0;
+    let exceeded: i64 = 0;
+    let i: i64 = 0;
+    let c1: i64 = std_trit_mux(egate(n - i), 0, 0, 1);
+    let c2: i64 = std_trit_mux(egate(64 - i), 0, 0, 1);
+    let c3: i64 = 1 - exceeded;
+    while 0 < c1 * c2 * c3 {
+        // Term and partial-sum checks for this term. (Muxes,
+        // not if-expressions: the M3 frontend's per-function
+        // branch budget is ifs + 2 per while <= 8, measured
+        // during this batch's adoption; see the batch report.)
+        let tbad: i64 = std_trit_mux(egate(iabs(term) - lim),
+                                     0, 0, 1);
+        let snew: i64 = sum + term;
+        let sbad: i64 = std_trit_mux(egate(iabs(snew) - lim),
+                                     0, 0, 1);
+        exceeded = std_trit_mux(egate(exceeded + tbad + sbad),
+                                exceeded, exceeded, 1);
+        sum = snew;
+        // Pre-check the NEXT term; it counts only if another
+        // term remains to be added.
+        let over: i64 = std_trit_mux(egate(iabs(term) - lim / ra),
+                                     0, 0, 1);
+        let more: i64 = std_trit_mux(egate(n - i - 1), 0, 0, 1);
+        exceeded = std_trit_mux(egate(exceeded + over * more),
+                                exceeded, exceeded, 1);
+        term = std_trit_mux(egate(over), term * r, term * r, term);
+        i = i + 1;
+        c1 = std_trit_mux(egate(n - i), 0, 0, 1);
+        c2 = std_trit_mux(egate(64 - i), 0, 0, 1);
+        c3 = 1 - exceeded;
+    }
+    let ok: i64 = sum * 8 + 0;
+    let by_exc: i64 = std_trit_mux(egate(exceeded), ok, ok, 4);
+    return std_trit_mux(egate(bad), by_exc, by_exc, 1);
+}

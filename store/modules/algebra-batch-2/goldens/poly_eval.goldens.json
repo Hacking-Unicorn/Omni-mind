@@ -1,0 +1,138 @@
+{
+ "program": "poly_eval",
+ "lesson": "polynomials: evaluation",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68926,
+    2
+   ],
+   "note": "x^2 at 2",
+   "expected": 32
+  },
+  {
+   "args": [
+    66325,
+    5
+   ],
+   "note": "zero polynomial",
+   "expected": 0
+  },
+  {
+   "args": [
+    0,
+    5
+   ],
+   "note": "packing 0: all -25",
+   "expected": -6200
+  },
+  {
+   "args": [
+    132650,
+    10000
+   ],
+   "note": "max coeffs, max x",
+   "expected": 20002000200
+  },
+  {
+   "args": [
+    130100,
+    -10000
+   ],
+   "note": "alternating, min x",
+   "expected": 20002000200
+  },
+  {
+   "args": [
+    71375,
+    1
+   ],
+   "note": "at a root",
+   "expected": 0
+  },
+  {
+   "args": [
+    71375,
+    2
+   ],
+   "note": "at the other root",
+   "expected": 24
+  },
+  {
+   "args": [
+    66318,
+    9999
+   ],
+   "note": "constant",
+   "expected": -56
+  },
+  {
+   "args": [
+    66376,
+    -10000
+   ],
+   "note": "identity at min x",
+   "expected": -80000
+  },
+  {
+   "args": [
+    79231,
+    0
+   ],
+   "note": "at x = 0 -> a0",
+   "expected": 24
+  },
+  {
+   "args": [
+    2550,
+    -9999
+   ],
+   "note": "near bounds",
+   "expected": -19998000200
+  },
+  {
+   "args": [
+    132650,
+    -10000
+   ],
+   "note": "max coeffs, min x",
+   "expected": 19998000200
+  },
+  {
+   "args": [
+    -1,
+    2
+   ],
+   "note": "REFUSAL: packing -1",
+   "expected": 1
+  },
+  {
+   "args": [
+    132651,
+    2
+   ],
+   "note": "REFUSAL: packing 132651",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    10001
+   ],
+   "note": "REFUSAL: x too large",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    -10001
+   ],
+   "note": "REFUSAL: x too small",
+   "expected": 1
+  }
+ ]
+}

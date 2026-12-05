@@ -1,0 +1,118 @@
+// ==============================================================================
+// RAT_POW — exact rational power (Curriculum batch 2, lesson 4)
+// ==============================================================================
+//
+//   main(n, d, e) -> pack((n/d)^e) * 8 + status
+//
+// The exact rational (n/d)^e for |n| <= 100, 1 <= |d| <= 100,
+// |e| <= 6, returned as a normalized fraction packed with
+// D = 10^6 (batch 1's fraction packing). Status: 0 = ok,
+// 1 = REFUSED (out of domain, d = 0, or 0 to a negative
+// power), 4 = NOT REPRESENTABLE (the reduced value's
+// components exceed 10^6 — the exact answer exists and this
+// lesson's register cannot hold it; it says so rather than
+// rounding). 0^0 := 1, batch 1's recorded convention.
+//
+// Derivation. For e >= 0, (n/d)^e = n^e / d^e by the
+// definition of exponentiation of a quotient; for e < 0,
+// (n/d)^e = (d/n)^(-e) (the reciprocal power), which is why
+// n = 0 with e < 0 is a refusal — the reciprocal does not
+// exist. Powers are bounded before they are computed:
+// |n|, |d| <= 100 and |e| <= 6 give |n^e|, |d^e| <= 100^6 =
+// 10^12, far inside i64, so no intermediate wraps. The
+// representability test runs AFTER reduction by
+// gcd(|n^e|, |d^e|): (100/100)^6 is 1, not 10^12, and the
+// lesson credits the reduced value, as frac_norm's
+// canonical-form argument licenses.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(2, 3, 2)   -> (2/3)^2 = 4/9: pack 9000013,
+//       result 72000104
+//   main(2, 3, -2)  -> 9/4: pack 19000013, result 152000104
+//   main(100, 1, 6) -> 4   (10^12: NOT REPRESENTABLE)
+//   main(0, 5, 0)   -> pack(1, 1) * 8 = 24000016  (0^0 := 1)
+//   main(0, 5, -1)  -> 1   (REFUSED: reciprocal of zero)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(px: i64, py: i64) -> i64 {
+    // Euclid on non-negative operands (batch 1's gcd);
+    // parameters copied to let-bound locals (M3_CODE_8).
+    let x: i64 = px;
+    let y: i64 = py;
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn pow_small(pb: i64, pk: i64) -> i64 {
+    // b^k for 0 <= k <= 6 by repeated multiplication; the
+    // caller bounds |b| <= 100, so |b^k| <= 10^12.
+    let acc: i64 = 1;
+    let i: i64 = 0;
+    while i < pk {
+        acc = acc * pb;
+        i = i + 1;
+    }
+    return acc;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(n: i64, d: i64, e: i64) -> i64 {
+    // Domain flags -> status 1. (Five of the flags are muxes,
+    // not if-expressions: the M3 frontend's per-function
+    // branch budget is ifs + 2 per while <= 8 — measured
+    // during this batch's adoption; see the batch report.)
+    let badn: i64 = std_trit_mux(egate(iabs(n) - 100), 0, 0, 1);
+    let badd: i64 = std_trit_mux(egate(iabs(d) - 100), 0, 0, 1);
+    let badd0: i64 = std_trit_mux(egate(d), 0, 1, 0);
+    let bade: i64 = std_trit_mux(egate(iabs(e) - 6), 0, 0, 1);
+    let zero_base_neg_e: i64 = if_neg e { 1 } else { 0 };
+    let badz: i64 = std_trit_mux(egate(n), 0, zero_base_neg_e, 0);
+    let bad: i64 = if_pos (badn + badd + badd0 + bade + badz)
+        { 1 } else { 0 };
+    // Base and exponent magnitude: for e < 0 the value is
+    // (d/n)^(-e). n = 0 with e < 0 is refused above, so the
+    // swapped denominator is nonzero on the kept path; the
+    // guards keep off-path arithmetic defined regardless.
+    let neg_e: i64 = if_neg e { 1 } else { 0 };
+    let bn: i64 = std_trit_mux(egate(neg_e), n, n, d);
+    let bd: i64 = std_trit_mux(egate(neg_e), d, d, n);
+    let k: i64 = std_trit_mux(egate(neg_e), e, e, 0 - e);
+    let pn: i64 = pow_small(bn, k);
+    let pd: i64 = pow_small(bd, k);
+    // Reduce and canonicalize (frac_norm's argument).
+    let pd_safe: i64 = std_trit_mux(egate(pd), pd, 1, pd);
+    let g: i64 = gcd2(iabs(pn), iabs(pd_safe));
+    let nn: i64 = pn / g;
+    let dd: i64 = pd_safe / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    let sn: i64 = nn * sgn;
+    let sd: i64 = dd * sgn;
+    // Representability of the REDUCED value.
+    let big: i64 = std_trit_mux(egate(iabs(sn) - 1000000), 0, 0, 1);
+    let bigd: i64 = std_trit_mux(egate(sd - 1000000), 0, 0, 1);
+    let notrep: i64 = if_pos (big + bigd) { 1 } else { 0 };
+    let payload: i64 = sn * 2000001 + (sd + 1000000);
+    let ok: i64 = payload * 8 + 0;
+    let by_rep: i64 = std_trit_mux(egate(notrep), ok, ok, 4);
+    return std_trit_mux(egate(bad), by_rep, by_rep, 1);
+}

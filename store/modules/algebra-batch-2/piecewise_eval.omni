@@ -1,0 +1,56 @@
+// ==============================================================================
+// PIECEWISE_EVAL — a three-branch piecewise function (batch 2, lesson 5)
+// ==============================================================================
+//
+//   main(x) -> f(x) * 8 + status
+//
+//   f(x) = -2x + 3    for x < -5
+//        = x^2 + 1    for -5 <= x <= 5
+//        = 3x - 40    for x > 5
+//
+// Domain: |x| <= 10^6 (else status 1, REFUSED). The
+// function is total on its domain, so status is 0 or 1
+// only. The goldens crowd the seams x = -6, -5, -4 and
+// x = 4, 5, 6: a piecewise definition lives or dies at its
+// boundaries, and the boundary points belong to the MIDDLE
+// branch (the inequalities say so, and the program's muxes
+// are arranged to agree).
+//
+// Derivation. The three branches partition the domain:
+// x < -5, -5 <= x <= 5, x > 5 are disjoint and cover every
+// integer, so exactly one formula applies to each input.
+// The selection below tests x + 5 first (negative exactly
+// when x < -5; zero at the seam, which falls through to
+// the middle branch) and then x - 5 (positive exactly when
+// x > 5; zero at the seam, again the middle branch). Each
+// branch formula is evaluated directly from the definition.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(-6) -> (-2 * -6 + 3) * 8 = 120
+//   main(-5) -> (25 + 1) * 8 = 208    (seam: middle branch)
+//   main(5)  -> 208                   (seam: middle branch)
+//   main(6)  -> (18 - 40) * 8 = -176
+//   main(0)  -> 8
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(x: i64) -> i64 {
+    let bad: i64 = if_pos (iabs(x) - 1000000) { 1 } else { 0 };
+    let lo: i64 = 0 - 2 * x + 3;
+    let mid: i64 = x * x + 1;
+    let hi: i64 = 3 * x - 40;
+    // x < -5 -> lo; x = -5 (zero) and above -> mid, until
+    // the second test: x > 5 -> hi; x = 5 (zero) -> mid.
+    let inner: i64 = std_trit_mux(egate(x + 5), lo, mid, mid);
+    let value: i64 = std_trit_mux(egate(x - 5), inner, inner, hi);
+    let ok: i64 = value * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

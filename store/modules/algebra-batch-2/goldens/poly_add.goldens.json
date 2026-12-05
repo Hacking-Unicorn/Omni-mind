@@ -1,0 +1,98 @@
+{
+ "program": "poly_add",
+ "lesson": "polynomials: addition",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68926,
+    68926
+   ],
+   "note": "x^2 + x^2",
+   "expected": 4284416
+  },
+  {
+   "args": [
+    66325,
+    66325
+   ],
+   "note": "zero + zero",
+   "expected": 4121200
+  },
+  {
+   "args": [
+    132650,
+    132650
+   ],
+   "note": "max + max",
+   "expected": 8242400
+  },
+  {
+   "args": [
+    0,
+    0
+   ],
+   "note": "min + min",
+   "expected": 0
+  },
+  {
+   "args": [
+    130100,
+    2550
+   ],
+   "note": "cancels to zero",
+   "expected": 4121200
+  },
+  {
+   "args": [
+    74231,
+    58419
+   ],
+   "note": "cancels, mixed",
+   "expected": 4121200
+  },
+  {
+   "args": [
+    1325,
+    131325
+   ],
+   "note": "extremes cancel",
+   "expected": 4121200
+  },
+  {
+   "args": [
+    89390,
+    43269
+   ],
+   "note": "mixed signs",
+   "expected": 4121272
+  },
+  {
+   "args": [
+    -1,
+    66325
+   ],
+   "note": "REFUSAL: first packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    66325,
+    132651
+   ],
+   "note": "REFUSAL: second packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    200000,
+    200000
+   ],
+   "note": "REFUSAL: both packings",
+   "expected": 1
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+// ==============================================================================
+// ARITH_SUM — sum of n terms of an arithmetic sequence (batch 2, lesson 6)
+// ==============================================================================
+//
+//   main(a1, d, n) -> S * 8 + status,  S = n*(2*a1 + (n-1)*d)/2
+//
+// Domain: |a1|, |d| <= 10^6 and 1 <= n <= 10^6 (else
+// status 1, REFUSED). Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. Pairing the first and last terms (Gauss's
+// pairing): S = a1 + (a1 + d) + ... + (a1 + (n-1)d), and
+// term k plus term n-1-k both equal 2*a1 + (n-1)*d, so
+// 2S = n*(2*a1 + (n-1)*d). The division by 2 is EXACT, and
+// the program performs it on the provably-even factor
+// first: if n is even, n/2 is an integer; if n is odd,
+// n - 1 is even, so (n-1)*d is even and 2*a1 + (n-1)*d is
+// even. The toolchain's truncating division therefore
+// never touches an odd numerator — the program divides
+// only numbers it has proven even. Bound: |S| <=
+// 10^6 * (2*10^6 + 10^12) / 2 < 5.01*10^17 in the domain.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(3, 5, 10) -> 255 * 8 = 2040
+//   main(1, 1, 100) -> 5050 * 8 = 40400   (the schoolroom sum)
+//   main(3, 5, 0)  -> 1                   (REFUSED: n < 1)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a1: i64, d: i64, n: i64) -> i64 {
+    let bada: i64 = if_pos (iabs(a1) - 1000000) { 1 } else { 0 };
+    let badd: i64 = if_pos (iabs(d) - 1000000) { 1 } else { 0 };
+    let badn: i64 = if_neg (n - 1) { 1 } else { 0 };
+    let badn2: i64 = if_pos (n - 1000000) { 1 } else { 0 };
+    let bad: i64 = if_pos (bada + badd + badn + badn2)
+        { 1 } else { 0 };
+    let t: i64 = 2 * a1 + (n - 1) * d;
+    // Divide the provably-even factor first (see header).
+    let odd: i64 = n - (n / 2) * 2;
+    let s_even: i64 = (n / 2) * t;
+    let s_odd: i64 = n * (t / 2);
+    let s: i64 = std_trit_mux(egate(odd), s_even, s_even, s_odd);
+    let ok: i64 = s * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

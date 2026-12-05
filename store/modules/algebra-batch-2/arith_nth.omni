@@ -1,0 +1,41 @@
+// ==============================================================================
+// ARITH_NTH — nth term of an arithmetic sequence (batch 2, lesson 6)
+// ==============================================================================
+//
+//   main(a1, d, n) -> (a1 + (n-1)*d) * 8 + status
+//
+// Domain: |a1|, |d| <= 10^6 and 1 <= n <= 10^6 (else
+// status 1, REFUSED — n is a term index; there is no 0th
+// term in this lesson, and saying so beats inventing one).
+// Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. Each step of the sequence adds d, so after
+// n - 1 steps from a1 the value is a1 + (n-1)*d — induction
+// on n, one addition per step. Bound: |(n-1)*d| <= 10^12 in
+// the domain, so the packing is exact.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(3, 5, 10) -> 48 * 8 = 384
+//   main(7, 0, 999) -> 56   (constant sequence)
+//   main(3, 5, 0)  -> 1     (REFUSED: n < 1)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a1: i64, d: i64, n: i64) -> i64 {
+    let bada: i64 = if_pos (iabs(a1) - 1000000) { 1 } else { 0 };
+    let badd: i64 = if_pos (iabs(d) - 1000000) { 1 } else { 0 };
+    let badn: i64 = if_neg (n - 1) { 1 } else { 0 };
+    let badn2: i64 = if_pos (n - 1000000) { 1 } else { 0 };
+    let bad: i64 = if_pos (bada + badd + badn + badn2)
+        { 1 } else { 0 };
+    let ok: i64 = (a1 + (n - 1) * d) * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

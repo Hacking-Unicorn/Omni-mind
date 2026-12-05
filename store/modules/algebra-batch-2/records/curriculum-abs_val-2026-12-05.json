@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 5,
+ "lesson_title": "absolute value",
+ "program": "abs_val",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/abs_val.omni",
+ "source_sha256": "b85a62a06ad3cad5f96174fbf6407ae4a91fb4d9ab5ced2015b950fae1f341bf",
+ "golden_file": "store/modules/algebra-batch-2/goldens/abs_val.goldens.json",
+ "golden_cases": 7,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 184 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 257,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 7,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 7,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 7,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

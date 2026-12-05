@@ -1,0 +1,118 @@
+{
+ "program": "compose_lin",
+ "lesson": "composition: with a linear inner function",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68926,
+    2,
+    1
+   ],
+   "note": "(2x + 1)^2",
+   "expected": 1036514763135072
+  },
+  {
+   "args": [
+    68926,
+    0,
+    5
+   ],
+   "note": "constant inner: P(5) = 25",
+   "expected": 1036384707015200
+  },
+  {
+   "args": [
+    132650,
+    25,
+    25
+   ],
+   "note": "extremes",
+   "expected": 1544424713775200
+  },
+  {
+   "args": [
+    132650,
+    -25,
+    -25
+   ],
+   "note": "extremes, negative",
+   "expected": 1544424076255200
+  },
+  {
+   "args": [
+    0,
+    25,
+    -25
+   ],
+   "note": "mixed extremes",
+   "expected": 528376575764800
+  },
+  {
+   "args": [
+    74231,
+    -1,
+    0
+   ],
+   "note": "inner -x",
+   "expected": 1036482246555016
+  },
+  {
+   "args": [
+    74231,
+    1,
+    -25
+   ],
+   "note": "shift by -25",
+   "expected": 1036482172108448
+  },
+  {
+   "args": [
+    66376,
+    25,
+    25
+   ],
+   "note": "identity outer at bound",
+   "expected": 1036384719765400
+  },
+  {
+   "args": [
+    66332,
+    -25,
+    25
+   ],
+   "note": "constant outer",
+   "expected": 1036384707015056
+  },
+  {
+   "args": [
+    -1,
+    1,
+    1
+   ],
+   "note": "REFUSAL: packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    26,
+    0
+   ],
+   "note": "REFUSAL: m",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    0,
+    -26
+   ],
+   "note": "REFUSAL: t",
+   "expected": 1
+  }
+ ]
+}

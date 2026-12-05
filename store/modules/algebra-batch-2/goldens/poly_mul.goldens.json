@@ -1,0 +1,106 @@
+{
+ "program": "poly_mul",
+ "lesson": "polynomials: multiplication",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    66377,
+    66275
+   ],
+   "note": "(1+x)(1-x) = 1 - x^2",
+   "expected": 2970265781700015000
+  },
+  {
+   "args": [
+    68926,
+    68926
+   ],
+   "note": "x^2 * x^2 = x^4",
+   "expected": 2971849501237695008
+  },
+  {
+   "args": [
+    66325,
+    132650
+   ],
+   "note": "zero factor",
+   "expected": 2970265781812575000
+  },
+  {
+   "args": [
+    132650,
+    132650
+   ],
+   "note": "max * max",
+   "expected": 3960618399337620000
+  },
+  {
+   "args": [
+    0,
+    132650
+   ],
+   "note": "min * max",
+   "expected": 1979913164287530000
+  },
+  {
+   "args": [
+    66326,
+    94584
+   ],
+   "note": "unit constant",
+   "expected": 2970265783050525072
+  },
+  {
+   "args": [
+    66324,
+    66324
+   ],
+   "note": "(-1)*(-1)",
+   "expected": 2970265781812575008
+  },
+  {
+   "args": [
+    68775,
+    63776
+   ],
+   "note": "mixed quadratics",
+   "expected": 2968683750787545000
+  },
+  {
+   "args": [
+    66376,
+    66376
+   ],
+   "note": "x * x",
+   "expected": 2970265781925135008
+  },
+  {
+   "args": [
+    131325,
+    1325
+   ],
+   "note": "sparse extremes",
+   "expected": 1980441281812575000
+  },
+  {
+   "args": [
+    -1,
+    68978
+   ],
+   "note": "REFUSAL: first packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    132651
+   ],
+   "note": "REFUSAL: second packing",
+   "expected": 1
+  }
+ ]
+}

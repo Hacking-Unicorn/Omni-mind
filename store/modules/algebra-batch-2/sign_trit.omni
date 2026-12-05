@@ -1,0 +1,40 @@
+// ==============================================================================
+// SIGN_TRIT — the sign of an integer, as a trit (batch 2, lesson 5)
+// ==============================================================================
+//
+//   main(x) -> sign(x) * 8 + status
+//
+// Domain: |x| <= 10^15 (else status 1, REFUSED). The
+// payload is the sign itself: -1, 0, or +1 — a trit, this
+// system's native currency, returned as data. Status:
+// 0 = ok, 1 = REFUSED.
+//
+// Derivation. The sign function is the egate trit read as a
+// number: negative, zero, positive are the three cases and
+// there is no fourth. The program returns exactly the
+// classification the store's own gates reason with — the
+// lesson makes the trit a value a citizen can hold, not
+// just a control signal inside other programs.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(-7) -> -8   (payload -1, status 0)
+//   main(0)  -> 0
+//   main(42) -> 8
+// ==============================================================================
+
+include "std/math.omni";
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(x: i64) -> i64 {
+    let lim: i64 = 1000000000 * 1000000;
+    let bad: i64 = if_pos (iabs(x) - lim) { 1 } else { 0 };
+    let ok: i64 = std_signum(x) * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

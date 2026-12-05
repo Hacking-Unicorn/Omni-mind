@@ -1,0 +1,118 @@
+{
+ "program": "compose_eval",
+ "lesson": "composition: evaluation",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68926,
+    66377,
+    3
+   ],
+   "note": "P = x^2, Q = x + 1",
+   "expected": 128
+  },
+  {
+   "args": [
+    66325,
+    132650,
+    100
+   ],
+   "note": "zero outer",
+   "expected": 0
+  },
+  {
+   "args": [
+    132650,
+    0,
+    100
+   ],
+   "note": "extremes: the intermediate bound case",
+   "expected": 12753724620200
+  },
+  {
+   "args": [
+    132650,
+    0,
+    -100
+   ],
+   "note": "extremes, negative x",
+   "expected": 12253675620200
+  },
+  {
+   "args": [
+    66326,
+    79590,
+    -100
+   ],
+   "note": "constant outer",
+   "expected": 8
+  },
+  {
+   "args": [
+    66376,
+    68926,
+    10
+   ],
+   "note": "identity outer, x^2",
+   "expected": 800
+  },
+  {
+   "args": [
+    68926,
+    66376,
+    -7
+   ],
+   "note": "x^2 of identity",
+   "expected": 392
+  },
+  {
+   "args": [
+    63823,
+    81680,
+    0
+   ],
+   "note": "at x = 0",
+   "expected": -88
+  },
+  {
+   "args": [
+    63726,
+    68925,
+    99
+   ],
+   "note": "near bound",
+   "expected": -768319984
+  },
+  {
+   "args": [
+    -1,
+    68978,
+    0
+   ],
+   "note": "REFUSAL: P packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    132651,
+    0
+   ],
+   "note": "REFUSAL: Q packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    68978,
+    68978,
+    101
+   ],
+   "note": "REFUSAL: x",
+   "expected": 1
+  }
+ ]
+}

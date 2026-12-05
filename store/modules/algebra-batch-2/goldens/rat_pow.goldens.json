@@ -1,0 +1,190 @@
+{
+ "program": "rat_pow",
+ "lesson": "exact rational powers",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    2,
+    3,
+    2
+   ],
+   "note": "(2/3)^2 = 4/9",
+   "expected": 72000104
+  },
+  {
+   "args": [
+    2,
+    3,
+    -2
+   ],
+   "note": "(2/3)^-2 = 9/4",
+   "expected": 152000104
+  },
+  {
+   "args": [
+    100,
+    1,
+    6
+   ],
+   "note": "NOT REPRESENTABLE: 10^12",
+   "expected": 4
+  },
+  {
+   "args": [
+    0,
+    5,
+    0
+   ],
+   "note": "0^0 := 1",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    0,
+    5,
+    -1
+   ],
+   "note": "REFUSAL: reciprocal of zero",
+   "expected": 1
+  },
+  {
+   "args": [
+    0,
+    5,
+    3
+   ],
+   "note": "0^3 = 0",
+   "expected": 8000008
+  },
+  {
+   "args": [
+    -2,
+    3,
+    3
+   ],
+   "note": "-8/27",
+   "expected": -119999848
+  },
+  {
+   "args": [
+    -2,
+    3,
+    -3
+   ],
+   "note": "-27/8",
+   "expected": -424000152
+  },
+  {
+   "args": [
+    5,
+    -5,
+    2
+   ],
+   "note": "(-1)^2 = 1, sign in denominator",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    100,
+    100,
+    6
+   ],
+   "note": "reduces to 1 (reduction before the bound)",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    99,
+    100,
+    6
+   ],
+   "note": "NOT REPRESENTABLE after reduction",
+   "expected": 4
+  },
+  {
+   "args": [
+    1,
+    100,
+    6
+   ],
+   "note": "NOT REPRESENTABLE: 1/10^12",
+   "expected": 4
+  },
+  {
+   "args": [
+    10,
+    10,
+    -6
+   ],
+   "note": "1 either way",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    -100,
+    -100,
+    -6
+   ],
+   "note": "1, both negative",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    3,
+    7,
+    0
+   ],
+   "note": "e = 0 -> 1",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    1,
+    1,
+    6
+   ],
+   "note": "1^6",
+   "expected": 24000016
+  },
+  {
+   "args": [
+    50,
+    100,
+    3
+   ],
+   "note": "(1/2)^3 after reduction of the power",
+   "expected": 24000072
+  },
+  {
+   "args": [
+    5,
+    0,
+    2
+   ],
+   "note": "REFUSAL: d = 0",
+   "expected": 1
+  },
+  {
+   "args": [
+    2,
+    3,
+    7
+   ],
+   "note": "REFUSAL: e out of domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    101,
+    1,
+    1
+   ],
+   "note": "REFUSAL: n out of domain",
+   "expected": 1
+  }
+ ]
+}

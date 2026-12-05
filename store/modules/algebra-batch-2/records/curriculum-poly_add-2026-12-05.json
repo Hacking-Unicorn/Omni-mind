@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 1,
+ "lesson_title": "polynomials: addition",
+ "program": "poly_add",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/poly_add.omni",
+ "source_sha256": "72b4e03f16c3e290c7e31f7baeb85a55633f13a5fa5348d7b3ffb0e50a21c9d0",
+ "golden_file": "store/modules/algebra-batch-2/goldens/poly_add.goldens.json",
+ "golden_cases": 11,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 172 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 580,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 11,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 11,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 11,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

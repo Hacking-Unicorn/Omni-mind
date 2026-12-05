@@ -1,0 +1,82 @@
+{
+ "program": "poly_identical",
+ "lesson": "polynomial identity checking",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68775,
+    68775
+   ],
+   "note": "PROVEN: same",
+   "expected": 8
+  },
+  {
+   "args": [
+    66325,
+    68875
+   ],
+   "note": "witness 2: agree at 0 and 1, differ at 2",
+   "expected": 22
+  },
+  {
+   "args": [
+    26,
+    0
+   ],
+   "note": "witness 0: constants differ",
+   "expected": 6
+  },
+  {
+   "args": [
+    66376,
+    66325
+   ],
+   "note": "witness 1: x vs 0",
+   "expected": 14
+  },
+  {
+   "args": [
+    132650,
+    132650
+   ],
+   "note": "PROVEN: extremes",
+   "expected": 8
+  },
+  {
+   "args": [
+    131325,
+    131325
+   ],
+   "note": "PROVEN: sparse",
+   "expected": 8
+  },
+  {
+   "args": [
+    68926,
+    66376
+   ],
+   "note": "witness 1: x^2 vs x",
+   "expected": 22
+  },
+  {
+   "args": [
+    -1,
+    66325
+   ],
+   "note": "REFUSAL: first packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    66325,
+    132651
+   ],
+   "note": "REFUSAL: second packing",
+   "expected": 1
+  }
+ ]
+}

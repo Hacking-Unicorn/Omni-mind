@@ -1,0 +1,89 @@
+// ==============================================================================
+// LIN_INVERSE — invert a linear function (Curriculum batch 2, lesson 3)
+// ==============================================================================
+//
+//   main(m, t) -> pair_pack(alpha, beta) * 8 + status
+//
+// f(x) = m*x + t with |m|, |t| <= 1000. The inverse is
+// f^-1(y) = alpha*y + beta with alpha = 1/m and beta = -t/m,
+// returned as a pair of normalized fractions (pair packing
+// with D_frac = 1000, PMIN -1999999, W 4003000 — see
+// REGISTRATION.md). m = 0 or out of domain -> status 1
+// (REFUSED). Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. Solving y = m*x + t for x gives
+// x = (y - t)/m = (1/m)*y - t/m: subtraction and division
+// are reversible exactly when m != 0, which is also exactly
+// when f is a bijection of the rationals — a constant
+// function (m = 0) collapses every input to one output and
+// has no inverse, and the lesson says so (status 1) instead
+// of manufacturing one. Both coefficients are rationals
+// with components bounded by 1000 before reduction
+// (alpha = 1/m directly; beta = -t/m), and reduction only
+// shrinks components, so D_frac = 1000 bounds the packing.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(2, 3)  -> alpha 1/2, beta -3/2: pair payload
+//       8018019000998, result 64144152007984
+//   main(0, 5)  -> 1   (REFUSED: constant function)
+//   main(-4, 0) -> alpha -1/4, beta 0
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(px: i64, py: i64) -> i64 {
+    // Euclid on non-negative operands (batch 1's gcd);
+    // parameters copied to let-bound locals (M3_CODE_8).
+    let x: i64 = px;
+    let y: i64 = py;
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn pack_frac(pn: i64, pd: i64) -> i64 {
+    // Normalized fraction packing with D = 1000, as batch 1.
+    // Caller guarantees pd != 0 on the kept path; the guard
+    // keeps the arithmetic defined off it.
+    let d_safe: i64 = std_trit_mux(egate(pd), pd, 1, pd);
+    let g: i64 = gcd2(iabs(pn), iabs(d_safe));
+    let nn: i64 = pn / g;
+    let dd: i64 = d_safe / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    let sn: i64 = nn * sgn;
+    let sd: i64 = dd * sgn;
+    return sn * 2001 + (sd + 1000);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(m: i64, t: i64) -> i64 {
+    let badm: i64 = if_pos (iabs(m) - 1000) { 1 } else { 0 };
+    let badt: i64 = if_pos (iabs(t) - 1000) { 1 } else { 0 };
+    let bad: i64 = if_pos (badm + badt) { 1 } else { 0 };
+    // alpha = 1/m, beta = -t/m, each packed; the pair packs
+    // against PMIN = -1999999 with W = 4003000.
+    let pa: i64 = pack_frac(1, m);
+    let pb: i64 = pack_frac(0 - t, m);
+    let pair: i64 = (pa + 1999999) * 4003000 + (pb + 1999999);
+    let ok: i64 = pair * 8 + 0;
+    // m = 0: a constant function has no inverse.
+    let by_m: i64 = std_trit_mux(egate(m), ok, 1, ok);
+    return std_trit_mux(egate(bad), by_m, by_m, 1);
+}

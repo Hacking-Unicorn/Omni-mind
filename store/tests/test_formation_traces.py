@@ -149,7 +149,14 @@ class TestLeg5ScratchProvenance(ScratchFixture):
             # added ids being surprise-formation-mem_9, mem_9,
             # formation-trace-mem_9. (The frozen 89 dated from
             # this test's increment, when the real DAG held 86.)
-            self.assertEqual(leg["node_count"], 172)
+            # Re-registered 2026-12-05 for curriculum batch 2
+            # (algebra & functions, module
+            # store/modules/algebra-batch-2): the real DAG grew
+            # 169 -> 209 (+1 batch node, +21 attempt records,
+            # +18 lesson nodes, all registered by the module
+            # gate), so the scratch count is 209 + 3 = 212 by
+            # the same derivation.
+            self.assertEqual(leg["node_count"], 212)
             self.assertTrue(leg["pass"])
 
 

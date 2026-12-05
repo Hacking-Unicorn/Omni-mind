@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 3,
+ "lesson_title": "composition: with a linear inner function",
+ "program": "compose_lin",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/compose_lin.omni",
+ "source_sha256": "a27c2dd1edeb221c6d586cbfb06e87639398d311e3f5b793a7e21a85947e0831",
+ "golden_file": "store/modules/algebra-batch-2/goldens/compose_lin.goldens.json",
+ "golden_cases": 12,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 178 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 604,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 12,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

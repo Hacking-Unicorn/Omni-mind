@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 1,
+ "lesson_title": "polynomials: multiplication",
+ "program": "poly_mul",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/poly_mul.omni",
+ "source_sha256": "2c1f407d81951b47ef7ebf05332cca13b742ea395e111cc2733dc615f2d1de52",
+ "golden_file": "store/modules/algebra-batch-2/goldens/poly_mul.goldens.json",
+ "golden_cases": 12,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 174 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 696,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 12,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

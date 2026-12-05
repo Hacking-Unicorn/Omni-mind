@@ -1,0 +1,91 @@
+{
+ "program": "arith_nth",
+ "lesson": "arithmetic sequences: nth term",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    3,
+    5,
+    10
+   ],
+   "note": "basic",
+   "expected": 384
+  },
+  {
+   "args": [
+    7,
+    0,
+    999
+   ],
+   "note": "constant sequence",
+   "expected": 56
+  },
+  {
+   "args": [
+    3,
+    5,
+    0
+   ],
+   "note": "REFUSAL: n < 1",
+   "expected": 1
+  },
+  {
+   "args": [
+    -1000000,
+    -1000000,
+    1000000
+   ],
+   "note": "domain corner, ~-10^12",
+   "expected": -8000000000000
+  },
+  {
+   "args": [
+    1000000,
+    1000000,
+    1
+   ],
+   "note": "n = 1 -> a1",
+   "expected": 8000000
+  },
+  {
+   "args": [
+    0,
+    -999999,
+    1000000
+   ],
+   "note": "large negative drift",
+   "expected": -7999984000008
+  },
+  {
+   "args": [
+    5,
+    -5,
+    3
+   ],
+   "note": "crossing zero",
+   "expected": -40
+  },
+  {
+   "args": [
+    1,
+    1,
+    1000001
+   ],
+   "note": "REFUSAL: n out of domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    1000001,
+    0,
+    1
+   ],
+   "note": "REFUSAL: a1 out of domain",
+   "expected": 1
+  }
+ ]
+}

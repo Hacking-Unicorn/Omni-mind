@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 6,
+ "lesson_title": "arithmetic sequences: partial sums",
+ "program": "arith_sum",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/arith_sum.omni",
+ "source_sha256": "2b96c48fc4a0ed2236e0c91638d981dfd31f25933bb64ba6dd4f7ee4f660ab0c",
+ "golden_file": "store/modules/algebra-batch-2/goldens/arith_sum.goldens.json",
+ "golden_cases": 10,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 197 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 509,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 10,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 10,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 10,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

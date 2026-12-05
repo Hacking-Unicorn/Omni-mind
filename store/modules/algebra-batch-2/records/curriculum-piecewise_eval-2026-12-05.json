@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 5,
+ "lesson_title": "piecewise evaluation",
+ "program": "piecewise_eval",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/piecewise_eval.omni",
+ "source_sha256": "207266de114be55c8deb19f49416d62cff0c7bd95ee2a44c5d75403e23a53ef8",
+ "golden_file": "store/modules/algebra-batch-2/goldens/piecewise_eval.goldens.json",
+ "golden_cases": 13,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 188 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 347,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 13,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 1,
+ "lesson_title": "polynomials: evaluation",
+ "program": "poly_eval",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/poly_eval.omni",
+ "source_sha256": "23116a321875b74ed786d1ae541ffa5d5b06f5d5880be029e4cd5f8a89847f9b",
+ "golden_file": "store/modules/algebra-batch-2/goldens/poly_eval.goldens.json",
+ "golden_cases": 16,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 169 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 432,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 16,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 16,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 16,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

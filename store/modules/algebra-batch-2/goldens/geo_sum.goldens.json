@@ -1,0 +1,127 @@
+{
+ "program": "geo_sum",
+ "lesson": "geometric sequences: partial sums",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    1,
+    2,
+    10
+   ],
+   "note": "1023",
+   "expected": 8184
+  },
+  {
+   "args": [
+    5,
+    1,
+    64
+   ],
+   "note": "r = 1 case: 320",
+   "expected": 2560
+  },
+  {
+   "args": [
+    1,
+    10,
+    20
+   ],
+   "note": "NOT REPRESENTABLE: a term passes",
+   "expected": 4
+  },
+  {
+   "args": [
+    1,
+    2,
+    0
+   ],
+   "note": "REFUSAL: n < 1",
+   "expected": 1
+  },
+  {
+   "args": [
+    3,
+    -2,
+    6
+   ],
+   "note": "alternating sum -63",
+   "expected": -504
+  },
+  {
+   "args": [
+    1000000,
+    1000,
+    5
+   ],
+   "note": "terms fit, partial sum passes",
+   "expected": 4
+  },
+  {
+   "args": [
+    1000000,
+    1000,
+    4
+   ],
+   "note": "fits: sum 1001001001000000",
+   "expected": 8008008008000000
+  },
+  {
+   "args": [
+    1,
+    -1,
+    64
+   ],
+   "note": "alternating to 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    1,
+    -1,
+    63
+   ],
+   "note": "alternating to 1",
+   "expected": 8
+  },
+  {
+   "args": [
+    2,
+    0,
+    5
+   ],
+   "note": "r = 0: sum is a1",
+   "expected": 16
+  },
+  {
+   "args": [
+    0,
+    1000,
+    64
+   ],
+   "note": "a1 = 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    -3,
+    3,
+    7
+   ],
+   "note": "negative ratio growth",
+   "expected": -26232
+  },
+  {
+   "args": [
+    999999,
+    -1000,
+    3
+   ],
+   "note": "mixed extremes",
+   "expected": 7992000007992
+  }
+ ]
+}

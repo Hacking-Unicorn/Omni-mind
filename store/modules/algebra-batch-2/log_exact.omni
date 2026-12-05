@@ -1,0 +1,81 @@
+// ==============================================================================
+// LOG_EXACT — exact integer logarithm (Curriculum batch 2, lesson 4)
+// ==============================================================================
+//
+//   main(v, b) -> e * 8 + status
+//
+// The e >= 0 with b^e = v, for 1 <= v <= 10^15 and
+// 2 <= b <= 10^6. Status: 0 = ok (payload is e),
+// 1 = REFUSED (out of domain — including b < 2, where the
+// logarithm is degenerate or meaningless), 2 = NO EXACT
+// ANSWER (v is not a power of b: the true logarithm is not
+// an integer, and the lesson answers trit-0 rather than an
+// approximation).
+//
+// Derivation. The powers b^0 < b^1 < b^2 < ... are strictly
+// increasing (b >= 2), so at most one e can satisfy
+// b^e = v, and multiplying up from 1 must either hit v
+// exactly or step over it; stepping over proves no exact
+// logarithm exists. The multiplication is guarded BEFORE it
+// happens: the next power is formed only when
+// acc <= v / b (integer division, exact as a comparison:
+// acc <= floor(v/b) iff acc * b <= v), so acc never exceeds
+// v <= 10^15 and nothing wraps. The loop runs at most 50
+// times in-domain (2^50 > 10^15) and is iteration-capped at
+// 64 so even refused inputs terminate inside the step
+// budget (their arithmetic is discarded by the final mux).
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(1024, 2)  -> e = 10: result 80
+//   main(1000, 10) -> 2   (1000 is not a power of 10)
+//   main(1, 7)     -> e = 0: result 0
+//   main(10, 1)    -> 1   (REFUSED: base 1)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(2000000)]
+#[mem_budget(8192)]
+fn main(v: i64, b: i64) -> i64 {
+    // Domain flags -> status 1. (10^15 is built
+    // arithmetically: source literals are capped at i32.)
+    let lim: i64 = 1000000000 * 1000000;
+    let badv: i64 = if_neg (v - 1) { 1 } else { 0 };
+    let badv2: i64 = if_pos (v - lim) { 1 } else { 0 };
+    let badb: i64 = if_neg (b - 2) { 1 } else { 0 };
+    let badb2: i64 = if_pos (b - 1000000) { 1 } else { 0 };
+    let bad: i64 = if_pos (badv + badv2 + badb + badb2)
+        { 1 } else { 0 };
+    let b_safe: i64 = std_trit_mux(egate(b), b, 1, b);
+    // The guard threshold v / b_safe is loop-invariant (v and
+    // b never change), so it is computed once, here.
+    let q: i64 = v / b_safe;
+    // Multiply up from 1, guarded, capped at 64 iterations.
+    // The declared step budget is sized for this loop: the
+    // rust-wasm route enforces it, and 64 iterations of this
+    // body measure past 100000 steps (attempt 1's record).
+    let acc: i64 = 1;
+    let e: i64 = 0;
+    let i: i64 = 0;
+    let c1: i64 = std_trit_mux(egate(v - acc), 0, 0, 1);
+    let c2: i64 = std_trit_mux(egate(64 - i), 0, 0, 1);
+    while 0 < c1 * c2 {
+        // Form the next power only if it cannot pass v.
+        let can: i64 = std_trit_mux(egate(q - acc), 0, 1, 1);
+        acc = std_trit_mux(egate(can), v + 1, v + 1,
+                           acc * b_safe);
+        e = e + can;
+        i = i + 1;
+        c1 = std_trit_mux(egate(v - acc), 0, 0, 1);
+        c2 = std_trit_mux(egate(64 - i), 0, 0, 1);
+    }
+    // acc == v: found. Otherwise no exact logarithm.
+    let ok: i64 = e * 8 + 0;
+    let found: i64 = std_trit_mux(egate(acc - v), 2, ok, 2);
+    return std_trit_mux(egate(bad), found, found, 1);
+}

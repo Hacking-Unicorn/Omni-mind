@@ -1,0 +1,146 @@
+{
+ "program": "log_exact",
+ "lesson": "exact integer logarithm",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    1024,
+    2
+   ],
+   "note": "2^10",
+   "expected": 80
+  },
+  {
+   "args": [
+    1000,
+    10
+   ],
+   "note": "not a power of 10",
+   "expected": 24
+  },
+  {
+   "args": [
+    1,
+    7
+   ],
+   "note": "log = 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    10,
+    1
+   ],
+   "note": "REFUSAL: base 1",
+   "expected": 1
+  },
+  {
+   "args": [
+    1000000000000000,
+    10
+   ],
+   "note": "10^15 at domain top",
+   "expected": 120
+  },
+  {
+   "args": [
+    999999999999999,
+    10
+   ],
+   "note": "just under 10^15: no exact log",
+   "expected": 2
+  },
+  {
+   "args": [
+    562949953421312,
+    2
+   ],
+   "note": "2^49",
+   "expected": 392
+  },
+  {
+   "args": [
+    999983,
+    999983
+   ],
+   "note": "prime base, e = 1",
+   "expected": 8
+  },
+  {
+   "args": [
+    1000000,
+    1000000
+   ],
+   "note": "e = 1 at base bound",
+   "expected": 8
+  },
+  {
+   "args": [
+    5,
+    1000000
+   ],
+   "note": "base larger than value: no exact log",
+   "expected": 2
+  },
+  {
+   "args": [
+    205891132094649,
+    3
+   ],
+   "note": "3^30",
+   "expected": 240
+  },
+  {
+   "args": [
+    2,
+    2
+   ],
+   "note": "e = 1",
+   "expected": 8
+  },
+  {
+   "args": [
+    999999999999999,
+    999983
+   ],
+   "note": "near top, no exact log",
+   "expected": 2
+  },
+  {
+   "args": [
+    64,
+    4
+   ],
+   "note": "4^3",
+   "expected": 24
+  },
+  {
+   "args": [
+    64,
+    8
+   ],
+   "note": "8^2",
+   "expected": 16
+  },
+  {
+   "args": [
+    0,
+    2
+   ],
+   "note": "REFUSAL: v < 1",
+   "expected": 1
+  },
+  {
+   "args": [
+    100,
+    1000001
+   ],
+   "note": "REFUSAL: base out of domain",
+   "expected": 1
+  }
+ ]
+}

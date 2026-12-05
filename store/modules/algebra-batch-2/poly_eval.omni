@@ -1,0 +1,60 @@
+// ==============================================================================
+// POLY_EVAL — evaluate a packed polynomial (Curriculum batch 2, lesson 1)
+// ==============================================================================
+//
+//   main(P, x) -> P(x) * 8 + status
+//
+// P is a POLY3 packing (see REGISTRATION.md): the polynomial
+// a0 + a1*x + a2*x^2 with each coefficient in [-25, 25], packed
+// as (a0 + 25) + 51*((a1 + 25) + 51*(a2 + 25)), an integer in
+// [0, 132651). An integer outside that range names no
+// polynomial in this lesson set -> status 1 (REFUSED), as does
+// |x| > 10^4. Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. The packing is a bijection onto [0, 132651):
+// the digits of P in base 51 are (a0 + 25, a1 + 25, a2 + 25),
+// recovered by repeated div/mod 51 — exact here because
+// P >= 0 makes the toolchain's truncating division coincide
+// with floor division on every digit. Evaluation is Horner's
+// rule, a0 + x*(a1 + x*a2), which is the definition of the
+// polynomial value with the fewest operations: expanding the
+// Horner form gives back a0 + a1*x + a2*x^2 term for term.
+// Bound: |P(x)| <= 25 + 25*10^4 + 25*10^8 = 2,500,250,025 in
+// the domain, so the result packing (payload * 8 + status)
+// is exact in i64.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(68926, 2)  -> 8 * (0 + 0*2 + 1*4) = 32   (P = x^2)
+//   main(0, 5)      -> 8 * (-25 - 125 - 625)      (P = -25 - 25x - 25x^2)
+//   main(132651, 1) -> 1                          (REFUSED: packing range)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(p: i64, x: i64) -> i64 {
+    // Domain flags: 1 = refused.
+    let badp: i64 = if_neg p { 1 } else { 0 };
+    let badp2: i64 = if_pos (p - 132650) { 1 } else { 0 };
+    let badx: i64 = if_pos (iabs(x) - 10000) { 1 } else { 0 };
+    let bad: i64 = if_pos (badp + badp2 + badx) { 1 } else { 0 };
+    // Decode the base-51 digits (exact for p >= 0; garbage for
+    // refused inputs is discarded by the final mux).
+    let d0: i64 = p % 51;
+    let t1: i64 = p / 51;
+    let d1: i64 = t1 % 51;
+    let d2: i64 = t1 / 51;
+    let a0: i64 = d0 - 25;
+    let a1: i64 = d1 - 25;
+    let a2: i64 = d2 - 25;
+    // Horner.
+    let value: i64 = a0 + x * (a1 + x * a2);
+    let ok: i64 = value * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

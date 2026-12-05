@@ -1,0 +1,69 @@
+// ==============================================================================
+// POLY_MUL — multiply two packed polynomials (Curriculum batch 2, lesson 1)
+// ==============================================================================
+//
+//   main(P, Q) -> pack_product * 8 + status
+//
+// P and Q are POLY3 packings (coefficients in [-25, 25],
+// packed integer in [0, 132651); outside -> status 1
+// REFUSED). The product has degree <= 4; its coefficients
+//   e0 = a0*b0
+//   e1 = a0*b1 + a1*b0
+//   e2 = a0*b2 + a1*b1 + a2*b0
+//   e3 = a1*b2 + a2*b1
+//   e4 = a2*b2
+// are bounded by 625 / 1250 / 1875 / 1250 / 625 (each a sum
+// of at most three products of two [-25, 25] coefficients),
+// and pack at base 3751, offset 1875, five digits — the
+// payload is < 3751^5 < 2^60, so payload * 8 + status is
+// exact in i64. Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. The coefficient formulas are the distributive
+// law read off term by term: the x^k coefficient of the
+// product collects exactly the pairs (i, j) with i + j = k,
+// because x^i * x^j = x^(i+j) and no other pair contributes
+// to x^k. The packing is a bijection by the base-3751 digit
+// argument (each digit e_i + 1875 lies in [0, 3751) since
+// |e_i| <= 1875).
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(66377, 66275) -> (1 + x)(1 - x) = 1 - x^2:
+//       product digits pack to 371283222712501875,
+//       result 2970265781700015000
+//   main(132651, 66325) -> 1   (REFUSED: packing range)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(p: i64, q: i64) -> i64 {
+    let badp: i64 = if_neg p { 1 } else { 0 };
+    let badp2: i64 = if_pos (p - 132650) { 1 } else { 0 };
+    let badq: i64 = if_neg q { 1 } else { 0 };
+    let badq2: i64 = if_pos (q - 132650) { 1 } else { 0 };
+    let bad: i64 = if_pos (badp + badp2 + badq + badq2) { 1 } else { 0 };
+    // Decode both (base 51, offset 25).
+    let a0: i64 = p % 51 - 25;
+    let a1: i64 = (p / 51) % 51 - 25;
+    let a2: i64 = (p / 51) / 51 - 25;
+    let b0: i64 = q % 51 - 25;
+    let b1: i64 = (q / 51) % 51 - 25;
+    let b2: i64 = (q / 51) / 51 - 25;
+    // The convolution.
+    let e0: i64 = a0 * b0;
+    let e1: i64 = a0 * b1 + a1 * b0;
+    let e2: i64 = a0 * b2 + a1 * b1 + a2 * b0;
+    let e3: i64 = a1 * b2 + a2 * b1;
+    let e4: i64 = a2 * b2;
+    // Pack at base 3751, offset 1875 (Horner from the top).
+    let payload: i64 = ((((e4 + 1875) * 3751 + (e3 + 1875)) * 3751
+        + (e2 + 1875)) * 3751 + (e1 + 1875)) * 3751 + (e0 + 1875);
+    let ok: i64 = payload * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 6,
+ "lesson_title": "arithmetic sequences: nth term",
+ "program": "arith_nth",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/arith_nth.omni",
+ "source_sha256": "d4e54bee81e9768bee7c8588d85c91b2e420cf29503838e32363a661024cd8c5",
+ "golden_file": "store/modules/algebra-batch-2/goldens/arith_nth.goldens.json",
+ "golden_cases": 9,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 195 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 431,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 9,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 9,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 9,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

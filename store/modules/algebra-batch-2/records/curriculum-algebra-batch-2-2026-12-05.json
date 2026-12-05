@@ -1,0 +1,53 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-batch",
+ "batch": "curriculum/algebra-batch-2",
+ "module": "store/modules/algebra-batch-2",
+ "manifest": "store/modules/algebra-batch-2/MANIFEST.json",
+ "registration": "store/modules/algebra-batch-2/REGISTRATION.md (committed before any lesson result)",
+ "gate": "adopt iff compile exit 0 AND 0 mismatches vs the python-int/Fraction oracle over the full golden set on rust-wasm + rust-rustflag + pure-run, AND the written file re-verifies identically; module legs: injection and pull (REGISTRATION.md)",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "depends_on": [
+  "curriculum-numerics-batch-1",
+  "lesson-gcd",
+  "lesson-pow",
+  "lesson-isqrt",
+  "lesson-frac_norm",
+  "lesson-frac_add",
+  "lesson-frac_mul",
+  "lesson-linear_solve",
+  "lesson-quad_eval",
+  "lesson-quad_disc"
+ ],
+ "programs": [
+  "poly_eval",
+  "poly_add",
+  "poly_mul",
+  "quad_solve",
+  "compose_eval",
+  "compose_lin",
+  "lin_inverse",
+  "rat_pow",
+  "log_exact",
+  "abs_val",
+  "sign_trit",
+  "piecewise_eval",
+  "arith_nth",
+  "arith_sum",
+  "geo_nth",
+  "geo_sum",
+  "factor_check",
+  "poly_identical"
+ ],
+ "lessons": {
+  "1": "polynomials: multiplication",
+  "2": "quadratic solving (discriminant cases)",
+  "3": "inverse of a linear function",
+  "4": "exact integer logarithm",
+  "5": "piecewise evaluation",
+  "6": "geometric sequences: partial sums",
+  "7": "polynomial identity checking"
+ }
+}

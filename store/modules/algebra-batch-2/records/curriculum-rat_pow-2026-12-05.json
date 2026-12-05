@@ -1,0 +1,26 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 4,
+ "lesson_title": "exact rational powers",
+ "program": "rat_pow",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/rat_pow.omni",
+ "source_sha256": "b76c62cb64b705aff6f415f119cadb8a3007617cb9c47de612319698b689b8cf",
+ "golden_file": "store/modules/algebra-batch-2/goldens/rat_pow.goldens.json",
+ "golden_cases": 20,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 182 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 1,
+  "bc_words": 8,
+  "stderr": ""
+ },
+ "verdict": "REJECT (compile)"
+}

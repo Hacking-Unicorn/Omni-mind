@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 7,
+ "lesson_title": "factorization checking",
+ "program": "factor_check",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/factor_check.omni",
+ "source_sha256": "a7eb28b5ab986ddaf30d0c01cb30312480db598ca666b81cc9a9233e11b83689",
+ "golden_file": "store/modules/algebra-batch-2/goldens/factor_check.goldens.json",
+ "golden_cases": 14,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 203 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 791,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 14,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 14,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 14,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

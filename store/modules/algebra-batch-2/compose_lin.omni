@@ -1,0 +1,65 @@
+// ==============================================================================
+// COMPOSE_LIN — compose P with a linear inner function (batch 2, lesson 3)
+// ==============================================================================
+//
+//   main(P, m, t) -> pack_composed * 8 + status
+//
+// P is a POLY3 packing; the inner function is m*x + t with
+// |m|, |t| <= 25. Outside either domain -> status 1
+// (REFUSED). The composed polynomial P(m*x + t) has
+// coefficients
+//   A2 = a2*m^2
+//   A1 = 2*a2*m*t + a1*m
+//   A0 = a2*t^2 + a1*t + a0
+// bounded by 15625 / 31875 / 16275, packed at base 63751,
+// offset 31875, three digits (payload < 63751^3 < 2^48).
+// Status: 0 = ok, 1 = REFUSED.
+//
+// Derivation. Substitute y = m*x + t into a0 + a1*y + a2*y^2
+// and collect powers of x: y^2 = m^2 x^2 + 2mt x + t^2, so
+// the x^2 coefficient is a2*m^2, the x coefficient is
+// a2*(2mt) + a1*m, and the constant is a2*t^2 + a1*t + a0.
+// The bounds are the triangle inequality over |a_i| <= 25,
+// |m|, |t| <= 25: |A1| <= 2*25*25*25 + 25*25 = 31875 is the
+// widest, and it sets the packing base. Unlike compose_eval
+// (a value), this lesson returns the composed polynomial
+// itself — composition as an operation on functions, not
+// just on numbers.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(68926, 2, 1) -> (2x + 1)^2 = 4x^2 + 4x + 1:
+//       payload 129564345391884, result 1036514763135072
+//   main(68926, 0, 5) -> the constant P(5) = 25 as a
+//       polynomial (A = (25, 0, 0))
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(p: i64, m: i64, t: i64) -> i64 {
+    let badp: i64 = if_neg p { 1 } else { 0 };
+    let badp2: i64 = if_pos (p - 132650) { 1 } else { 0 };
+    let badm: i64 = if_pos (iabs(m) - 25) { 1 } else { 0 };
+    let badt: i64 = if_pos (iabs(t) - 25) { 1 } else { 0 };
+    let bad: i64 = if_pos (badp + badp2 + badm + badt)
+        { 1 } else { 0 };
+    // Decode P.
+    let a0: i64 = p % 51 - 25;
+    let a1: i64 = (p / 51) % 51 - 25;
+    let a2: i64 = (p / 51) / 51 - 25;
+    // Collect the composed coefficients.
+    let c2: i64 = a2 * m * m;
+    let c1: i64 = 2 * a2 * m * t + a1 * m;
+    let c0: i64 = a2 * t * t + a1 * t + a0;
+    // Pack at base 63751, offset 31875.
+    let payload: i64 = (c0 + 31875)
+        + 63751 * ((c1 + 31875) + 63751 * (c2 + 31875));
+    let ok: i64 = payload * 8 + 0;
+    return std_trit_mux(egate(bad), ok, ok, 1);
+}

@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 6,
+ "lesson_title": "geometric sequences: partial sums",
+ "program": "geo_sum",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/geo_sum.omni",
+ "source_sha256": "684405d5dd085cdab886f2173e66892aaa08805c5d044ef0885b3f4fbc9b40c6",
+ "golden_file": "store/modules/algebra-batch-2/goldens/geo_sum.goldens.json",
+ "golden_cases": 13,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 201 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 911,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 13,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 13,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

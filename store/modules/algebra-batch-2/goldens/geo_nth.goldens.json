@@ -1,0 +1,136 @@
+{
+ "program": "geo_nth",
+ "lesson": "geometric sequences: nth term",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    2,
+    3,
+    5
+   ],
+   "note": "basic",
+   "expected": 1296
+  },
+  {
+   "args": [
+    1,
+    10,
+    20
+   ],
+   "note": "NOT REPRESENTABLE: 10^19",
+   "expected": 4
+  },
+  {
+   "args": [
+    9,
+    0,
+    2
+   ],
+   "note": "r = 0: later terms are 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    2,
+    3,
+    65
+   ],
+   "note": "REFUSAL: n > 64",
+   "expected": 1
+  },
+  {
+   "args": [
+    1,
+    -2,
+    64
+   ],
+   "note": "NOT REPRESENTABLE: 2^63",
+   "expected": 4
+  },
+  {
+   "args": [
+    1000000,
+    1000,
+    3
+   ],
+   "note": "10^12",
+   "expected": 8000000000000
+  },
+  {
+   "args": [
+    1000000,
+    1000,
+    6
+   ],
+   "note": "NOT REPRESENTABLE at term 6",
+   "expected": 4
+  },
+  {
+   "args": [
+    5,
+    -1,
+    64
+   ],
+   "note": "alternating, term -5",
+   "expected": -40
+  },
+  {
+   "args": [
+    5,
+    -1,
+    63
+   ],
+   "note": "alternating, term +5",
+   "expected": 40
+  },
+  {
+   "args": [
+    0,
+    999,
+    64
+   ],
+   "note": "a1 = 0",
+   "expected": 0
+  },
+  {
+   "args": [
+    1000000,
+    1,
+    64
+   ],
+   "note": "r = 1",
+   "expected": 8000000
+  },
+  {
+   "args": [
+    -1000000,
+    -1000,
+    2
+   ],
+   "note": "signs: +10^9",
+   "expected": 8000000000
+  },
+  {
+   "args": [
+    1,
+    10,
+    19
+   ],
+   "note": "10^18 exactly: representable",
+   "expected": 8000000000000000000
+  },
+  {
+   "args": [
+    7,
+    3,
+    1
+   ],
+   "note": "n = 1 -> a1",
+   "expected": 56
+  }
+ ]
+}

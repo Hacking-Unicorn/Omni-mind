@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 3,
+ "lesson_title": "inverse of a linear function",
+ "program": "lin_inverse",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/lin_inverse.omni",
+ "source_sha256": "ca0a5e6aa051d10d682e99ea70139c8ef3bbe6f276a34d240bd13c3e252e5461",
+ "golden_file": "store/modules/algebra-batch-2/goldens/lin_inverse.goldens.json",
+ "golden_cases": 12,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 180 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 603,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 12,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 12,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

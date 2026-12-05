@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 2,
+ "lesson_title": "quadratic solving (discriminant cases)",
+ "program": "quad_solve",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/quad_solve.omni",
+ "source_sha256": "e19edc984ae3c6272d9d9417e450713e87c1ea0412acdeabeb6212234f7da1fb",
+ "golden_file": "store/modules/algebra-batch-2/goldens/quad_solve.goldens.json",
+ "golden_cases": 19,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 207 nodes verified, graph is a DAG"
+ },
+ "attempt": 2,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 1351,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 19,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 19,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 19,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

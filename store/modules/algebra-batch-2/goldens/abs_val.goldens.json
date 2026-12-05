@@ -1,0 +1,59 @@
+{
+ "program": "abs_val",
+ "lesson": "absolute value",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    -1000000000000000
+   ],
+   "note": "domain bottom",
+   "expected": 8000000000000000
+  },
+  {
+   "args": [
+    1000000000000000
+   ],
+   "note": "domain top",
+   "expected": 8000000000000000
+  },
+  {
+   "args": [
+    0
+   ],
+   "note": "zero",
+   "expected": 0
+  },
+  {
+   "args": [
+    -1
+   ],
+   "note": "-1",
+   "expected": 8
+  },
+  {
+   "args": [
+    123456789012345
+   ],
+   "note": "mid-range",
+   "expected": 987654312098760
+  },
+  {
+   "args": [
+    1000000000000001
+   ],
+   "note": "REFUSAL: above domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    -1000000000000001
+   ],
+   "note": "REFUSAL: below domain",
+   "expected": 1
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 4,
+ "lesson_title": "exact integer logarithm",
+ "program": "log_exact",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/log_exact.omni",
+ "source_sha256": "236b916825f3f3c49d6db6fe7d4b0cc3f6a4d1b6d666e0de666bbb21968fe811",
+ "golden_file": "store/modules/algebra-batch-2/goldens/log_exact.goldens.json",
+ "golden_cases": 17,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 183 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 700,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 17,
+   "mismatches": [
+    {
+     "case": 3,
+     "args": [
+      10,
+      1
+     ],
+     "expected": 1,
+     "got": null,
+     "exit": 1,
+     "stderr": "[WASM FAIL] error[BUDGET_EXCEEDED]: Wasm AOT step budget exceeded (100001 > 100000)"
+    },
+    {
+     "case": 6,
+     "args": [
+      562949953421312,
+      2
+     ],
+     "expected": 392,
+     "got": null,
+     "exit": 1,
+     "stderr": "[WASM FAIL] error[BUDGET_EXCEEDED]: Wasm AOT step budget exceeded (100001 > 100000)"
+    },
+    {
+     "case": 10,
+     "args": [
+      205891132094649,
+      3
+     ],
+     "expected": 240,
+     "got": null,
+     "exit": 1,
+     "stderr": "[WASM FAIL] error[BUDGET_EXCEEDED]: Wasm AOT step budget exceeded (100001 > 100000)"
+    }
+   ]
+  },
+  "rust-rustflag": {
+   "cases": 17,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 17,
+   "mismatches": []
+  }
+ },
+ "verdict": "REJECT (goldens): route mismatches (see leg_goldens)"
+}

@@ -3308,6 +3308,970 @@
    "verdict": {
     "reading": "see record"
    }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-algebra-batch-2-2026-12-05.json"
+   },
+   "id": "curriculum-algebra-batch-2",
+   "kind": "curriculum-batch-record",
+   "parents": [
+    "curriculum-numerics-batch-1",
+    "lesson-gcd",
+    "lesson-pow",
+    "lesson-isqrt",
+    "lesson-frac_norm",
+    "lesson-frac_add",
+    "lesson-frac_mul",
+    "lesson-linear_solve",
+    "lesson-quad_eval",
+    "lesson-quad_disc"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "caa5af1daaaac588ef83274ca739885ccd277d2f8f4721f02752d3da92c85a91"
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-poly_eval-2026-12-05.json"
+   },
+   "id": "curriculum-poly_eval-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "3771ce80389b821ebb44673384586084c6d90bfcbb9ab0ffc1394a08c20cccb2",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 16,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/poly_eval.omni"
+   },
+   "id": "lesson-poly_eval",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-poly_eval-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "23116a321875b74ed786d1ae541ffa5d5b06f5d5880be029e4cd5f8a89847f9b",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 1,
+    "title": "polynomials: evaluation",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-poly_add-2026-12-05.json"
+   },
+   "id": "curriculum-poly_add-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "68bf08ee7735e157e21afa9cb857a5c31ee4931fc90176ec37904e563986483a",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 11,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/poly_add.omni"
+   },
+   "id": "lesson-poly_add",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-poly_add-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "72b4e03f16c3e290c7e31f7baeb85a55633f13a5fa5348d7b3ffb0e50a21c9d0",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 1,
+    "title": "polynomials: addition",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-poly_mul-2026-12-05.json"
+   },
+   "id": "curriculum-poly_mul-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "ef064ab981fd902176ba69ee40e7cd707b8e61f45bcda38e26a31b9b2c39f6b4",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 12,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/poly_mul.omni"
+   },
+   "id": "lesson-poly_mul",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-poly_mul-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "2c1f407d81951b47ef7ebf05332cca13b742ea395e111cc2733dc615f2d1de52",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 1,
+    "title": "polynomials: multiplication",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-compose_eval-2026-12-05.json"
+   },
+   "id": "curriculum-compose_eval-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "22d6942413435c6d025f37d5581713b3b91cb63f48e18c0687f2b749917b1c30",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 12,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/compose_eval.omni"
+   },
+   "id": "lesson-compose_eval",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-compose_eval-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "8366381bfeb952d56f11e1252a1deb8bbb9c5b86f35992fba3633b389410ef71",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 3,
+    "title": "composition: evaluation",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-compose_lin-2026-12-05.json"
+   },
+   "id": "curriculum-compose_lin-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "58fe9a1b83a5b67f7d64c8f28aaa210f9b9b4a1d83236b0e9c4d07a66a055b16",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 12,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/compose_lin.omni"
+   },
+   "id": "lesson-compose_lin",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-compose_lin-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "a27c2dd1edeb221c6d586cbfb06e87639398d311e3f5b793a7e21a85947e0831",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 3,
+    "title": "composition: with a linear inner function",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-lin_inverse-2026-12-05.json"
+   },
+   "id": "curriculum-lin_inverse-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "0d16ee138071ae0b5eae9b9287ab06aa98f88d0bf40b3fafdc99bf9b1fda58a9",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 12,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/lin_inverse.omni"
+   },
+   "id": "lesson-lin_inverse",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-lin_inverse-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "ca0a5e6aa051d10d682e99ea70139c8ef3bbe6f276a34d240bd13c3e252e5461",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 3,
+    "title": "inverse of a linear function",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-rat_pow-2026-12-05.json"
+   },
+   "id": "curriculum-rat_pow-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "e45ec2c5eb54939f1c07658b2f97b123423702e5f3b203fdfb8d91226ba99f4b",
+   "verdict": {
+    "reading": "REJECT (compile)",
+    "golden_cases": 20,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-log_exact-2026-12-05.json"
+   },
+   "id": "curriculum-log_exact-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "dc8406d7ecc271bf1216be15b51a3f0ae86c5a215515954d7a9aa675951ca0d0",
+   "verdict": {
+    "reading": "REJECT (goldens): route mismatches (see leg_goldens)",
+    "golden_cases": 17,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-abs_val-2026-12-05.json"
+   },
+   "id": "curriculum-abs_val-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "60a4e2b082f103c6bdf684b1b42150d0f2f7b7430a4af791d2f50cea6b609884",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 7,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/abs_val.omni"
+   },
+   "id": "lesson-abs_val",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-abs_val-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "b85a62a06ad3cad5f96174fbf6407ae4a91fb4d9ab5ced2015b950fae1f341bf",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 5,
+    "title": "absolute value",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-sign_trit-2026-12-05.json"
+   },
+   "id": "curriculum-sign_trit-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "32ace588512e7a2b5594d32f7ded68e144f4726cac0ba89a6a638b767ea7d4c1",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 6,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/sign_trit.omni"
+   },
+   "id": "lesson-sign_trit",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-sign_trit-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "fd2ceba925a5d37d6885c51c4af7c1f2a9f8c9fd74d8a10b057fde4c2ca6efb8",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 5,
+    "title": "sign as a trit",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-piecewise_eval-2026-12-05.json"
+   },
+   "id": "curriculum-piecewise_eval-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "3d5b109df1943b4922603366ac0e4f9b8cd2bb0c40501568d199b7a4edba4922",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 13,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/piecewise_eval.omni"
+   },
+   "id": "lesson-piecewise_eval",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-piecewise_eval-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "207266de114be55c8deb19f49416d62cff0c7bd95ee2a44c5d75403e23a53ef8",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 5,
+    "title": "piecewise evaluation",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-quad_solve-2026-12-05.json"
+   },
+   "id": "curriculum-quad_solve-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "c00d24f4dfbc582b3a01606d542e6ea80a06f958581411f58b46f45412d7645d",
+   "verdict": {
+    "reading": "REJECT (goldens): route mismatches (see leg_goldens)",
+    "golden_cases": 19,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-rat_pow-2026-12-05-a2.json"
+   },
+   "id": "curriculum-rat_pow-record-a2",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "c449086d76b3da3da67aed55c751071c461109f0aab6597ba12053aec08afd5d",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 20,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/rat_pow.omni"
+   },
+   "id": "lesson-rat_pow",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-rat_pow-record-a2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "aa9637263f166deea8b08525453d732a92c992b625c2051d680ce3f41b0ee786",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 4,
+    "title": "exact rational powers",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-log_exact-2026-12-05-a2.json"
+   },
+   "id": "curriculum-log_exact-record-a2",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "8f7db815120537db0411964ac501832eb0cb44462ff09c774a89a4c801f0fb04",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 17,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/log_exact.omni"
+   },
+   "id": "lesson-log_exact",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-log_exact-record-a2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "9a379f0ea6c9a976481d7f43da148b5971a047f10b2993f6286af0bbf8e3329e",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 4,
+    "title": "exact integer logarithm",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-arith_nth-2026-12-05.json"
+   },
+   "id": "curriculum-arith_nth-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "6e034a5cb7c8916de01766d1e1738646559aa46ba6eefaec8e636467d5884c40",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 9,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/arith_nth.omni"
+   },
+   "id": "lesson-arith_nth",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-arith_nth-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "d4e54bee81e9768bee7c8588d85c91b2e420cf29503838e32363a661024cd8c5",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 6,
+    "title": "arithmetic sequences: nth term",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-arith_sum-2026-12-05.json"
+   },
+   "id": "curriculum-arith_sum-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "100bb4ad6ba08fbd8ddecfa9c82f9a64562dbef28be65f5be5d991d9e1dd1ce8",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 10,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/arith_sum.omni"
+   },
+   "id": "lesson-arith_sum",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-arith_sum-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "2b96c48fc4a0ed2236e0c91638d981dfd31f25933bb64ba6dd4f7ee4f660ab0c",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 6,
+    "title": "arithmetic sequences: partial sums",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-geo_nth-2026-12-05.json"
+   },
+   "id": "curriculum-geo_nth-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "6ba7309b764fd2738e9bf8daed43968700522866bbb988812fde2e068079514b",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 14,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/geo_nth.omni"
+   },
+   "id": "lesson-geo_nth",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-geo_nth-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "15558441ea56bdc698fea1229f91b6e3963ecd96e2830fa87a1575ef0d0ddf39",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 6,
+    "title": "geometric sequences: nth term",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-geo_sum-2026-12-05.json"
+   },
+   "id": "curriculum-geo_sum-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "23c2fc76f2dcb206fc9f05305207facd119f27db7d95b176cc60a29f73df28b5",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 13,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/geo_sum.omni"
+   },
+   "id": "lesson-geo_sum",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-geo_sum-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "684405d5dd085cdab886f2173e66892aaa08805c5d044ef0885b3f4fbc9b40c6",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 6,
+    "title": "geometric sequences: partial sums",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-factor_check-2026-12-05.json"
+   },
+   "id": "curriculum-factor_check-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "9758656a9d364747cb5ab2433d38d218f361e80e87ee57c75af18b35e5040716",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 14,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/factor_check.omni"
+   },
+   "id": "lesson-factor_check",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-factor_check-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "a7eb28b5ab986ddaf30d0c01cb30312480db598ca666b81cc9a9233e11b83689",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 7,
+    "title": "factorization checking",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-poly_identical-2026-12-05.json"
+   },
+   "id": "curriculum-poly_identical-record",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "43525128e1ce0a2e7d01b80abf38ffaf1b1d883098015980898ed793ca2a2683",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 9,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/poly_identical.omni"
+   },
+   "id": "lesson-poly_identical",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-poly_identical-record"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "e281d821b3591c54d454e1cf4b6d34f1d9a38d5cde516375a2818daf37f42caf",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 7,
+    "title": "polynomial identity checking",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/records/curriculum-quad_solve-2026-12-05-a2.json"
+   },
+   "id": "curriculum-quad_solve-record-a2",
+   "kind": "curriculum-record",
+   "parents": [
+    "curriculum-algebra-batch-2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "34739a566cc6b2cb88900899e7bf3ffe4d59a4b5d2695ecd702cc2bdbca09eac",
+   "verdict": {
+    "reading": "ADOPTED",
+    "golden_cases": 19,
+    "routes": [
+     "rust-wasm",
+     "rust-rustflag",
+     "pure-run"
+    ]
+   }
+  },
+  {
+   "artifact": {
+    "file": "store/modules/algebra-batch-2/quad_solve.omni"
+   },
+   "id": "lesson-quad_solve",
+   "kind": "lesson",
+   "parents": [
+    "curriculum-quad_solve-record-a2"
+   ],
+   "produced_by": {
+    "date": "2026-12-05",
+    "run": "curriculum/algebra-batch-2",
+    "tool": "store/modules/algebra-batch-2/gate.py"
+   },
+   "sha256": "e19edc984ae3c6272d9d9417e450713e87c1ea0412acdeabeb6212234f7da1fb",
+   "lesson": {
+    "batch": "curriculum/algebra-batch-2",
+    "lesson": 2,
+    "title": "quadratic solving (discriminant cases)",
+    "teacher_channel": "authored-by-Nova's-builders",
+    "oracle": "python-int/Fraction"
+   }
   }
  ],
  "format": "omni-mind-provenance/1"

@@ -1,0 +1,79 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 2,
+ "lesson_title": "quadratic solving (discriminant cases)",
+ "program": "quad_solve",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/quad_solve.omni",
+ "source_sha256": "21dd71cbcd762452dfdaab3173aaaaea82377dc26e50ead5ddab0dee1e2420c4",
+ "golden_file": "store/modules/algebra-batch-2/goldens/quad_solve.goldens.json",
+ "golden_cases": 19,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 190 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 1351,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 19,
+   "mismatches": [
+    {
+     "case": 9,
+     "args": [
+      -1,
+      3,
+      -2
+     ],
+     "expected": 7022891595050128,
+     "got": 7025061162940072,
+     "exit": 0,
+     "stderr": ""
+    }
+   ]
+  },
+  "rust-rustflag": {
+   "cases": 19,
+   "mismatches": [
+    {
+     "case": 9,
+     "args": [
+      -1,
+      3,
+      -2
+     ],
+     "expected": 7022891595050128,
+     "got": 7025061162940072,
+     "exit": 0,
+     "stderr": ""
+    }
+   ]
+  },
+  "pure-run": {
+   "cases": 19,
+   "mismatches": [
+    {
+     "case": 9,
+     "args": [
+      -1,
+      3,
+      -2
+     ],
+     "expected": 7022891595050128,
+     "got": 7025061162940072,
+     "exit": 0,
+     "stderr": ""
+    }
+   ]
+  }
+ },
+ "verdict": "REJECT (goldens): route mismatches (see leg_goldens)"
+}

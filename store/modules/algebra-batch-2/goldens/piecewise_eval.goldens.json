@@ -1,0 +1,101 @@
+{
+ "program": "piecewise_eval",
+ "lesson": "piecewise evaluation",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    -6
+   ],
+   "note": "left branch, just outside the seam",
+   "expected": 120
+  },
+  {
+   "args": [
+    -5
+   ],
+   "note": "seam: middle branch",
+   "expected": 208
+  },
+  {
+   "args": [
+    -4
+   ],
+   "note": "middle, just inside",
+   "expected": 136
+  },
+  {
+   "args": [
+    4
+   ],
+   "note": "middle, just inside",
+   "expected": 136
+  },
+  {
+   "args": [
+    5
+   ],
+   "note": "seam: middle branch",
+   "expected": 208
+  },
+  {
+   "args": [
+    6
+   ],
+   "note": "right branch, just outside",
+   "expected": -176
+  },
+  {
+   "args": [
+    0
+   ],
+   "note": "middle at 0",
+   "expected": 8
+  },
+  {
+   "args": [
+    -1000000
+   ],
+   "note": "left at domain bound",
+   "expected": 16000024
+  },
+  {
+   "args": [
+    1000000
+   ],
+   "note": "right at domain bound",
+   "expected": 23999680
+  },
+  {
+   "args": [
+    -100
+   ],
+   "note": "left branch",
+   "expected": 1624
+  },
+  {
+   "args": [
+    100
+   ],
+   "note": "right branch",
+   "expected": 2080
+  },
+  {
+   "args": [
+    1000001
+   ],
+   "note": "REFUSAL: above domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    -1000001
+   ],
+   "note": "REFUSAL: below domain",
+   "expected": 1
+  }
+ ]
+}

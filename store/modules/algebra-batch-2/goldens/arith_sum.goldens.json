@@ -1,0 +1,100 @@
+{
+ "program": "arith_sum",
+ "lesson": "arithmetic sequences: partial sums",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    3,
+    5,
+    10
+   ],
+   "note": "basic, even n",
+   "expected": 2040
+  },
+  {
+   "args": [
+    1,
+    1,
+    100
+   ],
+   "note": "the schoolroom sum 5050",
+   "expected": 40400
+  },
+  {
+   "args": [
+    1,
+    1,
+    99
+   ],
+   "note": "odd n",
+   "expected": 39600
+  },
+  {
+   "args": [
+    3,
+    5,
+    0
+   ],
+   "note": "REFUSAL: n < 1",
+   "expected": 1
+  },
+  {
+   "args": [
+    1000000,
+    1000000,
+    1000000
+   ],
+   "note": "domain corner",
+   "expected": 4000004000000000000
+  },
+  {
+   "args": [
+    -1000000,
+    1000000,
+    999999
+   ],
+   "note": "odd n, cancelling drift",
+   "expected": 3999980000016000000
+  },
+  {
+   "args": [
+    5,
+    -5,
+    3
+   ],
+   "note": "small odd",
+   "expected": 0
+  },
+  {
+   "args": [
+    0,
+    0,
+    1000000
+   ],
+   "note": "all zeros",
+   "expected": 0
+  },
+  {
+   "args": [
+    -7,
+    13,
+    1000000
+   ],
+   "note": "even n, mixed signs",
+   "expected": 51999892000000
+  },
+  {
+   "args": [
+    1,
+    0,
+    1000001
+   ],
+   "note": "REFUSAL: n out of domain",
+   "expected": 1
+  }
+ ]
+}

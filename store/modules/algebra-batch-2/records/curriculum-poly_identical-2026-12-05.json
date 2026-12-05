@@ -1,0 +1,40 @@
+{
+ "tool": "store/modules/algebra-batch-2/gate.py",
+ "date": "2026-12-05",
+ "kind": "curriculum-lesson-adoption",
+ "batch": "curriculum/algebra-batch-2",
+ "lesson": 7,
+ "lesson_title": "polynomial identity checking",
+ "program": "poly_identical",
+ "teacher_channel": "authored-by-Nova's-builders",
+ "oracle": "python-int/Fraction",
+ "source_file": "store/modules/algebra-batch-2/poly_identical.omni",
+ "source_sha256": "e281d821b3591c54d454e1cf4b6d34f1d9a38d5cde516375a2818daf37f42caf",
+ "golden_file": "store/modules/algebra-batch-2/goldens/poly_identical.goldens.json",
+ "golden_cases": 9,
+ "precondition_provenance": {
+  "pass": true,
+  "summary": "provenance verify: all 205 nodes verified, graph is a DAG"
+ },
+ "attempt": 1,
+ "leg_compile": {
+  "exit": 0,
+  "bc_words": 872,
+  "stderr": ""
+ },
+ "leg_goldens": {
+  "rust-wasm": {
+   "cases": 9,
+   "mismatches": []
+  },
+  "rust-rustflag": {
+   "cases": 9,
+   "mismatches": []
+  },
+  "pure-run": {
+   "cases": 9,
+   "mismatches": []
+  }
+ },
+ "verdict": "ADOPTED"
+}

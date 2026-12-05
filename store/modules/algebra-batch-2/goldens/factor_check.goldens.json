@@ -1,0 +1,150 @@
+{
+ "program": "factor_check",
+ "lesson": "factorization checking",
+ "batch": "curriculum/algebra-batch-2",
+ "oracle": "python-int/Fraction",
+ "oracle_detail": "CPython integers; math.isqrt; fractions.Fraction",
+ "convention": "result = payload * 8 + status (0 ok/proven, 1 refused, 2 no exact answer, 3 double root, 4 not representable, 5 two irrational roots, 6 decided-negative)",
+ "cases": [
+  {
+   "args": [
+    68775,
+    1,
+    1,
+    2
+   ],
+   "note": "PROVEN: x^2 - 3x + 2",
+   "expected": 8
+  },
+  {
+   "args": [
+    68776,
+    1,
+    1,
+    2
+   ],
+   "note": "witness 0: constant 3 vs 2",
+   "expected": 6
+  },
+  {
+   "args": [
+    68826,
+    1,
+    1,
+    2
+   ],
+   "note": "witness 1: -2 vs -3",
+   "expected": 14
+  },
+  {
+   "args": [
+    71376,
+    1,
+    1,
+    2
+   ],
+   "note": "witness 2: 2 vs 1",
+   "expected": 22
+  },
+  {
+   "args": [
+    66325,
+    0,
+    5,
+    7
+   ],
+   "note": "PROVEN: 0 = 0*(x-5)(x-7)",
+   "expected": 8
+  },
+  {
+   "args": [
+    61425,
+    -2,
+    1,
+    2
+   ],
+   "note": "PROVEN with c = -2",
+   "expected": 8
+  },
+  {
+   "args": [
+    0,
+    100,
+    100,
+    100
+   ],
+   "note": "witness 0: huge claim vs small P",
+   "expected": 6
+  },
+  {
+   "args": [
+    66350,
+    5,
+    0,
+    -5
+   ],
+   "note": "witness 0: expansion constant 0 vs 25",
+   "expected": 6
+  },
+  {
+   "args": [
+    80605,
+    5,
+    0,
+    -5
+   ],
+   "note": "PROVEN: 5x^2 + 25x",
+   "expected": 8
+  },
+  {
+   "args": [
+    68775,
+    1,
+    2,
+    1
+   ],
+   "note": "PROVEN: roots commuted",
+   "expected": 8
+  },
+  {
+   "args": [
+    68775,
+    -1,
+    -1,
+    -2
+   ],
+   "note": "witness 0: c = -1 flips the constant",
+   "expected": 6
+  },
+  {
+   "args": [
+    -1,
+    1,
+    1,
+    2
+   ],
+   "note": "REFUSAL: packing",
+   "expected": 1
+  },
+  {
+   "args": [
+    68775,
+    101,
+    1,
+    2
+   ],
+   "note": "REFUSAL: c out of domain",
+   "expected": 1
+  },
+  {
+   "args": [
+    68775,
+    1,
+    1,
+    101
+   ],
+   "note": "REFUSAL: r2 out of domain",
+   "expected": 1
+  }
+ ]
+}

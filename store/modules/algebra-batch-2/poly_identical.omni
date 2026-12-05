@@ -1,0 +1,72 @@
+// ==============================================================================
+// POLY_IDENTICAL — are two polynomials the same? (batch 2, lesson 7)
+// ==============================================================================
+//
+//   main(P, Q) -> payload * 8 + status
+//
+// P and Q are POLY3 packings (outside [0, 132651) ->
+// status 1, REFUSED: the trit-0 outcome). Answers:
+//   status 0, payload +1: PROVEN identical.
+//   status 6, payload = a witness point x in {0, 1, 2}
+//       where P(x) != Q(x): DECIDED-NEGATIVE.
+//
+// Derivation. The proof method is evaluation, and its
+// soundness is the polynomial identity theorem: a nonzero
+// polynomial of degree <= 2 over a field has at most 2
+// roots, so P - Q (degree <= 2) vanishing at THREE distinct
+// points 0, 1, 2 forces P - Q to be the zero polynomial —
+// agreement at three points is not evidence, it is a proof.
+// Conversely a single point of disagreement refutes
+// identity outright (equal polynomials agree everywhere),
+// and the program reports the FIRST such point in the
+// order 0, 1, 2 as the witness. This is the batch's
+// symbolic-simplification checker in miniature: an identity
+// over the rationals is proven or refuted with a witness —
+// never asserted, never "probably".
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(68775, 68775) -> 8    (identical: PROVEN)
+//   main(66325, 68875) -> 22   (0 vs x^2 - x: agree at 0
+//       and 1, differ at 2 — witness 2, result 2 * 8 + 6)
+//   main(132651, 66325) -> 1   (REFUSED: packing range)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(p: i64, q: i64) -> i64 {
+    let badp: i64 = if_neg p { 1 } else { 0 };
+    let badp2: i64 = if_pos (p - 132650) { 1 } else { 0 };
+    let badq: i64 = if_neg q { 1 } else { 0 };
+    let badq2: i64 = if_pos (q - 132650) { 1 } else { 0 };
+    let bad: i64 = if_pos (badp + badp2 + badq + badq2)
+        { 1 } else { 0 };
+    // Decode both.
+    let a0: i64 = p % 51 - 25;
+    let a1: i64 = (p / 51) % 51 - 25;
+    let a2: i64 = (p / 51) / 51 - 25;
+    let b0: i64 = q % 51 - 25;
+    let b1: i64 = (q / 51) % 51 - 25;
+    let b2: i64 = (q / 51) / 51 - 25;
+    // Evaluate both at 0, 1, 2 (Horner) and compare.
+    let p0: i64 = a0;
+    let q0: i64 = b0;
+    let p1v: i64 = a0 + 1 * (a1 + 1 * a2);
+    let q1v: i64 = b0 + 1 * (b1 + 1 * b2);
+    let p2v: i64 = a0 + 2 * (a1 + 2 * a2);
+    let q2v: i64 = b0 + 2 * (b1 + 2 * b2);
+    let d0: i64 = std_trit_mux(egate(p0 - q0), 0, 1, 0);
+    let d1: i64 = std_trit_mux(egate(p1v - q1v), 0, 1, 0);
+    let d2: i64 = std_trit_mux(egate(p2v - q2v), 0, 1, 0);
+    let proven: i64 = 1 * 8 + 0;
+    let at2: i64 = std_trit_mux(egate(d2), 2 * 8 + 6, 2 * 8 + 6, proven);
+    let at1: i64 = std_trit_mux(egate(d1), 1 * 8 + 6, 1 * 8 + 6, at2);
+    let verdict: i64 = std_trit_mux(egate(d0), 0 * 8 + 6, 0 * 8 + 6, at1);
+    return std_trit_mux(egate(bad), verdict, verdict, 1);
+}

@@ -1,0 +1,176 @@
+// ==============================================================================
+// QUAD_SOLVE — solve a*x^2 + b*x + c = 0 (Curriculum batch 2, lesson 2)
+// ==============================================================================
+//
+//   main(a, b, c) -> payload * 8 + status
+//
+// Extends batch 1's evaluation-only quad_eval / quad_disc to
+// actual solving. Domain: |a|, |b|, |c| <= 1000. The
+// discriminant D = b^2 - 4*a*c (in [-5*10^6, 5*10^6] here)
+// decides, and its trit IS the headline answer:
+//
+//   a = 0 or out of domain -> status 1 (REFUSED: not a
+//       quadratic — batch 1's linear_solve owns that theorem)
+//   D < 0  -> status 2, payload = D   (no real roots)
+//   D = 0  -> status 3, payload = pack(root)  (one double
+//       root, -b/(2a), as a normalized fraction, D_frac 3236)
+//   D > 0, perfect square -> status 0, payload = the pair
+//       packing (D_frac 3236, PMIN -20943391, W 41896492) of
+//       the two rational roots, smaller first
+//   D > 0, not a square -> status 5, payload = D   (two
+//       irrational roots: (-b +- sqrt(D))/(2a), stated
+//       symbolically and exactly — never approximated)
+//
+// Derivation. Completing the square: a*x^2 + b*x + c =
+// a*(x + b/(2a))^2 - D/(4a), so the equation is
+// (x + b/(2a))^2 = D/(4a^2). The right side's sign is D's
+// sign (4a^2 > 0), which gives the case split: no real
+// square root when D < 0; exactly one (zero) when D = 0;
+// two, +-sqrt(D)/(2a) about the center -b/(2a), when D > 0.
+// When D is a perfect square the roots are rational and the
+// fraction packing of frac_norm's argument gives their
+// canonical forms: root numerators |-b +- sqrt(D)| <=
+// 1000 + 2236 = 3236 (sqrt(D) <= 2236 since D <= 5*10^6),
+// denominators |2a| <= 2000, and reduction only shrinks
+// components, so D_frac = 3236 bounds both packings. The
+// pair ordering compares n1*d2 against n2*d1 (denominators
+// positive after normalization), exact in integers.
+//
+// Provenance: curriculum/algebra-batch-2; teacher-channel
+// authored-by-Nova's-builders; oracle python-int/Fraction.
+//
+// Examples:
+//   main(1, -3, 2) -> roots 1 and 2: payload 877861449381266,
+//       result 7022891595050128
+//   main(1, 2, 1)  -> D = 0, root -1: pack -3236,
+//       result -25885
+//   main(1, 0, 1)  -> D = -4: result -30  (no real roots)
+//   main(1, 0, -2) -> D = 8: result 69    (two irrational roots)
+//   main(0, 1, 1)  -> 1                   (REFUSED: a = 0)
+// ==============================================================================
+
+include "std/trit.omni";
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn gcd2(px: i64, py: i64) -> i64 {
+    // Euclid on non-negative operands (see batch 1's gcd).
+    // Parameters are copied to let-bound locals first: the M3
+    // frontend rejects reassignment of parameters inside a
+    // while body (M3_CODE_8; batch 1, recorded).
+    let x: i64 = px;
+    let y: i64 = py;
+    while 0 < y {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn isqrt_small(pn: i64) -> i64 {
+    // floor(sqrt(n)) for 0 <= n <= 5*10^6 by binary search on
+    // [0, 3000): invariant lo^2 <= n < hi^2 (3000^2 = 9*10^6
+    // exceeds every discriminant in this lesson's domain).
+    let n: i64 = pn;
+    let lo: i64 = 0;
+    let hi: i64 = 3000;
+    while 0 < hi - lo - 1 {
+        let mid: i64 = (lo + hi) / 2;
+        let le: i64 = std_trit_mux(egate(mid * mid - n), 1, 1, 0);
+        lo = std_trit_mux(egate(le), lo, lo, mid);
+        hi = std_trit_mux(egate(le), mid, mid, hi);
+    }
+    return lo;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn norm_num(pn: i64, pd: i64) -> i64 {
+    // The numerator of pn/pd in normalized form (denominator
+    // positive, common factors removed). Caller guarantees
+    // pd != 0; the pd_safe guard keeps the arithmetic defined
+    // off that path (its result is discarded by a mux there).
+    let d_safe: i64 = std_trit_mux(egate(pd), pd, 1, pd);
+    let g: i64 = gcd2(iabs(pn), iabs(d_safe));
+    let nn: i64 = pn / g;
+    let dd: i64 = d_safe / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    return nn * sgn;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn norm_den(pn: i64, pd: i64) -> i64 {
+    // The denominator of pn/pd in normalized form (> 0).
+    let d_safe: i64 = std_trit_mux(egate(pd), pd, 1, pd);
+    let g: i64 = gcd2(iabs(pn), iabs(d_safe));
+    let dd: i64 = d_safe / g;
+    let sgn: i64 = if_neg dd { -1 } else { 1 };
+    return dd * sgn;
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn pack_frac(pn: i64, pd: i64) -> i64 {
+    // Normalized fraction packing with D = 3236, as batch 1:
+    // n' * (2D + 1) + (d' + D).
+    let sn: i64 = norm_num(pn, pd);
+    let sd: i64 = norm_den(pn, pd);
+    return sn * 6473 + (sd + 3236);
+}
+
+#[strict]
+#[cap(AI)]
+#[step_budget(100000)]
+#[mem_budget(8192)]
+fn main(a: i64, b: i64, c: i64) -> i64 {
+    // Domain flags.
+    let bada: i64 = if_pos (iabs(a) - 1000) { 1 } else { 0 };
+    let badb: i64 = if_pos (iabs(b) - 1000) { 1 } else { 0 };
+    let badc: i64 = if_pos (iabs(c) - 1000) { 1 } else { 0 };
+    let bad: i64 = if_pos (bada + badb + badc) { 1 } else { 0 };
+    let d: i64 = b * b - 4 * a * c;
+    // D = 0: the double root -b/(2a).
+    let res_double: i64 = pack_frac(0 - b, 2 * a) * 8 + 3;
+    // D > 0: sqrt and the square test (sqrt of the clamped
+    // discriminant; the value is discarded when D <= 0).
+    let s: i64 = isqrt_small(std_trit_mux(egate(d), 0, 0, d));
+    let issq: i64 = std_trit_mux(egate(s * s - d), 0, 1, 0);
+    // The two roots (-b - s)/(2a) and (-b + s)/(2a),
+    // normalized; the smaller is packed first (comparison by
+    // cross-multiplication, denominators positive).
+    let n1: i64 = norm_num(0 - b - s, 2 * a);
+    let d1: i64 = norm_den(0 - b - s, 2 * a);
+    let n2: i64 = norm_num(0 - b + s, 2 * a);
+    let d2: i64 = norm_den(0 - b + s, 2 * a);
+    let p1: i64 = n1 * 6473 + (d1 + 3236);
+    let p2: i64 = n2 * 6473 + (d2 + 3236);
+    let cmp: i64 = n1 * d2 - n2 * d1;
+    let lo_first: i64 = std_trit_mux(egate(cmp), 1, 1, 0);
+    let plo: i64 = std_trit_mux(egate(lo_first), p2, p2, p1);
+    let phi: i64 = std_trit_mux(egate(lo_first), p1, p1, p2);
+    let pair: i64 = (plo + 20943391) * 41896492 + (phi + 20943391);
+    let res_two: i64 = pair * 8 + 0;
+    let res_irr: i64 = d * 8 + 5;
+    let res_pos: i64 = std_trit_mux(egate(issq), res_irr,
+                                    res_irr, res_two);
+    let res_neg: i64 = d * 8 + 2;
+    let by_disc: i64 = std_trit_mux(egate(d), res_neg,
+                                    res_double, res_pos);
+    // a = 0 is a refusal (the linear theorem lives in batch 1).
+    let by_a: i64 = std_trit_mux(egate(a), by_disc, 1, by_disc);
+    return std_trit_mux(egate(bad), by_a, by_a, 1);
+}
