@@ -611,10 +611,15 @@ def register_render(record, record_path, dag_path=DAG_FILE,
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["render"])
+    ap.add_argument("command", choices=["render", "read", "recover"])
     ap.add_argument("--date", default=None)
     args = ap.parse_args(argv)
     date = args.date or datetime.date.today().isoformat()
+
+    if args.command == "read":
+        return _main_read(date)
+    if args.command == "recover":
+        return _main_recover(date)
 
     record = build_render(date)
     record_path = RECORDS_DIR / f"english-render-{date}.json"
@@ -635,6 +640,1279 @@ def main(argv=None):
               "registration", file=sys.stderr)
         return 1
     return 0
+
+
+# ================================================================
+# THE READER (inbound) — the parser increment.
+#
+# Design: design/english-skill-brief.md sections 1-3 (scope
+# law, inbound grammar, source discipline). Build registration:
+# design/english-reader-registration.md. The reader TRANSCRIBES:
+# it emits claims (fact-claims/2) and refusal records, and it
+# recovers view structures from the renderer's own sentences.
+# It has no write path to any verdict: fact_conflicts judges
+# the claims it emits; recovered views are source_eligible:
+# false and are never emitted as claims (dispatch law: a
+# sentence matching a governed view template is a view sentence
+# in every entry point, never claim-parsed).
+#
+# Grammar data is governed: relations are consumed from
+# english-parameters.json (never duplicated); the reader's own
+# sets (hedges, refused modals, pronouns, refusal classes,
+# ambiguity lexicon, canonical re-rendering) live in
+# english-reader-parameters.json.
+# ================================================================
+
+READER_PARAMS_FILE = STORE_DIR / "english-reader-parameters.json"
+CORPUS_FILE = STORE_DIR / "fixtures" / "english-corpus-v1.json"
+HELDOUT_FILE = STORE_DIR / "fixtures" / "english-heldout-v1.json"
+RENDER_RECORD_FILE = RECORDS_DIR / "english-render-2026-12-04.json"
+
+NODE_READER_PARAMS = "english-reader-parameters-v1"
+NODE_CORPUS = "english-corpus-v1"
+NODE_HELDOUT = "english-heldout-v1"
+NODE_RENDER_RECORD = "english-render-2026-12-04"
+
+
+def load_reader_parameters():
+    return load_json(READER_PARAMS_FILE)
+
+
+def relation_table(params=None):
+    params = params or load_parameters()
+    return params["relations"]["table"]
+
+
+# ----------------------------------------------------------------
+# Sentence splitting. Every non-whitespace character of a
+# document is accounted for: terminated sentences, plus any
+# unterminated residue as a fragment item (refused downstream).
+# ----------------------------------------------------------------
+
+_SENT_RE = re.compile(r"\S[^.!?]*[.!?]")
+
+
+def split_sentences(text):
+    items = []
+    pos = 0
+
+    def residue(a, b):
+        gap = text[a:b]
+        if gap.strip():
+            s = a + (len(gap) - len(gap.lstrip()))
+            e = a + len(gap.rstrip())
+            items.append((s, e, text[s:e]))
+
+    for m in _SENT_RE.finditer(text):
+        residue(pos, m.start())
+        items.append((m.start(), m.end(), m.group(0)))
+        pos = m.end()
+    residue(pos, len(text))
+    return items
+
+
+# ----------------------------------------------------------------
+# The claims parser. All-or-nothing per sentence (brief section
+# 1): a sentence maps completely or produces a refusal with a
+# reason class. Refusal precedence is the registered order in
+# english-reader-parameters.json.
+# ----------------------------------------------------------------
+
+def _refusal(cls):
+    return {"outcome": "refusal", "class": cls}
+
+
+def _tok(t):
+    return t.strip(",;:")
+
+
+def _stem(tok):
+    return tok[:-2] if tok.endswith("'s") else tok
+
+
+def _subject_class(subj, rparams):
+    """The refusal class a subject forces, or None."""
+    if not subj or not subj.strip():
+        return "out-of-grammar"
+    first = _stem(_tok(subj.split(" ")[0])).lower()
+    pron = rparams["pronouns_refused"]
+    if first in pron["first_person"]["markers"]:
+        return "unparseable-subject"
+    if first in pron["third_person"]["markers"]:
+        return "pronoun-subject"
+    return None
+
+
+def _strip_subject(text, log):
+    if text.startswith("The "):
+        log.append("subject-article-stripped")
+        return text[4:]
+    if text.startswith("the "):
+        log.append("subject-article-stripped")
+        return text[4:]
+    return text
+
+
+def _normalize_np(text, log, what):
+    """J5-style noun-phrase normalization, every step logged:
+    blend 'and' -> '&', then strip one leading article."""
+    toks = text.split(" ")
+    if "and" in toks:
+        toks = ["&" if t == "and" else t for t in toks]
+        log.append(f"blend-and-to-ampersand: {what}")
+    if toks and toks[0].lower() in ("a", "an", "the"):
+        toks = toks[1:]
+        log.append(f"article-stripped: {what}")
+    return " ".join(toks)
+
+
+def _normalize_attribute(text, log):
+    key = "_".join(text.lower().split())
+    if key != text:
+        log.append(f"attribute-normalized: {text} -> {key}")
+    return key
+
+
+def _find_copula(toks, rparams):
+    """(index, negated) of the first copula phrase, or None."""
+    copulas = rparams["grammar"]["copulas"]
+    for i, t in enumerate(toks):
+        if _tok(t) in copulas:
+            neg = i + 1 < len(toks) and _tok(toks[i + 1]) == "not"
+            return i, neg
+    return None
+
+
+def _shape_g2_of(text, rparams, log):
+    m = re.match(r"^[Tt]he (.+?) of (.+?) (is|are|was|were)"
+                 r"( not)? (.+)$", text)
+    if not m:
+        return None
+    attr_toks = m.group(1).split()
+    if not 1 <= len(attr_toks) <= rparams["grammar"]["attribute_max_tokens"]:
+        return None
+    subject = _strip_subject(m.group(2), log)
+    cls = _subject_class(subject, rparams)
+    if cls:
+        return _refusal(cls)
+    return {"subject": subject,
+            "attribute": _normalize_attribute(m.group(1), log),
+            "value": _normalize_np(m.group(5), log, "value"),
+            "polarity": -1 if m.group(4) else 1,
+            "tense": "past" if m.group(3) in ("was", "were")
+                     else "present"}
+
+
+def _possessive_split(pre_toks):
+    """Split pre-copula tokens at the LAST possessive token:
+    (subject, attribute_tokens) or None."""
+    poss = [i for i, t in enumerate(pre_toks) if t.endswith("'s")]
+    if not poss:
+        return None
+    j = poss[-1]
+    subject = " ".join(pre_toks[:j] + [_stem(pre_toks[j])])
+    return subject, pre_toks[j + 1:]
+
+
+def _shape_g1(text, rparams, log):
+    m = re.match(r"^(.+?) (is|are|was|were)( not)? (a|an) (.+)$",
+                 text)
+    if not m:
+        return None
+    subject = _strip_subject(m.group(1), log)
+    cls = _subject_class(subject, rparams)
+    if cls:
+        return _refusal(cls)
+    return {"subject": subject, "attribute": "kind",
+            "value": _normalize_np(m.group(5), log, "value"),
+            "polarity": -1 if m.group(3) else 1,
+            "tense": "past" if m.group(2) in ("was", "were")
+                     else "present"}
+
+
+def _shape_g2_possessive(text, rparams, log):
+    toks = text.split(" ")
+    found = _find_copula(toks, rparams)
+    if not found:
+        return None
+    i, neg = found
+    split = _possessive_split(toks[:i])
+    if not split:
+        return None
+    subject, attr_toks = split
+    if not 1 <= len(attr_toks) <= rparams["grammar"]["attribute_max_tokens"]:
+        return None
+    cls = _subject_class(subject, rparams)
+    if cls:
+        return _refusal(cls)
+    value_toks = toks[i + 2:] if neg else toks[i + 1:]
+    if not value_toks:
+        return None
+    return {"subject": subject,
+            "attribute": _normalize_attribute(" ".join(attr_toks), log),
+            "value": _normalize_np(" ".join(value_toks), log, "value"),
+            "polarity": -1 if neg else 1,
+            "tense": "past" if toks[i] in ("was", "were")
+                     else "present"}
+
+
+def _shape_g6(text, rparams, log):
+    m = re.match(r"^(.+?) contains (\d+) ([A-Za-z]+)$", text)
+    if not m:
+        return None
+    noun = m.group(3)
+    if not noun.endswith("s"):
+        return None
+    subject = _strip_subject(m.group(1), log)
+    cls = _subject_class(subject, rparams)
+    if cls:
+        return _refusal(cls)
+    return {"subject": subject,
+            "attribute": noun[:-1].lower() + "_count",
+            "value": m.group(2), "polarity": 1, "tense": "present"}
+
+
+def _shape_g3(text, rparams, relations, log):
+    toks = text.split(" ")
+    entries = []
+    for rel in relations:
+        for tense_key, surf_key in (("present", "surface_present"),
+                                    ("past", "surface_past")):
+            entries.append((rel, tense_key, rel[surf_key]))
+    entries.sort(key=lambda e: -len(e[2].split(" ")))
+    for rel, tense_key, surface in entries:
+        surf_toks = surface.split(" ")
+        variants = [(surf_toks, 1)]
+        if surf_toks[0] in ("is", "was"):
+            variants.append((surf_toks[:1] + ["not"] + surf_toks[1:], -1))
+        for variant, polarity in variants:
+            n = len(variant)
+            for i in range(len(toks) - n + 1):
+                if toks[i:i + n] != variant:
+                    continue
+                subj_toks, obj_toks = toks[:i], toks[i + n:]
+                if not subj_toks or not obj_toks:
+                    continue
+                subject = _strip_subject(" ".join(subj_toks), log)
+                cls = _subject_class(subject, rparams)
+                if cls:
+                    return _refusal(cls)
+                tense = tense_key
+                if rel["surface_present"] == rel["surface_past"]:
+                    tense = ("past" if surf_toks[0] in ("was", "were")
+                             or surface == "lived in" else "present")
+                return {"subject": subject,
+                        "attribute": rel["slot_key"],
+                        "value": _normalize_np(" ".join(obj_toks),
+                                               log, "object"),
+                        "polarity": polarity, "tense": tense}
+    return None
+
+
+def _shape_g5_gives(text, rparams, log):
+    m = re.match(r"^(.+?) gives (.+?) as (.+)$", text)
+    if not m:
+        return None
+    split = _possessive_split(m.group(2).split(" "))
+    if not split:
+        return None
+    subject, attr_toks = split
+    if not 1 <= len(attr_toks) <= rparams["grammar"]["attribute_max_tokens"]:
+        return None
+    cls = _subject_class(subject, rparams)
+    if cls:
+        return _refusal(cls)
+    return {"subject": subject,
+            "attribute": _normalize_attribute(" ".join(attr_toks), log),
+            "value": _normalize_np(m.group(3), log, "value"),
+            "polarity": 1, "tense": "present",
+            "target": _normalize_np(m.group(1), log,
+                                    "attribution target")}
+
+
+def _parse_shapes(text, rparams, relations, log):
+    """Shape dispatch. Registered precedence among shapes: the
+    G1 indefinite-article form is tried before G2-possessive —
+    a post-copula NP opening with a|an is a kind value, and the
+    pre-copula possessive chain is its subject (Amendment 2 to
+    the registration: 'Eve's mother is a cartographer' is G1
+    over subject 'Eve's mother', never G2 over attribute
+    'mother')."""
+    for shape in (_shape_g2_of, _shape_g5_gives, _shape_g6,
+                  _shape_g1, _shape_g2_possessive):
+        r = shape(text, rparams, log)
+        if r is not None:
+            return r
+    return _shape_g3(text, rparams, relations, log)
+
+
+def parse_claim_sentence(sentence, rparams, relations):
+    """One terminated sentence -> a claim dict (outcome 'claim')
+    or a refusal dict (outcome 'refusal', with 'class')."""
+    log = []
+    if not sentence or sentence[-1] not in ".!?":
+        return _refusal("out-of-grammar")
+    terminator = sentence[-1]
+    text = sentence[:-1].strip()
+    target = None
+
+    # 1. G5 attribution prefix: "In DOC, <sentence>."
+    m = re.match(r"^In (.+), (.+)$", text)
+    if m:
+        target = _normalize_np(m.group(1), log, "attribution target")
+        text = m.group(2)
+
+    # 2. Question form.
+    if terminator == "?":
+        return _refusal("question-form")
+    if terminator == "!":
+        return _refusal("out-of-grammar")
+
+    toks = text.split(" ")
+
+    # 3. Contractions (possessive 's is structural, never fires).
+    contr = rparams["contractions_refused"]
+    for tok in toks:
+        t = _tok(tok).lower()
+        if t in contr["pronoun_forms"] or any(
+                t.endswith(s) for s in contr["suffixes"]):
+            return _refusal("unexpanded-contraction")
+
+    # 4. Meta-claims.
+    padded = " " + text.lower() + " "
+    for pat in rparams["meta_claim_patterns"]["patterns"]:
+        if f" {pat} " in padded:
+            return _refusal("meta-claim")
+
+    # 5. Multi-clause (parenthesized commas do not fire).
+    if "," in re.sub(r"\([^)]*\)", "", text) or \
+            ";" in re.sub(r"\([^)]*\)", "", text):
+        return _refusal("multi-clause")
+
+    # 6-7. Quantified and subject classes, sentence-initial.
+    first = _stem(_tok(toks[0])).lower() if toks else ""
+    if first in rparams["quantifiers_refused"]["markers"]:
+        return _refusal("quantified-claim")
+    pron = rparams["pronouns_refused"]
+    if first == "there" and len(toks) > 1 and \
+            _tok(toks[1]).lower() in rparams["grammar"]["copulas"]:
+        return _refusal("unparseable-subject")
+    if first in pron["first_person"]["markers"]:
+        return _refusal("unparseable-subject")
+    if first in pron["third_person"]["markers"]:
+        return _refusal("pronoun-subject")
+
+    # 8. Unlisted modals.
+    for tok in toks:
+        if _tok(tok).lower() in rparams["modals_refused"]["markers"]:
+            return _refusal("unlisted-modal")
+
+    # 9. Hedges: recognized, downgraded, never upgraded. A
+    # hedged sentence that fails to parse without its hedge
+    # refuses with the underlying failure class.
+    hedged = False
+    if "is said to" in padded:
+        return _refusal("out-of-grammar")
+    for i in range(len(toks) - 1):
+        if _tok(toks[i]).lower() in \
+                rparams["hedges"]["modal_copula_markers"] and \
+                _tok(toks[i + 1]).lower() == "be":
+            toks[i:i + 2] = ["is"]
+            hedged = True
+            log.append("hedge: modal copula (may/might/could be)")
+            break
+    for i, tok in enumerate(toks):
+        if _tok(tok).lower() in rparams["hedges"]["adverb_markers"]:
+            del toks[i]
+            hedged = True
+            log.append("hedge: adverb marker removed for shape parse")
+            break
+    text = " ".join(toks)
+
+    # 10. Shapes.
+    r = _parse_shapes(text, rparams, relations, log)
+    if r is None:
+        return _refusal("out-of-grammar")
+    if r.get("outcome") == "refusal":
+        return r
+    if "target" in r:  # the gives-form carries its own target
+        if target is not None:
+            return _refusal("out-of-grammar")  # nested attribution
+        target = r.pop("target")
+    claim = {"outcome": "claim",
+             "subject": r["subject"], "attribute": r["attribute"],
+             "value": r["value"],
+             "kind": "index_attribution" if target is not None
+                     else "assertion",
+             "polarity": r["polarity"],
+             "modality": "hedged" if hedged else "asserted",
+             "tense": r["tense"],
+             "judgment_log": log}
+    if target is not None:
+        claim["target"] = target
+    lex = rparams["ambiguity_lexicon"]["entries"]
+    if claim["value"] in lex:
+        claim["ambiguity"] = {
+            "value": claim["value"],
+            "categories": lex[claim["value"]],
+            "note": "surface ambiguity at the filing surface; "
+                    "recorded, never resolved (brief section 5 "
+                    "ex. 19)"}
+    return claim
+
+
+# ----------------------------------------------------------------
+# View recovery — the renderer's sentences parsed back to the
+# structures they render. Template inversion over the governed
+# templates of english-parameters.json. Recovered structures
+# are views of views: source_eligible false, never claims.
+# ----------------------------------------------------------------
+
+_NUM = r"-?\d+(?:\.\d+)?"
+
+
+def _clause_regex(measurement):
+    if measurement:
+        head = (r"“(?P<value>[^”]*)” — measured by the checking "
+                r"run \((?P<source>.+?): ")
+    else:
+        head = r"“(?P<value>[^”]*)” — stated by (?P<source>.+?) \("
+    return re.compile(
+        "^" + head +
+        r"“(?P<quote_anchor>[^”]*?)(?P<ellipsis>…?)”\)"
+        r"(?P<count_clause> \(\d+ claims in total\))?")
+
+
+def _recover_clause_chain(clauses_text):
+    """Consume the '; '-joined clause string left to right.
+    Returns (clause_fills_list, ok)."""
+    out = []
+    rest = clauses_text
+    while rest:
+        matched = None
+        for measurement in (False, True):
+            m = _clause_regex(measurement).match(rest)
+            if m:
+                matched = (measurement, m)
+                break
+        if not matched:
+            return out, False
+        measurement, m = matched
+        cc = m.group("count_clause") or ""
+        fills = {
+            "value": {"raw": m.group("value"),
+                      "rendered": m.group("value"),
+                      "kind": "recorded"},
+            "source": {"raw": m.group("source"),
+                       "rendered": m.group("source"),
+                       "kind": "recorded"},
+            "quote_anchor": {"raw": None,
+                             "rendered": m.group("quote_anchor"),
+                             "kind": "quote_anchor"},
+            "ellipsis": {"raw": bool(m.group("ellipsis")),
+                         "rendered": m.group("ellipsis"),
+                         "kind": "template"},
+            "count_clause": {
+                "raw": int(re.search(r"\((\d+) claims", cc).group(1))
+                       if cc else 1,
+                "rendered": cc, "kind": "template"},
+            "_clause_kind": "measurement" if measurement
+                            else "assertion",
+        }
+        out.append(fills)
+        rest = rest[m.end():]
+        if rest.startswith("; "):
+            rest = rest[2:]
+        elif rest:
+            return out, False
+    return out, True
+
+
+def _f_rec(rendered):
+    return {"raw": rendered, "rendered": rendered, "kind": "recorded"}
+
+
+def recover_sentence(text, params=None):
+    """Parse one rendered sentence back to its structure, or
+    None if it matches no governed view template. The returned
+    structure mirrors the render record's sentence entries
+    (view, kind, identity, fills) with raw values recovered
+    from the text alone where the text carries them."""
+    params = params or load_parameters()
+    t = params["rendering"]["templates"]
+
+    m = re.match(r"^The sources agree on the (?P<attribute>.+?) of "
+                 r"(?P<subject>.+?): “(?P<value>[^”]*)” — stated by "
+                 r"(?P<source>.+?) \(“(?P<quote_anchor>[^”]*?)"
+                 r"(?P<ellipsis>…?)”\)\.$", text)
+    if m:
+        return {"view": "verdict", "kind": "agreed_slot",
+                "slot": {"subject": m.group("subject"),
+                         "attribute": display_attr_key(m.group("attribute"))},
+                "fills": {
+                    "subject": _f_rec(m.group("subject")),
+                    "attribute": {"raw": display_attr_key(m.group("attribute")),
+                                  "rendered": m.group("attribute"),
+                                  "kind": "display"},
+                    "value": _f_rec(m.group("value")),
+                    "source": _f_rec(m.group("source")),
+                    "quote_anchor": {"raw": None,
+                                     "rendered": m.group("quote_anchor"),
+                                     "kind": "quote_anchor"},
+                    "ellipsis": {"raw": bool(m.group("ellipsis")),
+                                 "rendered": m.group("ellipsis"),
+                                 "kind": "template"}}}
+
+    m = re.match(r"^The sources disagree about the (?P<attribute>.+?) "
+                 r"of (?P<subject>.+?): (?P<clauses>.+)\. The slot is "
+                 r"unresolved \(trit 0\)\.$", text)
+    if m:
+        clause_fills, ok = _recover_clause_chain(m.group("clauses"))
+        if not ok:
+            return None
+        kind = ("claim_vs_measurement" if any(
+            c["_clause_kind"] == "measurement" for c in clause_fills)
+            else "value_fork")
+        return {"view": "verdict", "kind": f"contested_slot:{kind}",
+                "slot": {"subject": m.group("subject"),
+                         "attribute": display_attr_key(m.group("attribute"))},
+                "fills": {
+                    "subject": _f_rec(m.group("subject")),
+                    "attribute": {"raw": display_attr_key(m.group("attribute")),
+                                  "rendered": m.group("attribute"),
+                                  "kind": "display"},
+                    "clauses": {"raw": None,
+                                "rendered": m.group("clauses"),
+                                "kind": "template"}},
+                "clause_fills": clause_fills}
+
+    for state, tail in (("verified",
+                         r" — the attribution checks out\.$"),
+                        ("misattribution",
+                         r" — the attribution does not check out "
+                         r"\(index_misattribution\)\.$")):
+        m = re.match(
+            r"^Attribution check: (?P<index>.+?) attributes "
+            r"“(?P<attributed_value>[^”]*)” to (?P<about1>.+?) for "
+            r"the (?P<attribute>.+?) of (?P<subject>.+?); "
+            r"(?P<joiner>but )?(?P<about2>.+?) states "
+            r"“(?P<document_values>[^”]*)”" + tail, text)
+        if m and m.group("about1") == m.group("about2") and \
+                (state == "misattribution") == bool(m.group("joiner")):
+            return {"view": "verdict", "kind": f"attribution:{state}",
+                    "slot": {"subject": m.group("subject"),
+                             "attribute": display_attr_key(m.group("attribute"))},
+                    "fills": {
+                        "index": _f_rec(m.group("index")),
+                        "attributed_value": _f_rec(m.group("attributed_value")),
+                        "about_document": _f_rec(m.group("about1")),
+                        "attribute": {"raw": display_attr_key(m.group("attribute")),
+                                      "rendered": m.group("attribute"),
+                                      "kind": "display"},
+                        "subject": _f_rec(m.group("subject")),
+                        "document_values": {
+                            "raw": m.group("document_values").split(" / "),
+                            "rendered": m.group("document_values"),
+                            "kind": "display"}}}
+
+    m = re.match(
+        r"^(?P<source>.+?): trust state (?P<x>" + _NUM +
+        r") against a baseline of (?P<baseline>" + _NUM +
+        r") \(trit (?P<trit>[+-]?\d)\); (?P<damages>\d+) damage "
+        r"(?P<damage_word>events?) and (?P<repairs>\d+) "
+        r"(?P<repair_word>repairs?) on its ledger; repair "
+        r"impedance Ω is (?P<omega>" + _NUM +
+        r")(?P<scar_clause> — scarred: damage has raised the cost "
+        r"of repair| — unscarred)\.$", text)
+    if m:
+        return {"view": "trust", "kind": "trust_ledger",
+                "source": m.group("source"),
+                "fills": {
+                    "source": _f_rec(m.group("source")),
+                    "x": {"raw": None, "rendered": m.group("x"),
+                          "kind": "number"},
+                    "baseline": {"raw": None,
+                                 "rendered": m.group("baseline"),
+                                 "kind": "number"},
+                    "trit": {"raw": int(m.group("trit")),
+                             "rendered": m.group("trit"),
+                             "kind": "trit"},
+                    "damages": _f_rec(m.group("damages")),
+                    "damage_word": {"raw": int(m.group("damages")),
+                                    "rendered": m.group("damage_word"),
+                                    "kind": "template"},
+                    "repairs": _f_rec(m.group("repairs")),
+                    "repair_word": {"raw": int(m.group("repairs")),
+                                    "rendered": m.group("repair_word"),
+                                    "kind": "template"},
+                    "omega": {"raw": None, "rendered": m.group("omega"),
+                              "kind": "number"},
+                    "scar_clause": {"raw": None,
+                                    "rendered": m.group("scar_clause"),
+                                    "kind": "template"}}}
+
+    m = re.match(
+        r"^Advisory leaning — not a verdict: on the trust "
+        r"evidence, Mind leans toward “(?P<favored_value>[^”]*)” "
+        r"for the (?P<attribute>.+?) of (?P<subject>.+?)"
+        r"(?P<kind_clause> \(the index-attribution item: "
+        r"(?P<kc_index>.+?) against (?P<kc_about>.+?)\))?\. The "
+        r"trust balance is (?P<favored_balance>" + _NUM +
+        r") against (?P<other_balance>" + _NUM +
+        r") \(margin (?P<margin>" + _NUM +
+        r"); dead zone (?P<dead_zone>" + _NUM +
+        r")\)\. The slot itself remains contested and "
+        r"unresolved; this leaning changes no verdict\.$", text)
+    if m:
+        fills = {
+            "subject": _f_rec(m.group("subject")),
+            "attribute": {"raw": display_attr_key(m.group("attribute")),
+                          "rendered": m.group("attribute"),
+                          "kind": "display"},
+            "favored_value": _f_rec(m.group("favored_value")),
+            "favored_balance": {"raw": None,
+                                "rendered": m.group("favored_balance"),
+                                "kind": "number"},
+            "other_balance": {"raw": None,
+                              "rendered": m.group("other_balance"),
+                              "kind": "number"},
+            "margin": {"raw": None, "rendered": m.group("margin"),
+                       "kind": "number"},
+            "dead_zone": {"raw": None,
+                          "rendered": m.group("dead_zone"),
+                          "kind": "number"},
+            "kind_clause": {"raw": None,
+                            "rendered": m.group("kind_clause") or "",
+                            "kind": "template"},
+        }
+        out = {"view": "trust", "kind": "advisory_leaning",
+               "slot": {"subject": m.group("subject"),
+                        "attribute": display_attr_key(m.group("attribute"))},
+               "fills": fills}
+        if m.group("kind_clause"):
+            out["kind_clause_fills"] = {
+                "index": _f_rec(m.group("kc_index")),
+                "about_document": _f_rec(m.group("kc_about"))}
+        else:
+            out["kind_clause_fills"] = None
+        return out
+
+    m = re.match(
+        r"^Advisory check — not a verdict: the trust evidence "
+        r"does not lean on the (?P<attribute>.+?) of "
+        r"(?P<subject>.+?); the margin (?P<margin>" + _NUM +
+        r") is at or below the dead zone (?P<dead_zone>" + _NUM +
+        r")\. The slot remains contested and unresolved\.$", text)
+    if m:
+        return {"view": "trust", "kind": "advisory_no_lean",
+                "slot": {"subject": m.group("subject"),
+                         "attribute": display_attr_key(m.group("attribute"))},
+                "fills": {
+                    "subject": _f_rec(m.group("subject")),
+                    "attribute": {"raw": display_attr_key(m.group("attribute")),
+                                  "rendered": m.group("attribute"),
+                                  "kind": "display"},
+                    "margin": {"raw": None,
+                               "rendered": m.group("margin"),
+                               "kind": "number"},
+                    "dead_zone": {"raw": None,
+                                  "rendered": m.group("dead_zone"),
+                                  "kind": "number"}}}
+
+    m = re.match(
+        r"^(?P<member>.+?) files under (?P<subtree_names>.+?): it "
+        r"carries (?P<carries>.+?); rewriting it against "
+        r"(?P<that_those>that|those) shared (?P<part_word>parts?) "
+        r"saves (?P<saving>\d+) tokens, which is (?P<nats>" +
+        _NUM + r") nats at the store's encoding of 16 bits per "
+        r"token\.$", text)
+    if m:
+        carry_fills = []
+        rest = m.group("carries")
+        ok = True
+        while rest:
+            cm = re.match(r"^(?P<name>[^,]+?) \((?P<block>\d+) "
+                          r"tokens\)(, |$)", rest)
+            if not cm:
+                ok = False
+                break
+            carry_fills.append({
+                "name": _f_rec(cm.group("name")),
+                "block": _f_rec(cm.group("block"))})
+            rest = rest[cm.end():]
+        if not ok:
+            return None
+        names = m.group("subtree_names").split(", ")
+        return {"view": "filing", "kind": "program_membership",
+                "member": m.group("member"),
+                "fills": {
+                    "member": _f_rec(m.group("member")),
+                    "subtree_names": {"raw": names,
+                                      "rendered": m.group("subtree_names"),
+                                      "kind": "display"},
+                    "carry_clauses": {"raw": None,
+                                      "rendered": m.group("carries"),
+                                      "kind": "template"},
+                    "that_those": {"raw": len(names),
+                                   "rendered": m.group("that_those"),
+                                   "kind": "template"},
+                    "part_word": {"raw": len(names),
+                                  "rendered": m.group("part_word"),
+                                  "kind": "template"},
+                    "saving": _f_rec(m.group("saving")),
+                    "nats": {"raw": {"tokens": int(m.group("saving")),
+                                     "bits_per_token": 16},
+                             "rendered": m.group("nats"),
+                             "kind": "derived"}},
+                "carry_fills": carry_fills}
+
+    m = re.match(
+        r"^(?P<member>.+?) is an instance of (?P<family1>.+?)\. "
+        r"The (?P<family2>.+?) family's measured compression "
+        r"gain is (?P<total_nats>" + _NUM +
+        r") nats across its (?P<count>\d+) instances \(distill "
+        r"verdict: ADOPT\)\.$", text)
+    if m and m.group("family1") == m.group("family2"):
+        return {"view": "filing", "kind": "memory_membership",
+                "member": m.group("member"),
+                "fills": {
+                    "member": _f_rec(m.group("member")),
+                    "family": _f_rec(m.group("family1")),
+                    "total_nats": {"raw": None,
+                                   "rendered": m.group("total_nats"),
+                                   "kind": "number"},
+                    "count": _f_rec(m.group("count"))}}
+    return None
+
+
+def display_attr_key(display):
+    """Display form -> slot key (the renderer's display rule,
+    inverted): spaces render underscores."""
+    return display.replace(" ", "_")
+
+
+def _fill_consistency(fill, recovered_rendered, params, where):
+    """Per-kind raw-consistency of one recovered fill against
+    the render record's recorded fill. Returns mismatch strings."""
+    out = []
+    raw, kind = fill["raw"], fill["kind"]
+    if recovered_rendered != fill["rendered"]:
+        out.append(f"{where}: recovered {recovered_rendered!r} "
+                   f"!= rendered {fill['rendered']!r}")
+        return out
+    if kind == "recorded":
+        if recovered_rendered != str(raw):
+            out.append(f"{where}: recorded fill raw {raw!r} "
+                       f"!= recovered {recovered_rendered!r}")
+    elif kind == "display":
+        if isinstance(raw, list):
+            parts = (recovered_rendered.split(", ")
+                     if ", " in recovered_rendered
+                     else recovered_rendered.split(" / "))
+            if sorted(parts) != sorted(str(e) for e in raw):
+                out.append(f"{where}: display list mismatch")
+        elif recovered_rendered != str(raw).replace("_", " "):
+            out.append(f"{where}: display of {raw!r} mismatch")
+    elif kind == "number":
+        if fmt_num(raw, params) != recovered_rendered:
+            out.append(f"{where}: number {raw!r} formats to "
+                       f"{fmt_num(raw, params)!r}, recovered "
+                       f"{recovered_rendered!r}")
+    elif kind == "trit":
+        parsed = int(recovered_rendered)
+        if parsed != raw:
+            out.append(f"{where}: trit {raw!r} != {parsed}")
+    elif kind == "quote_anchor":
+        if recovered_rendered not in raw:
+            out.append(f"{where}: anchor not a substring of raw")
+    elif kind == "derived":
+        expect = fmt_num(raw["tokens"] * raw["bits_per_token"]
+                         * math.log(2), params)
+        if expect != recovered_rendered:
+            out.append(f"{where}: derived nats {expect!r} != "
+                       f"{recovered_rendered!r}")
+    elif kind == "template":
+        pass  # fixed text; checked by the rendered comparison
+    else:
+        out.append(f"{where}: unknown fill kind {kind!r}")
+    return out
+
+
+def check_recovery(entry, recovered, params):
+    """Equivalence of a recovered structure against its render
+    record entry, under the registration's declared equivalence.
+    Returns mismatch strings; [] == exact."""
+    out = []
+    sid = entry["id"]
+    if recovered is None:
+        return [f"{sid}: no view template matched"]
+    if recovered["view"] != entry["view"]:
+        out.append(f"{sid}: view {recovered['view']} != {entry['view']}")
+    if recovered["kind"] != entry["kind"]:
+        out.append(f"{sid}: kind {recovered['kind']} != {entry['kind']}")
+    for key in ("slot", "source", "member"):
+        if key in entry and recovered.get(key) != entry[key]:
+            out.append(f"{sid}: identity {key} {recovered.get(key)} "
+                       f"!= {entry[key]}")
+
+    def walk(rec_fills, entry_fills, where):
+        for name, e_fill in entry_fills.items():
+            if name not in rec_fills:
+                out.append(f"{where}: fill {name} not recovered")
+                continue
+            r_fill = rec_fills[name]
+            out.extend(_fill_consistency(
+                e_fill, r_fill["rendered"], params, f"{where}:{name}"))
+            if e_fill["kind"] == "template" and \
+                    isinstance(e_fill.get("raw"), int):
+                # count clauses and plurality words carry their raw
+                if name == "count_clause":
+                    cc = r_fill["rendered"]
+                    n = (int(re.search(r"\((\d+) claims", cc).group(1))
+                         if cc else 1)
+                    if n != e_fill["raw"]:
+                        out.append(f"{where}:count_clause raw "
+                                   f"{e_fill['raw']} != {n}")
+                elif name in ("damage_word", "repair_word",
+                              "that_those", "part_word"):
+                    pair = {"damage_word": ("event", "events"),
+                            "repair_word": ("repair", "repairs"),
+                            "that_those": ("that", "those"),
+                            "part_word": ("part", "parts")}[name]
+                    expect = pair[0] if e_fill["raw"] == 1 else pair[1]
+                    if r_fill["rendered"] != expect:
+                        out.append(f"{where}:{name} raw "
+                                   f"{e_fill['raw']} expects "
+                                   f"{expect!r}, recovered "
+                                   f"{r_fill['rendered']!r}")
+
+    walk(recovered["fills"], entry["fills"], sid)
+    if "clause_fills" in entry:
+        rec_clauses = recovered.get("clause_fills", [])
+        if len(rec_clauses) != len(entry["clause_fills"]):
+            out.append(f"{sid}: clause count {len(rec_clauses)} "
+                       f"!= {len(entry['clause_fills'])}")
+        for i, (rc, ec) in enumerate(zip(rec_clauses,
+                                         entry["clause_fills"])):
+            walk(rc, ec, f"{sid}:clause{i}")
+            rec_kind = ("clause_measurement" if rc["_clause_kind"]
+                        == "measurement" else "clause_assertion")
+            # the record's clause template choice is visible in
+            # its trace via the anchor claim kind; both clause
+            # templates were tried, and a kind swap would change
+            # the recovered clause text's fixed words, which the
+            # rendered comparison above already pins.
+            _ = rec_kind
+    if "carry_fills" in entry:
+        rec_carry = recovered.get("carry_fills", [])
+        if len(rec_carry) != len(entry["carry_fills"]):
+            out.append(f"{sid}: carry count mismatch")
+        for i, (rc, ec) in enumerate(zip(rec_carry,
+                                         entry["carry_fills"])):
+            walk(rc, ec, f"{sid}:carry{i}")
+    if "kind_clause_fills" in entry:
+        rec_kc = recovered.get("kind_clause_fills")
+        ent_kc = entry["kind_clause_fills"]
+        if (rec_kc is None) != (ent_kc is None):
+            out.append(f"{sid}: kind_clause presence mismatch")
+        elif rec_kc is not None:
+            walk(rec_kc, ent_kc, f"{sid}:kind_clause")
+    return out
+
+
+def build_recover(date, render_record=None, params=None):
+    """Pure: render record -> recover record payload."""
+    params = params or load_parameters()
+    render_record = render_record or load_json(RENDER_RECORD_FILE)
+    sentences = []
+    counts = {"sentences": 0, "exact": 0}
+    for view in ("verdict", "trust", "filing"):
+        for entry in render_record["views"][view]["sentences"]:
+            recovered = recover_sentence(entry["text"], params)
+            mismatches = check_recovery(entry, recovered, params)
+            counts["sentences"] += 1
+            counts["exact"] += 0 if mismatches else 1
+            sentences.append({
+                "id": entry["id"], "view": entry["view"],
+                "kind": entry["kind"],
+                "exact": not mismatches,
+                "mismatches": mismatches,
+                "recovered": recovered,
+                "identity_note": "leaning_id and sentence id are "
+                                 "record bookkeeping, not carried "
+                                 "by the sentence text; identity "
+                                 "is compared on view, kind, and "
+                                 "slot/source/member."})
+    return {
+        "format": "omni-mind-english-recover/1",
+        "run_id": f"english-recover-{date}",
+        "date": date,
+        "tool": "store/english.py",
+        "parameters": NODE_READER_PARAMS,
+        "source_eligible": False,
+        "source_note": "Recovered view structures are views of "
+                       "the renderer's views. They are never "
+                       "claims and never enter fact_conflicts "
+                       "(brief section 1; reader registration, "
+                       "dispatch law).",
+        "input": record_ref(RENDER_RECORD_FILE),
+        "counts": counts,
+        "all_exact": counts["exact"] == counts["sentences"],
+        "sentences": sentences,
+    }
+
+
+# ----------------------------------------------------------------
+# Ingestion: documents -> claims fixture + ingest record.
+# ----------------------------------------------------------------
+
+def reader_documents():
+    corpus = load_json(CORPUS_FILE)
+    docs = [{"id": corpus["document"]["id"],
+             "text": "\n".join(i["sentence"] for i in corpus["items"])}]
+    held = load_json(HELDOUT_FILE)
+    for d in held["documents"]:
+        docs.append({"id": d["id"],
+                     "text": "\n".join(i["sentence"]
+                                       for i in d["items"])})
+    return docs
+
+
+def parse_document(text, doc_id, rparams, relations, params):
+    """(claims, refusals, views) for one document. Claims and
+    refusals carry their verbatim quote and char span."""
+    claims, refusals, views = [], [], []
+    items = split_sentences(text)
+    i = 0
+    while i < len(items):
+        start, end, sent = items[i]
+        span = [start, end]
+        recovered = recover_sentence(sent, params)
+        if recovered is None and i + 1 < len(items):
+            # View units are render-record sentences; one family
+            # (filing_memory) spans two orthographic sentences.
+            # The longest view match wins (dispatch law).
+            pair = text[start:items[i + 1][1]]
+            recovered = recover_sentence(pair, params)
+            if recovered is not None:
+                sent = pair
+                span = [start, items[i + 1][1]]
+                i += 1
+        i += 1
+        if recovered is not None:
+            views.append({"source": doc_id, "quote": sent,
+                          "span": span, "recovered": recovered})
+            continue
+        r = parse_claim_sentence(sent, rparams, relations)
+        if r["outcome"] == "claim":
+            claim = {"subject": r["subject"],
+                     "attribute": r["attribute"],
+                     "value": r["value"], "source": doc_id,
+                     "kind": r["kind"], "polarity": r["polarity"],
+                     "modality": r["modality"], "tense": r["tense"],
+                     "quote": sent, "span": span,
+                     "judgment_log": r["judgment_log"]}
+            if "target" in r:
+                claim["target"] = r["target"]
+            if "ambiguity" in r:
+                claim["ambiguity"] = r["ambiguity"]
+            claims.append(claim)
+        else:
+            refusals.append({"source": doc_id, "quote": sent,
+                             "span": span, "class": r["class"]})
+    return claims, refusals, views
+
+
+def proposition_bookkeeping(claims):
+    """Brief section 2.3 semantics at the transcription layer:
+    per proposition (subject, attribute, value), the assertion /
+    denial / hedge counts and the standing they imply. This is
+    the reader's own summary of what it transcribed — labeled
+    as such in the ingest record; it is not a verdict, and
+    fact_conflicts remains the judge of slots."""
+    props = {}
+    for c in claims:
+        if c["kind"] != "assertion":
+            continue
+        key = (c["subject"], c["attribute"], c["value"])
+        p = props.setdefault(key, {"assertions": 0, "denials": 0,
+                                   "hedges": 0})
+        if c["modality"] == "hedged":
+            p["hedges"] += 1
+        elif c["polarity"] == 1:
+            p["assertions"] += 1
+        else:
+            p["denials"] += 1
+    out = []
+    for (s, a, v), p in sorted(props.items()):
+        if p["assertions"] and p["denials"]:
+            standing, fork = 0, True
+        elif p["denials"]:
+            standing, fork = -1, False
+        elif p["assertions"]:
+            standing, fork = 1, False
+        else:
+            standing, fork = 0, False
+        out.append({"subject": s, "attribute": a, "value": v,
+                    **p, "standing_trit": standing,
+                    "negation_fork": fork,
+                    "hedged_only": bool(p["hedges"]
+                                        and not p["assertions"]
+                                        and not p["denials"])})
+    return out
+
+
+def build_ingest(date, documents=None, rparams=None, params=None):
+    """Pure: documents -> (claims fixture payload, ingest
+    record payload). No writes."""
+    rparams = rparams or load_reader_parameters()
+    params = params or load_parameters()
+    relations = relation_table(params)
+    documents = documents if documents is not None \
+        else reader_documents()
+    all_claims, all_refusals, all_views = [], [], []
+    doc_summaries = []
+    n = 0
+    for doc in documents:
+        claims, refusals, views = parse_document(
+            doc["text"], doc["id"], rparams, relations, params)
+        for c in claims:
+            n += 1
+            c2 = {"id": f"r{n:03d}"}
+            c2.update(c)
+            all_claims.append(c2)
+        all_refusals.extend(refusals)
+        all_views.extend(views)
+        doc_summaries.append({
+            "id": doc["id"],
+            "text_sha256": sha256(doc["text"].encode()),
+            "sentences": len(split_sentences(doc["text"])),
+            "claims": len(claims), "refusals": len(refusals),
+            "view_sentences": len(views)})
+    claims_fixture = {
+        "format": "omni-mind-fact-claims/2",
+        "id": f"english-reader-claims-{date}",
+        "date": date,
+        "tool": "store/english.py",
+        "parameters": NODE_READER_PARAMS,
+        "relations_parameters": NODE_PARAMS,
+        "source_documents": [d["id"] for d in documents],
+        "claims": all_claims,
+    }
+    ingest = {
+        "format": "omni-mind-english-ingest/1",
+        "run_id": f"english-ingest-{date}",
+        "date": date,
+        "tool": "store/english.py",
+        "parameters": NODE_READER_PARAMS,
+        "relations_parameters": NODE_PARAMS,
+        "claims_fixture": f"english-reader-claims-{date}",
+        "claims_fixture_format": "omni-mind-fact-claims/2",
+        "note": "Transcription, not judgment (brief section 1): "
+                "this record carries claims, refusals, and the "
+                "section 2.3 proposition bookkeeping of the "
+                "transcription layer. It contains no slot "
+                "verdicts; fact_conflicts judges the emitted "
+                "claims.",
+        "documents": doc_summaries,
+        "refusals": all_refusals,
+        "view_sentences": [
+            {"source": v["source"], "span": v["span"],
+             "view": v["recovered"]["view"],
+             "kind": v["recovered"]["kind"]}
+            for v in all_views],
+        "propositions": proposition_bookkeeping(all_claims),
+        "coverage": {
+            "sentences": sum(d["sentences"]
+                             for d in doc_summaries),
+            "claims": len(all_claims),
+            "refusals": len(all_refusals),
+            "view_sentences": len(all_views),
+            "refusals_by_class": {
+                cls: sum(1 for r in all_refusals
+                         if r["class"] == cls)
+                for cls in sorted({r["class"]
+                                   for r in all_refusals})}},
+    }
+    return claims_fixture, ingest
+
+
+# ----------------------------------------------------------------
+# DAG registration for the reader's artifacts (mirrors
+# register_render / adjudicate.register_run).
+# ----------------------------------------------------------------
+
+def _dag_add(dag, have, added, node, artifact_bytes):
+    if node["id"] in have:
+        return
+    node["sha256"] = sha256(artifact_bytes)
+    dag["artifacts"].append(node)
+    have.add(node["id"])
+    added.append(node["id"])
+
+
+def _rel(p):
+    p = Path(p).resolve()
+    try:
+        return str(p.relative_to(REPO.resolve()))
+    except ValueError:
+        return str(p)
+
+
+def _reader_params_node(date):
+    return {"id": NODE_READER_PARAMS,
+            "kind": "english-reader-parameters",
+            "artifact": {"file": _rel(READER_PARAMS_FILE)},
+            "parents": [NODE_PARAMS],
+            "produced_by": {"date": date,
+                            "run": "english-reader-increment",
+                            "tool": "store/english.py"},
+            "note": "Governed parameters for the English "
+                    "reader: hedge markers, refused modals, "
+                    "quantifier/pronoun/contraction sets, "
+                    "refusal classes with precedence, the "
+                    "ambiguity lexicon, canonical re-rendering "
+                    "templates. Relations are consumed from "
+                    "english-parameters-v1, never duplicated."}
+
+
+def register_ingest(claims_fixture, claims_path, ingest,
+                    ingest_path, dag_path=DAG_FILE):
+    dag = json.loads(Path(dag_path).read_text())
+    have = {a["id"] for a in dag["artifacts"]}
+    added = []
+    date = ingest["date"]
+    _dag_add(dag, have, added, _reader_params_node(date),
+             READER_PARAMS_FILE.read_bytes())
+    _dag_add(dag, have, added,
+             {"id": NODE_CORPUS, "kind": "english-corpus-fixture",
+              "artifact": {"file": _rel(CORPUS_FILE)},
+              "parents": [NODE_READER_PARAMS],
+              "produced_by": {"date": date,
+                              "run": "english-reader-increment",
+                              "tool": "store/english.py"},
+              "note": "The brief section 5 appendix as a "
+                      "fixture (omni-mind-english-corpus/1): "
+                      "20 frozen examples, transcribed verbatim "
+                      "from design/english-skill-brief.md."},
+             CORPUS_FILE.read_bytes())
+    _dag_add(dag, have, added,
+             {"id": NODE_HELDOUT, "kind": "english-heldout-fixture",
+              "artifact": {"file": _rel(HELDOUT_FILE)},
+              "parents": [NODE_READER_PARAMS],
+              "produced_by": {"date": date,
+                              "run": "english-reader-increment",
+                              "tool": "store/english.py"},
+              "note": "Held-out corpus (omni-mind-english-"
+                      "heldout/1), frozen in the reader "
+                      "pre-registration commit before the "
+                      "parser ran: 10 sentences verbatim from "
+                      "the Eve companion review + 12 in-scope "
+                      "Eve-content sentences, with expected "
+                      "mappings and projection outcomes."},
+             HELDOUT_FILE.read_bytes())
+    claims_node = claims_fixture["id"]
+    _dag_add(dag, have, added,
+             {"id": claims_node, "kind": "fact-claims-fixture",
+              "artifact": {"file": _rel(claims_path)},
+              "parents": [NODE_CORPUS, NODE_HELDOUT,
+                          NODE_READER_PARAMS],
+              "produced_by": {"date": date,
+                              "run": ingest["run_id"],
+                              "tool": "store/english.py"},
+              "note": "Claims transcribed by the English "
+                      "reader (omni-mind-fact-claims/2): every "
+                      "claim quote-anchored to a verbatim span "
+                      "of its source document, normalizations "
+                      "logged per claim."},
+             Path(claims_path).read_bytes())
+    _dag_add(dag, have, added,
+             {"id": ingest["run_id"], "kind": "english-ingest-record",
+              "artifact": {"file": _rel(ingest_path)},
+              "parents": [claims_node, NODE_CORPUS, NODE_HELDOUT,
+                          NODE_READER_PARAMS, NODE_PARAMS],
+              "produced_by": {"date": date,
+                              "run": ingest["run_id"],
+                              "tool": "store/english.py"},
+              "note": "Reader run record: claims emitted, "
+                      "every refusal logged with its class and "
+                      "span, coverage, and the section 2.3 "
+                      "proposition bookkeeping. Transcription, "
+                      "not judgment."},
+             Path(ingest_path).read_bytes())
+    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
+    return added
+
+
+def register_recover(record, record_path, dag_path=DAG_FILE):
+    dag = json.loads(Path(dag_path).read_text())
+    have = {a["id"] for a in dag["artifacts"]}
+    added = []
+    _dag_add(dag, have, added,
+             _reader_params_node(record["date"]),
+             READER_PARAMS_FILE.read_bytes())
+    _dag_add(dag, have, added,
+             {"id": record["run_id"], "kind": "english-recover-record",
+              "artifact": {"file": _rel(record_path)},
+              "parents": [NODE_RENDER_RECORD, NODE_PARAMS,
+                          NODE_READER_PARAMS],
+              "produced_by": {"date": record["date"],
+                              "run": record["run_id"],
+                              "tool": "store/english.py"},
+              "note": "Round-trip recovery over the render "
+                      "record's 36 sentences: every sentence "
+                      "parsed back to its traced structure "
+                      "under the registration's declared "
+                      "equivalence. source_eligible: false — "
+                      "recovered views are never claims."},
+             Path(record_path).read_bytes())
+    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
+    return added
+
+
+def _main_read(date):
+    claims_fixture, ingest = build_ingest(date)
+    claims_path = (STORE_DIR / "fixtures"
+                   / f"english-reader-claims-{date}.json")
+    claims_path.write_text(json.dumps(claims_fixture, indent=1)
+                           + "\n")
+    ingest_path = RECORDS_DIR / f"english-ingest-{date}.json"
+    ingest_path.write_text(json.dumps(ingest, indent=1) + "\n")
+    added = register_ingest(claims_fixture, claims_path, ingest,
+                            ingest_path)
+    cov = ingest["coverage"]
+    print(f"english read: {cov['claims']} claims, "
+          f"{cov['refusals']} refusals, "
+          f"{cov['view_sentences']} view sentences "
+          f"({cov['sentences']} sentences)")
+    print(f"claims fixture: {claims_path}")
+    print(f"run record: {ingest_path}")
+    print(f"provenance: added {len(added)} node(s): {added}")
+    import provenance
+    rc = provenance.cmd_verify()
+    if rc != 0:
+        print("GATE REJECTED — provenance verify failed after "
+              "registration", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _main_recover(date):
+    record = build_recover(date)
+    record_path = RECORDS_DIR / f"english-recover-{date}.json"
+    record_path.write_text(json.dumps(record, indent=1) + "\n")
+    added = register_recover(record, record_path)
+    print(f"english recover: {record['counts']['exact']}/"
+          f"{record['counts']['sentences']} sentences exact")
+    print(f"run record: {record_path}")
+    print(f"provenance: added {len(added)} node(s): {added}")
+    import provenance
+    rc = provenance.cmd_verify()
+    if rc != 0:
+        print("GATE REJECTED — provenance verify failed after "
+              "registration", file=sys.stderr)
+        return 1
+    return 0 if record["all_exact"] else 1
 
 
 if __name__ == "__main__":

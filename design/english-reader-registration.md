@@ -253,6 +253,23 @@ refusals. Held-out: H1 1 claim / 9 refusals (as amended); H2
 View round-trip: 36/36 exact. DAG 209 → 215. Census 126/126
 with the leg5 derived re-registration above.
 
+## Amendment 2 (2026-12-05, before any parser result)
+
+Shape precedence, declared: the brief's grammar leaves one
+ambiguity — a possessive chain before the copula with an
+indefinite-article value after it ("Eve's mother is a
+cartographer") matches both G1 (subject "Eve's mother", kind
+value) and a G2-possessive reading (subject "Eve", attribute
+"mother"). The build resolves it by precedence: **G1 is tried
+before G2-possessive; a post-copula noun phrase opening with
+a|an is a kind value, and G2-possessive values never open
+with a|an in v1.** This is the only reading under which the
+frozen H2 item 9 ("Eve's mother may be a cartographer" →
+(Eve's mother, kind, cartographer, hedged)) maps as
+registered, and it contradicts no other frozen expectation.
+Full shape order as built: G2-of → G5-gives → G6 → G1 →
+G2-possessive → G3.
+
 ## Amendment 1 (2026-12-05, before any parser result)
 
 H1 item 8 — "Mind's provenance DAG is the direct answer." —
