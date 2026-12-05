@@ -30,21 +30,42 @@ EXPECTED_SAVINGS = {"mode63/mlp_tuned.omni": 53,
                     "programs/agent.omni": 203,
                     "programs/agent2.omni": 203,
                     "programs/mlp.omni": 53,
-                    "programs/pid_sim.omni": 70}
+                    "programs/pid_sim.omni": 70,
+                    "programs/mlp11.omni": 124,
+                    "programs/mlp11t.omni": 71,
+                    "programs/mlp11x2.omni": 53,
+                    "programs/mlp2l.omni": 53,
+                    "programs/mlp5.omni": 53,
+                    "programs/mlp7.omni": 53}
 EXPECTED_MASS = ["programs/agent.omni", "programs/agent2.omni",
+                 "programs/mlp11.omni", "programs/mlp11t.omni",
                  "programs/pid_sim.omni", "programs/mlp.omni",
-                 "mode63/mlp_tuned.omni"]
-EXPECTED_SCHEDULED = ["programs/agent2.omni", "programs/mlp.omni",
+                 "mode63/mlp_tuned.omni", "programs/mlp2l.omni",
+                 "programs/mlp5.omni", "programs/mlp7.omni",
+                 "programs/mlp11x2.omni"]
+EXPECTED_SCHEDULED = ["programs/mlp11t.omni", "programs/mlp11x2.omni",
+                      "programs/mlp11.omni", "programs/mlp7.omni",
+                      "programs/mlp2l.omni", "programs/mlp5.omni",
+                      "programs/agent2.omni", "programs/mlp.omni",
                       "programs/pid_sim.omni", "programs/agent.omni",
                       "mode63/mlp_tuned.omni"]
 EXPECTED_CONTROL = ["programs/agent.omni", "programs/agent2.omni",
                     "programs/mlp.omni", "programs/pid_sim.omni",
-                    "mode63/mlp_tuned.omni"]
-FROZEN_SCHEDULED = [0.0, 554.5177444479563, 1297.5715220082175,
-                    3515.6424998000425, 4103.431308914876]
+                    "mode63/mlp_tuned.omni", "programs/mlp2l.omni",
+                    "programs/mlp5.omni", "programs/mlp7.omni",
+                    "programs/mlp11.omni", "programs/mlp11t.omni",
+                    "programs/mlp11x2.omni"]
+FROZEN_SCHEDULED = [0.0, 0.0, 1308.6618768971766, 1896.4506860120102,
+                    2484.239495126844, 3072.0283042416777,
+                    3659.817113356511, 4247.6059224713445,
+                    4990.659700031606, 7208.730677823431,
+                    7796.519486938265]
 FROZEN_CONTROL = [0.0, 2151.52884845807, 2739.317657572904,
-                  3515.6424998000425, 4103.431308914876]
-FROZEN_FINAL = 4103.431308914876
+                  3515.6424998000425, 4103.431308914876,
+                  4691.22011802971, 5279.008927144543,
+                  5866.7977362593765, 6454.586545374211,
+                  7208.730677823431, 7796.519486938265]
+FROZEN_FINAL = 7796.519486938265
 
 
 class TestFrozenSavingsAndOrders(unittest.TestCase):

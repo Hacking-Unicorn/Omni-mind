@@ -71,8 +71,14 @@ FROZEN_SAVINGS = {"programs/mlp.omni": 53,
                   "mode63/mlp_tuned.omni": 53,
                   "programs/pid_sim.omni": 70,
                   "programs/agent.omni": 203,
-                  "programs/agent2.omni": 203}
-FROZEN_FINAL = 4103.431308914876
+                  "programs/agent2.omni": 203,
+                  "programs/mlp11.omni": 124,
+                  "programs/mlp11t.omni": 71,
+                  "programs/mlp11x2.omni": 53,
+                  "programs/mlp2l.omni": 53,
+                  "programs/mlp5.omni": 53,
+                  "programs/mlp7.omni": 53}
+FROZEN_FINAL = 7796.519486938265
 
 
 def load_parameters(path=PARAMS_FILE):

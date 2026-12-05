@@ -96,7 +96,10 @@ NATS_PER_WORD = distill.NATS_PER_WORD
 EXPECTED_SUBTREES = {
     "neuron": {
         "carriers": ["mode63/mlp_tuned.omni", "programs/agent.omni",
-                     "programs/agent2.omni", "programs/mlp.omni"],
+                     "programs/agent2.omni", "programs/mlp.omni",
+                     "programs/mlp11.omni", "programs/mlp11x2.omni",
+                     "programs/mlp2l.omni", "programs/mlp5.omni",
+                     "programs/mlp7.omni"],
         "block_tokens": 56, "body_token_count": 12},
     "pid_output": {
         "carriers": ["programs/agent.omni", "programs/agent2.omni",

@@ -24,9 +24,9 @@ import distill  # noqa: E402
 import filing  # noqa: E402
 import subtree_consolidate as sc  # noqa: E402
 
-EXPECTED_CENSUS = 30
-EXPECTED_IDENTITIES = 42
-EXPECTED_SHARED = {"neuron", "pid_output", "spread_of"}
+EXPECTED_CENSUS = 36
+EXPECTED_IDENTITIES = 51
+EXPECTED_SHARED = {"neuron", "neuron5", "pid_output", "spread_of"}
 CONTRIBUTION_NATS = 8 * distill.NATS_PER_WORD  # 88.722839111673
 
 
