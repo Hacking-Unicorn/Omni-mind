@@ -53,8 +53,22 @@ are deliberately NOT linked (no links.txt edges), like mem_3, so
 the golden_walk cases are unaffected; they live only in the
 store, not in mind/, also like mem_3.
 
+The formation date is provenance, and it is IN the formed bytes:
+construct() stamps "Formed <date>" and the dated formation-record
+path into the candidate, and the candidate's sha256 covers exactly
+those bytes. form() therefore takes the date as an explicit,
+injectable input (the formation_date parameter / --date flag):
+the production default is the real current date, behavior
+unchanged when the input is not supplied; a caller replaying a
+recorded formation (the surprise gate's reproduction leg) supplies
+the date the original formation record records, so the
+reproduction claim is "same inputs + same recorded context ->
+same bytes" — the date stays load-bearing in the hash, never
+normalized away, and never dropped from the formed file.
+
 Usage:
   python3 form.py form --value V --name NAME [--dry-run]
+                       [--date YYYY-MM-DD]
 
 Environment: OMNIC / OMNI_DIR, same convention as distill.py.
 """
@@ -219,8 +233,25 @@ def provenance_verify():
         if r.stdout.strip() else r.stderr.strip()
 
 
-def form(value, name, dry_run=False):
-    today = _date.today().isoformat()
+def form(value, name, dry_run=False, formation_date=None):
+    # The formation date is an explicit input (see module
+    # docstring): None means the production default — the real
+    # current date; a supplied value is the recorded context a
+    # reproduction replays, validated as an ISO calendar date so
+    # nothing unparseable is ever stamped into provenance.
+    if formation_date is None:
+        today = _date.today().isoformat()
+    else:
+        try:
+            today = _date.fromisoformat(formation_date).isoformat()
+        except ValueError:
+            print(json.dumps(
+                {"tool": "store/form.py",
+                 "kind": "memory-formation",
+                 "verdict": f"ABORT: formation_date "
+                            f"{formation_date!r} is not an ISO "
+                            f"calendar date"}, indent=1))
+            return 2
     omnic = distill.Omnic()
     fam = family()
     record = {"tool": "store/form.py", "date": today,
@@ -384,9 +415,12 @@ def main():
     f.add_argument("--value", type=int, required=True)
     f.add_argument("--name", required=True)
     f.add_argument("--dry-run", action="store_true")
+    f.add_argument("--date", default=None,
+                   help="formation date (ISO) to stamp, replaying "
+                        "a recorded context; default: today")
     args = ap.parse_args()
     if args.cmd == "form":
-        return form(args.value, args.name, args.dry_run)
+        return form(args.value, args.name, args.dry_run, args.date)
     return 2
 
 

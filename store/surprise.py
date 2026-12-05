@@ -802,16 +802,36 @@ def regression():
         (sstore / "records").mkdir(exist_ok=True)
         for mod in ("form.py", "distill.py", "provenance.py"):
             shutil.copy(STORE_DIR / mod, sstore / mod)
+        # The recorded context: each memory's committed formation
+        # record states the date it was formed under (its `date`
+        # field; the record's filename carries the same date).
+        # Reproduction supplies exactly that recorded date to the
+        # scratch formation (form.py --date), so the claim under
+        # test is "same inputs + same recorded context -> same
+        # bytes": the date stays inside the formed bytes and their
+        # hash (form.py's docstring), never normalized away, and
+        # no date is hardcoded on this reader's side.
+        committed_records = {}
+        for n in (4, 5, 6, 7, 8):
+            matches = sorted(RECORDS_DIR.glob(
+                f"formation-mem_{n}-*.json"))
+            if len(matches) != 1:
+                raise ValueError(
+                    f"expected exactly one committed formation "
+                    f"record for mem_{n}, found {len(matches)}")
+            committed_records[n] = (
+                matches[0], json.loads(matches[0].read_text()))
         formed = {}
         dag_counts = []
-        for value, name in [(50, "formation proof"),
-                            (10, "formation proof (2)"),
-                            (20, "formation proof (3)"),
-                            (30, "formation proof (4)"),
-                            (40, "formation proof (5)")]:
+        for n, value, name in [(4, 50, "formation proof"),
+                               (5, 10, "formation proof (2)"),
+                               (6, 20, "formation proof (3)"),
+                               (7, 30, "formation proof (4)"),
+                               (8, 40, "formation proof (5)")]:
             r = subprocess.run(
                 [sys.executable, str(sstore / "form.py"), "form",
-                 "--value", str(value), "--name", name],
+                 "--value", str(value), "--name", name,
+                 "--date", committed_records[n][1]["date"]],
                 capture_output=True, text=True, env=env)
             if r.returncode != 0:
                 formed[str(value)] = {"error": r.stdout[-500:]}
@@ -820,17 +840,28 @@ def regression():
             dag_counts.append(len(dag["artifacts"]))
         for n in (4, 5, 6, 7, 8):
             f = sstore / "memories" / f"mem_{n}.omni"
-            committed = json.loads((RECORDS_DIR
-                                    / f"formation-mem_{n}-2026-12-03.json")
-                                   .read_text())
+            committed = committed_records[n][1]
             formed[f"mem_{n}"] = {
                 "scratch_sha256": sha256(f.read_bytes())
                                   if f.exists() else None,
                 "committed_sha256": committed["candidate"]["sha256"],
+                "date_context": committed["date"],
                 "match": f.exists() and sha256(f.read_bytes())
                          == committed["candidate"]["sha256"]}
         ok, msg = _provenance_verify(sstore)
         ev["formation_reproduction"] = {
+            "context": {
+                "claim": "same inputs + same recorded context "
+                         "-> same bytes",
+                "formation_dates": {
+                    f"mem_{n}": committed_records[n][1]["date"]
+                    for n in (4, 5, 6, 7, 8)},
+                "source": "field 'date' of each memory's committed "
+                          "formation record (store/records/"
+                          "formation-mem_<n>-<date>.json), supplied "
+                          "to the scratch formation via form.py "
+                          "--date; the date remains inside the "
+                          "formed bytes and their hash"},
             "formed": formed, "dag_node_counts": dag_counts,
             "final_dag_verify": {"pass": ok, "summary": msg},
             "pass": all(v.get("match") for k, v in formed.items()
