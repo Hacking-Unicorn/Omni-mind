@@ -165,5 +165,90 @@ class TestCraftedFixtureEndToEnd(unittest.TestCase):
                          ("agreed", 1))
 
 
+class TestReaderAttributionKey(unittest.TestCase):
+    """Attack wave 1 fix rung 3, find F11: the judge required
+    the /1 attribution key ('about_document') and died with a
+    KeyError on the committed READER fixture, whose /2
+    index_attribution claims name the described document
+    'target'. The judge now resolves either key — and the
+    /2 key is genuinely checked, not merely tolerated."""
+
+    def run_main(self, fixture_path):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "out"
+            rc = fact_conflicts.main(
+                ["--fixture", str(fixture_path),
+                 "--out-dir", str(out)])
+            self.assertEqual(rc, 0)
+            record = json.loads(next(
+                out.glob("fact-conflict-check-*.json"))
+                .read_text())
+            minted = {p.name: json.loads(p.read_text())
+                      for p in (out / "fact-conflicts").glob("*.json")
+                      } if (out / "fact-conflicts").exists() else {}
+            return record, minted
+
+    def test_committed_reader_fixture_runs(self):
+        # The wave's crash repro, end to end: the judge
+        # consumes the fixture its own pipeline produces.
+        record, _minted = self.run_main(
+            STORE / "fixtures" /
+            "english-reader-claims-2026-12-05.json")
+        self.assertEqual(record["claims"], 26)
+        self.assertEqual(len(record["slots"]), 16)
+        attrs = {a["claim"]: a for a in record["attributions"]}
+        self.assertEqual(set(attrs), {"r011", "r026"})
+        self.assertEqual(attrs["r011"]["about_document"],
+                         "Family History")
+        self.assertEqual(attrs["r026"]["about_document"],
+                         "Personal History")
+        # No assertion in the fixture is sourced from a
+        # document under those names (assertions carry
+        # corpus ids), so both attributions record honestly
+        # as unjudged — not verified, not crashed.
+        self.assertEqual(attrs["r011"]["state"], "unjudged")
+        self.assertEqual(attrs["r026"]["state"], "unjudged")
+
+    def test_target_key_is_checked(self):
+        # A /2 index_attribution whose 'target' names a
+        # document the fixture DOES carry assertions from:
+        # a matching value verifies, a differing one mints
+        # an index_misattribution — the key is load-bearing.
+        def fixture(attributed):
+            return {"format": "omni-mind-fact-claims/2",
+                    "claims": [
+                        claim("a1", "French & Czech",
+                              attribute="ancestry",
+                              source="Family History"),
+                        {"id": "i1", "subject": "Eve",
+                         "attribute": "ancestry",
+                         "value": attributed,
+                         "source": "the index",
+                         "kind": "index_attribution",
+                         "polarity": 1, "modality": "asserted",
+                         "quote": "quote for i1",
+                         "target": "Family History"}]}
+
+        with tempfile.TemporaryDirectory() as td:
+            fx = Path(td) / "ok.json"
+            fx.write_text(json.dumps(
+                fixture("French & Czech"), indent=1))
+            record, minted = self.run_main(fx)
+        self.assertEqual(record["attributions"][0]["state"],
+                         "verified")
+        self.assertEqual(record["conflicts"], 0)
+
+        with tempfile.TemporaryDirectory() as td:
+            fx = Path(td) / "bad.json"
+            fx.write_text(json.dumps(
+                fixture("Czech & Russian"), indent=1))
+            record, minted = self.run_main(fx)
+        self.assertEqual(record["attributions"][0]["state"],
+                         "misattribution")
+        self.assertEqual(record["conflicts"], 1)
+        kinds = [c["kind"] for c in minted.values()]
+        self.assertEqual(kinds, ["index_misattribution"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -265,11 +265,20 @@ def main(argv=None):
     for c in claims:
         if c["kind"] != "index_attribution":
             continue
+        # The document the attribution describes: /1 claims
+        # name it 'about_document'; the reader's /2 claims
+        # name it 'target' (wave-1 F11 — the judge required
+        # the /1 key and died with a KeyError on the committed
+        # reader fixture, the artifact its own pipeline
+        # produces). A claim carrying neither key describes
+        # nothing the judge can look up: it records unjudged,
+        # it does not crash the run.
+        about = c.get("about_document", c.get("target"))
         target = assertions_by_doc_slot.get(
-            (c["subject"], c["attribute"], c["about_document"]), set())
+            (c["subject"], c["attribute"], about), set())
         entry = {"claim": c["id"], "slot": {"subject": c["subject"],
                                             "attribute": c["attribute"]},
-                 "index": c["source"], "about_document": c["about_document"],
+                 "index": c["source"], "about_document": about,
                  "attributed_value": c["value"],
                  "document_values": sorted(str(v) for v in target)}
         if len(target) == 1 and c["value"] not in target:
@@ -282,13 +291,12 @@ def main(argv=None):
                 "index": {"source": c["source"], "claim": c["id"],
                           "attributed_value": c["value"],
                           "quote": c["quote"]},
-                "document": {"source": c["about_document"],
+                "document": {"source": about,
                              "asserted_values": sorted(str(v)
                                                        for v in target),
                              "claims": [o["id"] for o in claims
                                         if o["kind"] == "assertion"
-                                        and o["source"] ==
-                                        c["about_document"]
+                                        and o["source"] == about
                                         and o["subject"] == c["subject"]
                                         and o["attribute"] ==
                                         c["attribute"]]},
