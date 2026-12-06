@@ -84,7 +84,13 @@ def ancestry(nodes, node_id):
 
 
 def cmd_ancestry(node_id):
-    _dag, nodes = load_dag()
+    try:
+        _dag, nodes = load_dag()
+    except ValueError as e:
+        # A structurally broken DAG (duplicate id, malformed JSON)
+        # is a refusal, never a traceback (attack wave 1, F14).
+        print(f"FAIL graph: {e}", file=sys.stderr)
+        return 1
     for depth, node in ancestry(nodes, node_id):
         run = node["produced_by"]
         by = run.get("run", "?")
@@ -96,7 +102,17 @@ def cmd_ancestry(node_id):
 
 
 def cmd_verify():
-    _dag, nodes = load_dag()
+    try:
+        _dag, nodes = load_dag()
+    except ValueError as e:
+        # A structurally broken DAG (duplicate id, malformed JSON)
+        # is a verification failure reported in verify's own FAIL
+        # format — the principled refusal (trit 0: not verified,
+        # with the reason on record) — never an unhandled
+        # exception (attack wave 1, F14).
+        print(f"FAIL graph: {e}")
+        print("provenance verify: 1 failure(s)")
+        return 1
     bad = 0
     for node in nodes.values():
         try:
