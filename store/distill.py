@@ -377,6 +377,32 @@ def sha256_file(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+# The abstraction name becomes an Omni function name, an include
+# target, and a file stem in three directories (candidate, bc,
+# the regression store's memories/). It must be a bare identifier
+# — the lexer's own ident rule — never a path: attack wave 1, F8
+# showed `--abstraction-name "../../w2-canary/pwn"` writing the
+# candidate source and its bytecode outside the scratch tree.
+ABSTRACT_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def valid_abstraction_name(name):
+    return ABSTRACT_NAME_RE.fullmatch(name) is not None
+
+
+def confined_file(directory, filename):
+    """directory / filename, resolved, guaranteed to name a file
+    directly inside directory. Defense in depth behind
+    valid_abstraction_name: even a future caller that skips the
+    name check cannot steer a write outside its tree through a
+    name-derived path."""
+    d = Path(directory).resolve()
+    p = (d / filename).resolve()
+    if p.parent != d:
+        raise ValueError(f"distill: {filename!r} escapes {d}")
+    return p
+
+
 # ---------------------------------------------------------------------------
 # The gate run
 # ---------------------------------------------------------------------------
@@ -405,6 +431,14 @@ def main():
                          "a temp dir under /tmp)")
     ap.add_argument("--out", default=None, help="record JSON path")
     args = ap.parse_args()
+
+    # F8: refuse a non-identifier abstraction name before any
+    # directory is created or any byte is written.
+    if not valid_abstraction_name(args.abstraction_name):
+        print(f"distill: --abstraction-name "
+              f"{args.abstraction_name!r} is not a bare identifier; "
+              f"refused before any write", file=sys.stderr)
+        return 2
 
     omnic = Omnic()
     work = Path(args.work) if args.work else \
@@ -522,7 +556,7 @@ def main():
         f" -> i64 {{\n"
         f"    return {emit(lgg, hole_names)};\n"
         "}\n")
-    abs_file = cand_dir / f"{abs_name}.omni"
+    abs_file = confined_file(cand_dir, f"{abs_name}.omni")
     abs_file.write_text(abs_src)
 
     rewritten = []
@@ -577,7 +611,8 @@ def main():
     record["baseline_originals"] = baseline
 
     checks = []
-    abs_c = omnic.compile(abs_file, bc_dir / f"{abs_name}.omni_bc")
+    abs_c = omnic.compile(abs_file,
+                          confined_file(bc_dir, f"{abs_name}.omni_bc"))
     checks.append({"program": abs_name, "kind": "abstraction",
                    "compile": abs_c, "run": None,
                    "pass": abs_c["exit"] == 0})
@@ -605,7 +640,8 @@ def main():
     for r in rewritten:
         shutil.copy(r["file"], reg_dir / "memories" /
                     f"{r['id']}.omni")
-    shutil.copy(abs_file, reg_dir / "memories" / f"{abs_name}.omni")
+    shutil.copy(abs_file, confined_file(reg_dir / "memories",
+                                        f"{abs_name}.omni"))
     cases = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),
              ("0", "1", 99), ("2", "10", 0), ("3", "0", 7)]
     env = dict(os.environ, OMNIC=omnic.bin, OMNI_DIR=omnic.dir)
