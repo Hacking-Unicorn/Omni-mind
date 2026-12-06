@@ -705,7 +705,12 @@ def split_sentences(text):
     being followed by a letter. (Gate-found: the naive
     first-terminator split fragmented the renderer's own trust
     and filing sentences at their decimals and file names, and
-    the fragments misparsed as claims.)"""
+    the fragments misparsed as claims.) A '.' immediately
+    before a digit but with no digit before it is NOT a
+    decimal point — a decimal has an integer part — so it
+    terminates, and the digit opens the next sentence
+    (wave-1 F6: 'Eve is a cartographer.5 files remain.'
+    fused the second clause into the first claim's value)."""
     items = []
     n = len(text)
     start = None
@@ -730,6 +735,15 @@ def split_sentences(text):
                 items.append((start, j, text[start:j]))
                 start = None
                 i = j
+                continue
+            if ch == "." and j == i + 1 and j < n \
+                    and text[j].isdigit():
+                # Not a decimal (no digit before the '.'):
+                # the '.' ends this sentence; the digit
+                # starts the next item.
+                items.append((start, i + 1, text[start:i + 1]))
+                start = None
+                i = i + 1
                 continue
         i += 1
     if start is not None:
@@ -859,27 +873,47 @@ def _find_copula(toks, rparams):
 
 
 def _shape_g2_of(text, rparams, log):
-    m = re.match(r"^[Tt]he (.+?) of (.+?) (is|are|was|were)"
-                 r"( not)? (.+)$", text)
+    m = re.match(r"^[Tt]he (.+?) (is|are|was|were)( not)? (.+)$",
+                 text)
     if not m:
         return None
-    attr_toks = m.group(1).split()
-    if not 1 <= len(attr_toks) <= rparams["grammar"]["attribute_max_tokens"]:
+    segment = m.group(1)
+    parts = segment.split(" of ")
+    if len(parts) < 2:
         return None
-    subject = _strip_subject(m.group(2), log)
+    # The attribute/subject split is at the LONGEST governed
+    # attribute (wave-1 F12): the candidate split points are
+    # the segment's " of "s, and the winner is the last split
+    # whose attribute side is non-empty and fits
+    # attribute_max_tokens. 'The date of birth of Eve ...'
+    # splits as attribute 'date of birth', subject 'Eve' —
+    # never attribute 'date', subject 'birth of Eve' (the
+    # first-"of" split this shape used before, which
+    # mis-slotted every multi-token attribute the possessive
+    # and gives shapes produce).
+    max_attr = rparams["grammar"]["attribute_max_tokens"]
+    chosen = None
+    for k in range(1, len(parts)):
+        n_attr = len(" of ".join(parts[:k]).split())
+        if 1 <= n_attr <= max_attr:
+            chosen = k
+    if chosen is None:
+        return None
+    subject = _strip_subject(" of ".join(parts[chosen:]), log)
     cls = _subject_class(subject, rparams)
     if cls:
         return _refusal(cls)
-    attribute = _normalize_attribute(m.group(1), log)
-    value = _normalize_np(m.group(5), log, "value")
-    bad = _value_refusal(m.group(5), value)
+    attribute = _normalize_attribute(" of ".join(parts[:chosen]),
+                                     log)
+    value = _normalize_np(m.group(4), log, "value")
+    bad = _value_refusal(m.group(4), value)
     if bad:
         return bad
     return {"subject": subject,
             "attribute": attribute,
             "value": value,
-            "polarity": -1 if m.group(4) else 1,
-            "tense": "past" if m.group(3) in ("was", "were")
+            "polarity": -1 if m.group(3) else 1,
+            "tense": "past" if m.group(2) in ("was", "were")
                      else "present"}
 
 
@@ -1052,7 +1086,14 @@ def parse_claim_sentence(sentence, rparams, relations):
     if not sentence or sentence[-1] not in ".!?":
         return _refusal("out-of-grammar")
     terminator = sentence[-1]
-    text = sentence[:-1].strip()
+    # The splitter consumes a terminator RUN ('...') as one
+    # sentence end; strip the whole run, so residue dots never
+    # reach a value (wave-1 F6: 'Eve is a cartographer...'
+    # landed kind 'cartographer..').
+    end = len(sentence)
+    while end > 0 and sentence[end - 1] in ".!?":
+        end -= 1
+    text = sentence[:end].strip()
     target = None
 
     # 1. G5 attribution prefix: "In DOC, <sentence>."
@@ -1661,15 +1702,40 @@ def build_recover(date, render_record=None, params=None):
     }
 
 
+def _past_copula(head):
+    """The canonical past copula for a noun-phrase head:
+    'were' for a plural head, 'was' otherwise. Plurality is
+    the grammar's own signal — the G6 rule treats a noun
+    ending in 's' as plural — applied to the head token.
+    The claim tuple records tense only (the parser accepts
+    was/were for every subject), so this is surface polish
+    on the canonical form, never a tuple distinction."""
+    return "were" if head.endswith("s") else "was"
+
+
+def _past_form(template, head):
+    """The past-tense form of a governed present-tense
+    copula template: the governed past copula (grammar
+    past_copulas) substituted at the template's copula
+    position, agreeing with the noun-phrase head."""
+    return template.replace(
+        " is ", " " + _past_copula(head) + " ", 1)
+
+
 def render_claim(claim, rparams, relations):
     """The canonical re-rendering of a parsed claim (reader
     parameters, canonical_rendering templates): the surface a
     claim's structure renders back to, for the held-out
     meaning-preservation leg. Equivalence is on claim tuples
     after re-parsing, not on surface identity with the original
-    sentence. Hedged G3/G5/G6 and denied verb-led G3 have no
-    canonical form in v1 (declared limitation; no registered
-    claim needs one) and raise ValueError."""
+    sentence. Past-tense G1/G2 claims render in the past: the
+    governed present template with the governed past copula
+    substituted (wave-1 F13 — the present-only templates
+    silently re-rendered every past claim as present).
+    Hedged G3/G5/G6, denied verb-led G3, and hedged past-tense
+    G1/G2 (the governed hedge surface 'may be' has no past
+    form) have no canonical form in v1 (declared limitation;
+    no registered claim needs one) and raise ValueError."""
     t = rparams["canonical_rendering"]["templates"]
     inner = dict(claim)
     target = inner.pop("target", None)
@@ -1683,8 +1749,17 @@ def render_claim(claim, rparams, relations):
                                  claim["attribute"],
                                  claim["value"])
     pol, mod = claim["polarity"], claim["modality"]
+    past = claim["tense"] == "past"
     if attribute == "kind":
         article = "an" if value[:1].lower() in "aeiou" else "a"
+        if past:
+            if mod == "hedged":
+                raise ValueError("no canonical G1 hedged past "
+                                 "form")
+            key = "g1_denied" if pol < 1 else "g1_asserted"
+            head = subject.split(" ")[-1] if subject else ""
+            return _past_form(t[key], head).format(
+                subject=subject, article=article, value=value)
         key = ("g1_hedged" if mod == "hedged"
                else "g1_denied" if pol < 1 else "g1_asserted")
         return t[key].format(subject=subject, article=article,
@@ -1713,11 +1788,21 @@ def render_claim(claim, rparams, relations):
                 rest=" ".join(toks[1:]), object=value)
         return t["g3"].format(subject=subject, surface=surface,
                               object=value)
+    attribute_display = attribute.replace("_", " ")
+    if past:
+        if mod == "hedged":
+            raise ValueError("no canonical G2 hedged past form")
+        key = "g2_denied" if pol < 1 else "g2_asserted"
+        head = attribute_display.split(" ")[0]
+        return _past_form(t[key], head).format(
+            subject=subject,
+            attribute_display=attribute_display,
+            value=value)
     key = ("g2_hedged" if mod == "hedged"
            else "g2_denied" if pol < 1 else "g2_asserted")
     return t[key].format(
         subject=subject,
-        attribute_display=attribute.replace("_", " "),
+        attribute_display=attribute_display,
         value=value)
 
 

@@ -596,5 +596,205 @@ class TestWave1ReaderRegressions(ReaderBase):
         self.assertEqual(r["value"], "woman from Prague")
 
 
+class TestWave1Rung3Regressions(ReaderBase):
+    """Attack wave 1 fix rung 3 — the reader-structure group
+    (F6, F12, F13). Each test pins the wave's attack cases
+    plus the sound controls around them."""
+
+    def parse(self, sentence):
+        return english.parse_claim_sentence(
+            sentence, self.rparams, self.relations)
+
+    def test_f6_digit_fusion_splits_the_document(self):
+        # The wave's document: the '.' before '5' has no
+        # digit before it, so it is no decimal point — it
+        # terminates, and the second clause is its own item,
+        # refused on its own feet instead of landing inside
+        # the first claim's value.
+        text = "Eve is a cartographer.5 files remain."
+        items = english.split_sentences(text)
+        self.assertEqual([s for _a, _b, s in items],
+                         ["Eve is a cartographer.",
+                          "5 files remain."])
+        claims, refusals, _views = english.parse_document(
+            text, "wave1-f6", self.rparams, self.relations,
+            english.load_parameters())
+        self.assertEqual(
+            [(c["subject"], c["attribute"], c["value"])
+             for c in claims],
+            [("Eve", "kind", "cartographer")])
+        self.assertEqual([r["class"] for r in refusals],
+                         ["out-of-grammar"])
+        # The decimal and dotted-name controls still hold:
+        # digit-flanked dots never terminate.
+        self.assertEqual(
+            len(english.split_sentences(
+                "The value is 0.541685.")), 1)
+        self.assertEqual(
+            len(english.split_sentences("See mem_0.omni.")), 1)
+        self.assertEqual(
+            len(english.split_sentences("Version 1.2.3.")), 1)
+
+    def test_f6_terminator_run_leaves_no_residue(self):
+        # The splitter consumes a terminator run as one
+        # sentence end; the parser strips the whole run.
+        for s in ("Eve is a cartographer...",
+                  "Eve is a cartographer.."):
+            r = self.parse(s)
+            self.assertEqual(r["outcome"], "claim", s)
+            self.assertEqual(r["value"], "cartographer", s)
+        r = self.parse("Eve is a cartographer.")
+        self.assertEqual(r["value"], "cartographer")
+
+    def test_f12_longest_governed_attribute(self):
+        # The wave's direct-input cases: the split is at the
+        # longest governed attribute, so multi-token
+        # attributes land whole.
+        r = self.parse("The date of birth of Eve is unknown.")
+        self.assertEqual(r["outcome"], "claim")
+        self.assertEqual(
+            (r["subject"], r["attribute"], r["value"]),
+            ("Eve", "date_of_birth", "unknown"))
+        r = self.parse(
+            "The place of birth of Eve's mother is Prague.")
+        self.assertEqual(
+            (r["subject"], r["attribute"], r["value"]),
+            ("Eve's mother", "place_of_birth", "Prague"))
+        # Single-'of' controls are unchanged.
+        r = self.parse("The mother of Eve is the woman from "
+                       "Prague.")
+        self.assertEqual(
+            (r["subject"], r["attribute"], r["value"]),
+            ("Eve", "mother", "woman from Prague"))
+        r = self.parse("The capital of France is Paris.")
+        self.assertEqual(
+            (r["subject"], r["attribute"], r["value"]),
+            ("France", "capital", "Paris"))
+        # The gives-form's own claim now survives its
+        # canonical re-render (the fuzz's F12 path).
+        r1 = self.parse("The index gives Eve's date of birth "
+                        "as Prague.")
+        self.assertEqual(r1["outcome"], "claim")
+        rendered = english.render_claim(
+            r1, self.rparams, self.relations)
+        r2 = self.parse(rendered)
+        self.assertEqual(r2["outcome"], "claim")
+        self.assertEqual(
+            (r2["subject"], r2["attribute"], r2["value"]),
+            ("Eve", "date_of_birth", "Prague"))
+
+    def test_f13_past_tense_rerenders_in_the_past(self):
+        # The wave's case and its G2 sibling: a past claim's
+        # canonical form is past, and the tuple — tense
+        # included — survives the round trip.
+        for s in ("Eve was not a cartographer.",
+                  "Eve was a cartographer.",
+                  "The eye color of Eve was hazel-green.",
+                  "Eve's mother's place of birth was not "
+                  "Prague."):
+            r1 = self.parse(s)
+            self.assertEqual(r1["outcome"], "claim", s)
+            self.assertEqual(r1["tense"], "past", s)
+            rendered = english.render_claim(
+                r1, self.rparams, self.relations)
+            self.assertIn(" was ", rendered, s)
+            r2 = self.parse(rendered)
+            self.assertEqual(r2["outcome"], "claim", rendered)
+            for key in ("subject", "attribute", "value",
+                        "polarity", "modality", "tense"):
+                self.assertEqual(r2[key], r1[key],
+                                 f"{s} -> {rendered}")
+        # Present-tense controls render exactly as before.
+        r1 = self.parse("Eve is not a cartographer.")
+        self.assertEqual(
+            english.render_claim(r1, self.rparams,
+                                 self.relations),
+            "Eve is not a cartographer.")
+        # A hedged past claim has no canonical form: the
+        # governed hedge surface has no past — declared,
+        # like the hedged G3/G6 limitations.
+        r1 = self.parse("Eve was possibly a cartographer.")
+        self.assertEqual(r1["outcome"], "claim")
+        self.assertEqual((r1["modality"], r1["tense"]),
+                         ("hedged", "past"))
+        with self.assertRaises(ValueError):
+            english.render_claim(r1, self.rparams,
+                                 self.relations)
+
+    def test_f12_f13_bounded_round_trip_fuzz(self):
+        # The wave's 2,400-case round-trip fuzz, bounded to
+        # a deterministic seed in the standing suite (the
+        # full run is the rung's own verification, not a
+        # suite cost). Baseline on the wave's seed: 476
+        # tense-only breaks (F13) and 130 attribute
+        # mis-slots (F12); the fixed tree must show none.
+        import random
+        rng = random.Random(20261205)
+        subjects = ["Eve", "Eve's mother",
+                    "Eve's mother's friend",
+                    "the cartographer", "Nova", "the index"]
+        kind_values = ["cartographer", "engineer", "actress",
+                       "keeper", "French speaker", "map maker"]
+        attrs = ["eye color", "ancestry", "date of birth",
+                 "place of birth", "mother", "name"]
+        values = ["hazel-green", "French and Czech", "Prague",
+                  "mem_0.omni", "0.541685", "bank"]
+
+        def tup(r):
+            return (r["subject"], r["attribute"], r["value"],
+                    r["polarity"], r["modality"], r["tense"],
+                    r["kind"], r.get("target"))
+
+        def gen():
+            s = rng.choice(subjects)
+            pol = rng.choice([1, 1, -1])
+            tense = rng.choice(["present", "past"])
+            cop = {("present", 1): "is",
+                   ("present", -1): "is not",
+                   ("past", 1): "was",
+                   ("past", -1): "was not"}[(tense, pol)]
+            fam = rng.choice(["g1", "g2of", "g2poss", "g6"])
+            if fam == "g1":
+                v = rng.choice(kind_values)
+                art = "an" if v[:1].lower() in "aeiou" else "a"
+                yield f"{s} {cop} {art} {v}."
+            elif fam == "g2of":
+                yield (f"The {rng.choice(attrs)} of {s} "
+                       f"{cop} {rng.choice(values)}.")
+            elif fam == "g2poss":
+                if "'s" not in s and not s.startswith("Eve"):
+                    s = "Eve's mother"
+                yield (f"{s}'s {rng.choice(attrs)} {cop} "
+                       f"{rng.choice(values)}."
+                       ).replace("'s's", "'s")
+            elif fam == "g6":
+                yield (f"{s} contains "
+                       f"{rng.randint(0, 999)} files.")
+            for r in self.relations:
+                surf = (r["surface_past"] if tense == "past"
+                        else r["surface_present"])
+                yield (f"{s} {surf} "
+                       f"{rng.choice(['Prague', 'the archive'])}.")
+            yield (f"The index gives Eve's "
+                   f"{rng.choice(attrs)} as "
+                   f"{rng.choice(values)}.")
+
+        breaks = []
+        for _i in range(40):
+            for sent in gen():
+                r1 = self.parse(sent)
+                self.assertEqual(r1["outcome"], "claim", sent)
+                try:
+                    rendered = english.render_claim(
+                        r1, self.rparams, self.relations)
+                except ValueError:
+                    continue  # declared limitation, not a break
+                r2 = self.parse(rendered)
+                if r2["outcome"] != "claim" \
+                        or tup(r1) != tup(r2):
+                    breaks.append((sent, rendered))
+        self.assertEqual(breaks, [])
+
+
 if __name__ == "__main__":
     unittest.main()
