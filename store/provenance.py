@@ -83,6 +83,48 @@ def ancestry(nodes, node_id):
     return seen
 
 
+def graph_defect(nodes):
+    """Return the graph's first structural defect — an unknown parent
+    id or a cycle — as the message ancestry() would raise, or None
+    if the graph is a DAG over known ids.
+
+    One memoised pass (white/grey/black DFS): every node is entered
+    once, so shared ancestors are walked once, not once per path —
+    the per-node ancestry() walks this replaces are exponential on
+    diamond-heavy DAGs (attack wave 1, F9). The traversal order —
+    nodes in DAG order, parents in listed order, a defect reported
+    at the same descent the old walks reported it — keeps verify's
+    FAIL lines identical: a subtree already proven defect-free
+    (black) is never re-entered, and no node on a path to a defect
+    can be black before that defect is reached, so skipping black
+    subtrees cannot change which defect is found first."""
+    WHITE, GREY, BLACK = 0, 1, 2
+    color = dict.fromkeys(nodes, WHITE)
+    for start in nodes:
+        if color[start] != WHITE:
+            continue
+        color[start] = GREY
+        stack = [(start, iter(nodes[start]["parents"]))]
+        while stack:
+            nid, parents = stack[-1]
+            descended = False
+            for p in parents:
+                if p not in nodes:
+                    return f"unknown node id {p!r}"
+                if color[p] == GREY:
+                    return f"cycle in provenance graph at {p!r}"
+                if color[p] == WHITE:
+                    color[p] = GREY
+                    stack.append((p, iter(nodes[p]["parents"])))
+                    descended = True
+                    break
+                # BLACK: proven defect-free; do not re-walk.
+            if not descended:
+                color[nid] = BLACK
+                stack.pop()
+    return None
+
+
 def cmd_ancestry(node_id):
     try:
         _dag, nodes = load_dag()
@@ -131,12 +173,11 @@ def cmd_verify():
             if p not in nodes:
                 print(f"FAIL {node['id']}: parent {p!r} is not a node")
                 bad += 1
-    # Cycle check across the whole graph (ancestry raises on cycles).
-    try:
-        for nid in nodes:
-            list(ancestry(nodes, nid))
-    except ValueError as e:
-        print(f"FAIL graph: {e}")
+    # Structural check across the whole graph — one memoised pass
+    # (graph_defect), not an ancestry() walk per node (F9).
+    defect = graph_defect(nodes)
+    if defect is not None:
+        print(f"FAIL graph: {defect}")
         bad += 1
     if bad:
         print(f"provenance verify: {bad} failure(s)")
