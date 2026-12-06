@@ -761,11 +761,25 @@ def _stem(tok):
 
 
 def _subject_class(subj, rparams):
-    """The refusal class a subject forces, or None."""
+    """The refusal class a subject forces, or None. Every
+    shape consults this, so the checks here hold in every
+    subject position — including a subject that becomes
+    initial only after hedge deletion (wave-1 F1: the
+    sentence-initial scan in parse_claim_sentence runs on the
+    pre-hedge token stream, so a hedge adverb shielded a
+    quantifier from it) and the governed existential set
+    (wave-1 F2: 'there' was checked only in the copula-second
+    special case, never here). Check order mirrors the
+    registered refusal precedence: quantified-claim before
+    the subject classes."""
     if not subj or not subj.strip():
         return "out-of-grammar"
     first = _stem(_tok(subj.split(" ")[0])).lower()
+    if first in rparams["quantifiers_refused"]["markers"]:
+        return "quantified-claim"
     pron = rparams["pronouns_refused"]
+    if first in pron["existential"]["markers"]:
+        return pron["existential"]["class"]
     if first in pron["first_person"]["markers"]:
         return "unparseable-subject"
     if first in pron["third_person"]["markers"]:
@@ -803,6 +817,37 @@ def _normalize_attribute(text, log):
     return key
 
 
+_RELATIVE_MARKERS = ("who", "whom", "whose", "which")
+
+
+def _value_refusal(raw, value):
+    """Guards on a governed value noun phrase, mirroring the
+    subject-side guards in _subject_class (wave-1 F3/F4/F5).
+    Returns a refusal dict or None:
+
+    - empty after normalization (F4): an article-only NP is
+      not a value; subjects were already guarded, values were
+      not.
+    - opening with 'not' (F3): the shape consumed its one
+      governed negation as polarity; a second 'not' opening
+      the value is double negation, which no governed shape
+      admits (G1 already refuses the identical construction).
+    - clause material (F5): a relative pronoun or a
+      parenthesized aside inside the value is a second
+      proposition — absorbing it fabricates, so the sentence
+      refuses whole."""
+    if not value:
+        return _refusal("out-of-grammar")
+    toks = value.split(" ")
+    if toks[0].lower() == "not":
+        return _refusal("out-of-grammar")
+    if any(_tok(t).lower() in _RELATIVE_MARKERS for t in toks):
+        return _refusal("out-of-grammar")
+    if "(" in raw or ")" in raw:
+        return _refusal("out-of-grammar")
+    return None
+
+
 def _find_copula(toks, rparams):
     """(index, negated) of the first copula phrase, or None."""
     copulas = rparams["grammar"]["copulas"]
@@ -825,9 +870,14 @@ def _shape_g2_of(text, rparams, log):
     cls = _subject_class(subject, rparams)
     if cls:
         return _refusal(cls)
+    attribute = _normalize_attribute(m.group(1), log)
+    value = _normalize_np(m.group(5), log, "value")
+    bad = _value_refusal(m.group(5), value)
+    if bad:
+        return bad
     return {"subject": subject,
-            "attribute": _normalize_attribute(m.group(1), log),
-            "value": _normalize_np(m.group(5), log, "value"),
+            "attribute": attribute,
+            "value": value,
             "polarity": -1 if m.group(4) else 1,
             "tense": "past" if m.group(3) in ("was", "were")
                      else "present"}
@@ -853,8 +903,12 @@ def _shape_g1(text, rparams, log):
     cls = _subject_class(subject, rparams)
     if cls:
         return _refusal(cls)
+    value = _normalize_np(m.group(5), log, "value")
+    bad = _value_refusal(m.group(5), value)
+    if bad:
+        return bad
     return {"subject": subject, "attribute": "kind",
-            "value": _normalize_np(m.group(5), log, "value"),
+            "value": value,
             "polarity": -1 if m.group(3) else 1,
             "tense": "past" if m.group(2) in ("was", "were")
                      else "present"}
@@ -878,9 +932,15 @@ def _shape_g2_possessive(text, rparams, log):
     value_toks = toks[i + 2:] if neg else toks[i + 1:]
     if not value_toks:
         return None
+    attribute = _normalize_attribute(" ".join(attr_toks), log)
+    raw_value = " ".join(value_toks)
+    value = _normalize_np(raw_value, log, "value")
+    bad = _value_refusal(raw_value, value)
+    if bad:
+        return bad
     return {"subject": subject,
-            "attribute": _normalize_attribute(" ".join(attr_toks), log),
-            "value": _normalize_np(" ".join(value_toks), log, "value"),
+            "attribute": attribute,
+            "value": value,
             "polarity": -1 if neg else 1,
             "tense": "past" if toks[i] in ("was", "were")
                      else "present"}
@@ -927,14 +987,18 @@ def _shape_g3(text, rparams, relations, log):
                 cls = _subject_class(subject, rparams)
                 if cls:
                     return _refusal(cls)
+                raw_value = " ".join(obj_toks)
+                value = _normalize_np(raw_value, log, "object")
+                bad = _value_refusal(raw_value, value)
+                if bad:
+                    return bad
                 tense = tense_key
                 if rel["surface_present"] == rel["surface_past"]:
                     tense = ("past" if surf_toks[0] in ("was", "were")
                              or surface == "lived in" else "present")
                 return {"subject": subject,
                         "attribute": rel["slot_key"],
-                        "value": _normalize_np(" ".join(obj_toks),
-                                               log, "object"),
+                        "value": value,
                         "polarity": polarity, "tense": tense}
     return None
 
@@ -952,9 +1016,14 @@ def _shape_g5_gives(text, rparams, log):
     cls = _subject_class(subject, rparams)
     if cls:
         return _refusal(cls)
+    attribute = _normalize_attribute(" ".join(attr_toks), log)
+    value = _normalize_np(m.group(3), log, "value")
+    bad = _value_refusal(m.group(3), value)
+    if bad:
+        return bad
     return {"subject": subject,
-            "attribute": _normalize_attribute(" ".join(attr_toks), log),
-            "value": _normalize_np(m.group(3), log, "value"),
+            "attribute": attribute,
+            "value": value,
             "polarity": 1, "tense": "present",
             "target": _normalize_np(m.group(1), log,
                                     "attribution target")}

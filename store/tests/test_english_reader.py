@@ -509,5 +509,92 @@ class TestNoRegression(unittest.TestCase):
             self.assertEqual(provenance.cmd_verify(), 0)
 
 
+class TestWave1ReaderRegressions(ReaderBase):
+    """Attack wave 1 fix rung 1 — the reader soundness group
+    (F1-F5). Each test pins the wave's attack cases plus the
+    sound controls around them: the repaired sentences refuse
+    with the registered class, the neighboring governed
+    sentences still land."""
+
+    def parse(self, sentence):
+        return english.parse_claim_sentence(
+            sentence, self.rparams, self.relations)
+
+    def assertRefusal(self, sentence, cls):
+        r = self.parse(sentence)
+        self.assertEqual(r["outcome"], "refusal", sentence)
+        self.assertEqual(r["class"], cls, sentence)
+
+    def test_f1_hedge_shielded_quantifiers_refuse(self):
+        # The hedge adverb is deleted only after the initial
+        # scan; the quantifier check now lives in
+        # _subject_class, so the shielded forms refuse exactly
+        # like the unshielded ones.
+        for s in ("Possibly every crate contains 12 files.",
+                  "Reportedly no crate contains 12 files.",
+                  "Possibly some crate contains 12 files.",
+                  "Probably all mothers are a family."):
+            self.assertRefusal(s, "quantified-claim")
+        self.assertRefusal("Every crate contains 12 files.",
+                           "quantified-claim")
+        self.assertRefusal(
+            "In the log, every crate contains 12 files.",
+            "quantified-claim")
+        r = self.parse("Eve's crate contains 3 files.")
+        self.assertEqual(r["outcome"], "claim")
+
+    def test_f2_existential_there_refuses(self):
+        self.assertRefusal("There contains 3 files.",
+                           "unparseable-subject")
+        self.assertRefusal("The capital of there is Paris.",
+                           "unparseable-subject")
+        # The pre-existing copula-second special case still
+        # refuses, and an ordinary G2-of still lands.
+        self.assertRefusal("There is a crate.",
+                           "unparseable-subject")
+        r = self.parse("The capital of France is Paris.")
+        self.assertEqual(r["outcome"], "claim")
+        self.assertEqual(r["value"], "Paris")
+
+    def test_f3_double_negation_refuses_in_g2(self):
+        for s in ("The eye color of Eve is not not hazel-green.",
+                  "Eve's eye color is not not hazel-green.",
+                  "The ancestry of Eve's mother is not not "
+                  "French and Czech."):
+            self.assertRefusal(s, "out-of-grammar")
+        # G1 refused the identical construction all along.
+        self.assertRefusal("Eve is not not a cartographer.",
+                           "out-of-grammar")
+        # Single negation still lands, polarity -1, clean value.
+        for s in ("Eve's eye color is not hazel-green.",
+                  "The eye color of Eve is not hazel-green."):
+            r = self.parse(s)
+            self.assertEqual(r["outcome"], "claim", s)
+            self.assertEqual(r["value"], "hazel-green")
+            self.assertEqual(r["polarity"], -1)
+
+    def test_f4_empty_values_refuse(self):
+        for s in ("Eve is a a.", "Eve is a the.",
+                  "The eye color of Eve is the.",
+                  "Eve's eye color is the."):
+            self.assertRefusal(s, "out-of-grammar")
+        r = self.parse("Eve is a cartographer.")
+        self.assertEqual(r["outcome"], "claim")
+        self.assertEqual(r["value"], "cartographer")
+
+    def test_f5_clause_material_refuses(self):
+        for s in ("The mother of Eve is the woman who is "
+                  "French.",
+                  "The mother of Eve is the woman who is not "
+                  "French.",
+                  "Eve is a cartographer (the best, honestly)."):
+            self.assertRefusal(s, "out-of-grammar")
+        # A plain complex noun phrase is not clause material.
+        r = self.parse("The mother of Eve is the woman from "
+                       "Prague.")
+        self.assertEqual(r["outcome"], "claim")
+        self.assertEqual(r["value"], "woman from Prague")
+
+
 if __name__ == "__main__":
     unittest.main()
