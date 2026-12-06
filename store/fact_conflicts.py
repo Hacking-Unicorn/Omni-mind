@@ -30,6 +30,24 @@ slot to unknown; it is never averaged away):
     conflict: the index sides against the document it indexes.
     An attribution that matches is recorded as verified.
 
+Polarity and modality (format /2 claims carry them; /1 claims
+omit them and default to polarity +1, modality "asserted" —
+exactly the /1 semantics). The judge applies the reader's own
+proposition bookkeeping (english.py proposition_bookkeeping) at
+the slot:
+
+  - A hedged claim contributes trit 0 permanently: it can never
+    create a standing value, corroborate an assertion, or break
+    a fork. A slot with only hedged claims is "hedged" (trit 0),
+    never "agreed".
+  - A value both asserted and denied is a negation fork: the
+    slot is "contested" (trit 0) and mints a "negation_fork"
+    conflict. A denial is never corroboration of the value it
+    denies.
+  - A slot whose only asserted-modality claims are denials is
+    "denied" (trit 0): a standing denial, recorded, not a
+    disagreement and not an agreement.
+
 Every run writes the full per-slot table to a run record
 (store/records/fact-conflict-check-<date>.json), conflict or not —
 an agreed slot is a result, and it is recorded, not assumed.
@@ -67,16 +85,58 @@ def slot_table(claims):
     return slots
 
 
+def claim_stance(c):
+    """The stance a judging claim takes toward its value:
+    "assertion", "denial", or "hedge". Modality is consulted
+    first, mirroring the reader's bookkeeping: a hedged claim is
+    a hedge whatever its polarity. Claims without the /2 fields
+    default to polarity +1, modality "asserted"."""
+    if c.get("modality", "asserted") == "hedged":
+        return "hedge"
+    return "assertion" if c.get("polarity", 1) == 1 else "denial"
+
+
+def stance_breakdown(slot_claims):
+    """{value: {"assertions": [...], "denials": [...],
+    "hedges": [...]}} over one slot's judging claims."""
+    out = {}
+    for c in slot_claims:
+        bucket = out.setdefault(
+            c["value"],
+            {"assertions": [], "denials": [], "hedges": []})
+        bucket[claim_stance(c) + "s"].append(c)
+    return out
+
+
 def judge_slot(slot_claims):
-    """Return (state, trit, values) for one slot's judging claims."""
+    """Return (state, trit, values) for one slot's judging claims.
+
+    values groups every judging claim by value (the historical
+    return shape). The verdict itself is polarity/modality
+    aware: a value with both assertions and denials is a
+    negation fork (contested); two or more values with standing
+    assertions are contested; exactly one standing asserted
+    value is agreed; denials alone are "denied"; hedges alone
+    are "hedged" — a hedge never creates a standing value."""
     values = {}
     for c in slot_claims:
         values.setdefault(c["value"], []).append(c)
     if not values:
         return "unjudged", 0, values
-    if len(values) == 1:
+    breakdown = stance_breakdown(slot_claims)
+    forked = [v for v, b in breakdown.items()
+              if b["assertions"] and b["denials"]]
+    standing = [v for v, b in breakdown.items()
+                if b["assertions"] and not b["denials"]]
+    if forked or len(standing) >= 2:
+        return "contested", 0, values
+    if len(standing) == 1:
         return "agreed", 1, values
-    return "contested", 0, values
+    if any(b["denials"] for b in breakdown.values()):
+        return "denied", 0, values
+    if any(b["hedges"] for b in breakdown.values()):
+        return "hedged", 0, values
+    return "unjudged", 0, values
 
 
 def cross_pairs(values):
@@ -111,37 +171,89 @@ def main(argv=None):
 
     for (subject, attribute), slot_claims in sorted(slots.items()):
         state, trit, values = judge_slot(slot_claims)
+        breakdown = stance_breakdown(slot_claims)
+        entry_claims = []
+        for c in slot_claims:
+            ec = {"id": c["id"], "value": c["value"],
+                  "source": c["source"], "kind": c["kind"]}
+            if "polarity" in c:
+                ec["polarity"] = c["polarity"]
+            if "modality" in c:
+                ec["modality"] = c["modality"]
+            entry_claims.append(ec)
         entry = {
             "subject": subject, "attribute": attribute,
             "state": state, "trit": trit,
-            "claims": [{"id": c["id"], "value": c["value"],
-                        "source": c["source"], "kind": c["kind"]}
-                       for c in slot_claims],
+            "claims": entry_claims,
             "distinct_values": {str(v): [c["id"] for c in cs]
                                 for v, cs in values.items()},
         }
+        if any("polarity" in c or "modality" in c
+               for c in slot_claims):
+            entry["stances"] = {
+                str(v): {stance: [c["id"] for c in cs]
+                         for stance, cs in b.items()}
+                for v, b in breakdown.items()}
         slot_results.append(entry)
         if state == "contested":
-            kinds = {c["kind"] for c in slot_claims}
-            kind = ("claim_vs_measurement" if "measurement" in kinds
-                    else "value_fork")
-            conflicts.append({
-                "format": "omni-mind-fact-conflict/1",
-                "kind": kind,
-                "slot": {"subject": subject, "attribute": attribute},
-                "values": {str(v): [{"id": c["id"],
-                                     "source": c["source"],
-                                     "kind": c["kind"],
-                                     "quote": c["quote"]}
-                                    for c in cs]
-                           for v, cs in values.items()},
-                "pairs": cross_pairs(values),
-                "semantics": "two or more distinct values asserted "
-                             "for one fact slot; the slot's trit is 0 "
-                             "(unknown-contested) — disagreement is "
-                             "preserved, never averaged",
-                "minted": today,
-            })
+            slot_ref = {"subject": subject, "attribute": attribute}
+
+            def claim_view(c):
+                return {"id": c["id"], "source": c["source"],
+                        "kind": c["kind"], "quote": c["quote"]}
+
+            forked = {v: b for v, b in breakdown.items()
+                      if b["assertions"] and b["denials"]}
+            if forked:
+                pairs = []
+                for v, b in forked.items():
+                    for a in b["assertions"]:
+                        for d in b["denials"]:
+                            pair = sorted((a, d),
+                                          key=lambda c: c["id"])
+                            pairs.append({
+                                "a": pair[0]["id"], "b": pair[1]["id"],
+                                "values": [v, v],
+                                "sources": [pair[0]["source"],
+                                            pair[1]["source"]]})
+                conflicts.append({
+                    "format": "omni-mind-fact-conflict/1",
+                    "kind": "negation_fork",
+                    "slot": slot_ref,
+                    "values": {str(v): [claim_view(c) for c in
+                                        b["assertions"] + b["denials"]]
+                               for v, b in forked.items()},
+                    "pairs": pairs,
+                    "semantics": "one value is both asserted and "
+                                 "denied for a single fact slot; "
+                                 "the slot's trit is 0 "
+                                 "(unknown-contested) — a denial "
+                                 "forks the assertion, it never "
+                                 "corroborates the value it denies",
+                    "minted": today,
+                })
+            asserted = {v: b["assertions"]
+                        for v, b in breakdown.items()
+                        if b["assertions"]}
+            if len(asserted) >= 2:
+                kinds = {c["kind"] for cs in asserted.values()
+                         for c in cs}
+                kind = ("claim_vs_measurement"
+                        if "measurement" in kinds else "value_fork")
+                conflicts.append({
+                    "format": "omni-mind-fact-conflict/1",
+                    "kind": kind,
+                    "slot": slot_ref,
+                    "values": {str(v): [claim_view(c) for c in cs]
+                               for v, cs in asserted.items()},
+                    "pairs": cross_pairs(asserted),
+                    "semantics": "two or more distinct values "
+                                 "asserted for one fact slot; the "
+                                 "slot's trit is 0 "
+                                 "(unknown-contested) — disagreement "
+                                 "is preserved, never averaged",
+                    "minted": today,
+                })
 
     # Index attributions: checked against the document they describe.
     attribution_results = []
