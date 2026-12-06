@@ -22,7 +22,11 @@ conflicts.py). FOUNDATION SS2.4's pipeline, mapped to what exists:
                     hole substitutions are exactly the two value
                     literals; the token count is the family's 55.
                 (b) compile: `omnic compile` exits 0 and the
-                    compiled size is the family's 62 words.
+                    compiled size is the family's 62 words. The
+                    value ceiling this implies — the literal takes
+                    a second word at 32768 — is declared as an
+                    admissibility rule in form() (FAMILY_VALUE_MAX),
+                    not left as this leg's silent side effect.
                 (c) golden: `omnic run` at ctx 0 reproduces the
                     family's packed golden (value + 100) * 10 +
                     (1 + 1); at ctx 5 the result is identical
@@ -93,6 +97,19 @@ import distill  # the gate's lexer / parser / anti-unifier / omnic route
 
 FAMILY_TOKENS = 55   # every existing member, per the distill snapshot
 FAMILY_WORDS = 62    # every existing member's compiled .omni_bc words
+# The largest formable value. The value literal is the family's
+# only width-variable position, and the compiler gives it a second
+# word at 2**15: a candidate with value >= 32768 compiles to 63
+# words and breaks the family's 62-word shape (probed at the
+# boundary: 32767 -> 62 words, all legs pass; 32768 -> 63 words).
+# Declared here as an admissibility ceiling — attack wave 1, F15:
+# it was previously an undeclared side effect of the compile
+# leg's word check, refusing admissible-looking inputs under a
+# misleading verdict. A width-aware leg was considered and
+# rejected: it would bake the external compiler's literal
+# encoding into this gate as an inferred formula, while the
+# 62-word shape is the family's own declared invariant.
+FAMILY_VALUE_MAX = 32767
 GOLDEN_WALK = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),
                ("0", "1", 99), ("2", "10", 0), ("3", "0", 7)]
 
@@ -137,11 +154,16 @@ def construct(n, name, value, fam, today):
     header, code = src[:code_at], src[code_at:]
 
     # Title line: substitute id (twice) and the quoted name.
+    # The replacement goes through a callable, so the new title is
+    # literal text: as a replacement STRING, re.subn would interpret
+    # backslash escapes in the name (\1 -> a group reference, which
+    # crashes; \g<0> -> the whole match, which silently corrupts
+    # the provenance-bearing header — attack wave 1, F7).
     title = re.compile(r'^// MEM_0 — Omni-Mind store memory 0 '
                        r'\(".*"\) \(Phase 1 prototype\)$', re.M)
     new_title = (f'// MEM_{n} — Omni-Mind store memory {n} '
                  f'("{name}") (Phase 1 prototype)')
-    header, cnt = title.subn(new_title, header)
+    header, cnt = title.subn(lambda _m: new_title, header)
     if cnt != 1:
         raise ValueError("construct: title line not found in mem_0")
 
@@ -277,7 +299,20 @@ def form(value, name, dry_run=False, formation_date=None):
         record["verdict"] = "ABORT: value already in the family"
         print(json.dumps(record, indent=1))
         return 2
-    if not name or '"' in name or "\n" in name:
+    if value > FAMILY_VALUE_MAX:
+        record["verdict"] = f"ABORT: value {value} exceeds the " \
+                            f"family ceiling {FAMILY_VALUE_MAX} " \
+                            f"(its literal takes a second compiled " \
+                            f"word; the family compiles to " \
+                            f"{FAMILY_WORDS} words)"
+        print(json.dumps(record, indent=1))
+        return 2
+    # The name is stamped into the candidate's quoted title and
+    # body comment: it must be a plain display name — no quote, no
+    # newline, and no backslash (the substitution-escape character;
+    # construct() now substitutes literally as well, so the grammar
+    # and the mechanism agree — attack wave 1, F7).
+    if not name or '"' in name or "\n" in name or "\\" in name:
         record["verdict"] = "ABORT: bad name"
         print(json.dumps(record, indent=1))
         return 2
