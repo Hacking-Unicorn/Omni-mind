@@ -10,7 +10,11 @@ the branch-point counts). Run:
   python3 store/tests/test_filing.py
 """
 
+import hashlib
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -182,6 +186,83 @@ class TestGateDefinitions(unittest.TestCase):
                              for n in filing.ALLOWED_DIFF))
         self.assertEqual(filing.BRANCH_POINT_DAG_NODES, 126)
         self.assertEqual(filing.BRANCH_POINT_SCRATCH_NODES, 129)
+
+
+def _tree_hashes(root):
+    # __pycache__ is skipped: filing.py (unlike distill.py) does
+    # not set dont_write_bytecode, so merely importing its
+    # sibling modules litters the copy with .pyc files — the
+    # BL-30 INFO note. The assertion here is about store
+    # content, and the copytree that built the copy applies the
+    # same ignore.
+    out = {}
+    for f in sorted(Path(root).rglob("*")):
+        if f.is_file() and "__pycache__" not in f.parts:
+            out[str(f.relative_to(root))] = \
+                hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+class TestOutRefusalEndToEnd(unittest.TestCase):
+    """BL-30 N-3: filing's --out arguments (build-index,
+    membership, gate-run) had no refusal at all — `build-index
+    --out memories/mem_0.omni` overwrote a marked memory with
+    the index JSON. The shared distill.out_refusal (store
+    containment + inode identity, records/ allowed as filing's
+    record home) now guards all three before any work runs.
+    Run against a copied store, the real store never a target:
+    every attack refuses with exit 2, the copy byte-identical.
+    """
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="filing-n3-"))
+        self.copy = self.td / "store"
+        shutil.copytree(
+            STORE_DIR, self.copy,
+            ignore=shutil.ignore_patterns("__pycache__"))
+        self.before = _tree_hashes(self.copy)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def run_filing(self, *argv):
+        return subprocess.run(
+            [sys.executable, str(self.copy / "filing.py"), *argv],
+            capture_output=True, text=True)
+
+    def assert_refused_and_untouched(self, r):
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refused", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(_tree_hashes(self.copy), self.before)
+
+    def test_build_index_out_at_memory_refused(self):
+        # Grok's N-3 invocation, verbatim shape.
+        r = self.run_filing(
+            "build-index", "--out",
+            str(self.copy / "memories" / "mem_0.omni"))
+        self.assert_refused_and_untouched(r)
+
+    def test_membership_out_at_memory_refused(self):
+        r = self.run_filing(
+            "membership", "--out",
+            str(self.copy / "memories" / "mem_0.omni"))
+        self.assert_refused_and_untouched(r)
+
+    def test_gate_run_out_at_memory_refused(self):
+        r = self.run_filing(
+            "gate-run", "--out",
+            str(self.copy / "memories" / "mem_0.omni"))
+        self.assert_refused_and_untouched(r)
+
+    def test_build_index_out_hardlink_refused(self):
+        alias = self.td / "alias.json"
+        os.link(self.copy / "memories" / "mem_0.omni", alias)
+        r = self.run_filing("build-index", "--out", str(alias))
+        self.assert_refused_and_untouched(r)
+        self.assertEqual(
+            alias.read_bytes(),
+            (self.copy / "memories" / "mem_0.omni").read_bytes())
 
 
 if __name__ == "__main__":

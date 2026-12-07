@@ -44,9 +44,11 @@ exactly 1.0 (it alone defines the family's upper value range) and
 mem_3 scores 3/89 (its value sits 3 below the remaining range).
 """
 
+import hashlib
 import json
 import math
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -279,6 +281,41 @@ class TestRegressionBaselines(unittest.TestCase):
                          {"ran": 10, "failures": []})
         self.assertEqual(consolidate.BASELINE["test_trust"],
                          {"ran": 16, "failures": []})
+
+
+class TestGateRunOutRefusal(unittest.TestCase):
+    """BL-30 N-3: the gate-run --out of the consolidate drivers
+    (and filing/surprise, guarded identically) named its record
+    target with no refusal — the BL-29 F-1 class in the sibling
+    tools. The shared distill.out_refusal now guards the
+    dispatch in main() before the gate runs. Run against a
+    copied store: the attack refuses with exit 2 and the copy's
+    memories stay byte-identical."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="consol-n3-"))
+        self.copy = self.td / "store"
+        shutil.copytree(
+            STORE, self.copy,
+            ignore=shutil.ignore_patterns("__pycache__"))
+        self.mem0 = self.copy / "memories" / "mem_0.omni"
+        self.before = hashlib.sha256(
+            self.mem0.read_bytes()).hexdigest()
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_gate_run_out_at_memory_refused(self):
+        r = subprocess.run(
+            [sys.executable, str(self.copy / "consolidate.py"),
+             "gate-run", "--out", str(self.mem0)],
+            capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refused", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(
+            hashlib.sha256(self.mem0.read_bytes()).hexdigest(),
+            self.before)
 
 
 if __name__ == "__main__":

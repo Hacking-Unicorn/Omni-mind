@@ -782,6 +782,15 @@ def main(argv=None):
                          indent=1))
         return 0
     if args.cmd == "build-index":
+        if args.out:
+            refusal = distill.out_refusal(
+                args.out, store_dir=STORE_DIR,
+                allow_inside=(RECORDS_DIR,))
+            if refusal is not None:
+                print(f"filing: --out {args.out!r} refused: "
+                      f"{refusal}; refused before any write",
+                      file=sys.stderr)
+                return 2
         scan = sc.scan_corpus()
         data = derive_index(scan)
         out = Path(args.out) if args.out else INDEX_FILE
@@ -790,6 +799,15 @@ def main(argv=None):
               f"sha256 {sha256(data)[:16]}…) -> {out}")
         return 0
     if args.cmd == "membership":
+        if args.out:
+            refusal = distill.out_refusal(
+                args.out, store_dir=STORE_DIR,
+                allow_inside=(RECORDS_DIR,))
+            if refusal is not None:
+                print(f"filing: --out {args.out!r} refused: "
+                      f"{refusal}; refused before any write",
+                      file=sys.stderr)
+                return 2
         scan = sc.scan_corpus()
         memb = membership(scan)
         out = Path(args.out) if args.out else MEMBERSHIP_FILE
@@ -818,6 +836,21 @@ def main(argv=None):
         print(json.dumps(reg, indent=1))
         return 0 if reg["pass"] else 1
     if args.cmd == "gate-run":
+        # BL-30 N-3: the gate record is written last, after the
+        # whole gate has run — an unguarded --out here overwrote
+        # a marked memory with the record (the BL-29 F-1 class in
+        # a sibling tool). The shared refusal (distill.out_
+        # refusal: store containment + inode identity, records/
+        # allowed as this tool's record home) runs before the
+        # gate, not after it.
+        refusal = distill.out_refusal(
+            args.out, store_dir=STORE_DIR,
+            allow_inside=(RECORDS_DIR,))
+        if refusal is not None:
+            print(f"filing: --out {args.out!r} refused: "
+                  f"{refusal}; refused before any write",
+                  file=sys.stderr)
+            return 2
         return gate_run(Path(args.out), register=args.register)
     return 2
 

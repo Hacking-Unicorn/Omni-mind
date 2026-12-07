@@ -44,10 +44,25 @@ as a record bound to the directory's resolved path (a bare or
 transplanted stamp no longer suffices), and verifies every
 write-through subdirectory resolves inside the work directory
 — all before any write. Grok's repro shapes are the tests.
+
+BL-30 N-1 (HIGH) + N-3 (MEDIUM), pinned by the last section of
+this file: the BL-29 guards resolve paths, but a HARDLINK has
+no path-level signature — a plant in candidate/ or bc/ under
+an innocent name, or an --out hardlink outside the store, is
+the same inode as a live memory, and in-place writes rewrote
+a marked memory three ways on REJECT runs. distill now
+refuses an --out whose inode identity is any store file's
+(out_refusal's identity clause — shared with filing.py and
+the consolidate drivers for their --out arguments, N-3), and
+every write distill itself performs lands in a fresh inode:
+pre-existing entries at write paths are unlinked, never
+opened, and the file is created O_EXCL (fresh_write_text /
+prepare_fresh_target). Grok's hardlink shapes are the tests.
 """
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -463,6 +478,199 @@ class TestBL29EndToEnd(unittest.TestCase):
             self.assertIn(rec["verdict"], (1, -1))
         self.assertTrue(distill.valid_stamp(work))
         self.assertEqual(tree_hashes(self.copy), self.before)
+
+
+class TestOutRefusalIdentity(unittest.TestCase):
+    """BL-30 N-1, unit level: the identity clause of
+    out_refusal. An existing target that IS a store file under
+    a different name (a hardlink alias) refuses wherever it
+    sits; a store file at its own path inside a caller's
+    allowed record home passes; hardlinks to non-store files
+    are not the store's business."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-ident-"))
+        self.store = self.td / "repo" / "store"
+        (self.store / "memories").mkdir(parents=True)
+        (self.store / "records").mkdir()
+        self.mem = self.store / "memories" / "mem_0.omni"
+        self.mem.write_text("fn main(ctx: i64) -> i64 { 1 }\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_outside_hardlink_to_memory_refused(self):
+        alias = self.td / "h2out.json"
+        os.link(self.mem, alias)
+        self.assertIsNotNone(
+            distill.out_refusal(alias, self.store))
+
+    def test_outside_hardlink_to_nonstore_accepted(self):
+        other = self.td / "other.txt"
+        other.write_text("not store content")
+        alias = self.td / "other-alias.txt"
+        os.link(other, alias)
+        self.assertIsNone(distill.out_refusal(alias, self.store))
+
+    def test_records_home_allowed_including_own_file(self):
+        records = self.store / "records"
+        self.assertIsNone(distill.out_refusal(
+            records / "rec.json", self.store,
+            allow_inside=(records,)))
+        own = records / "rec.json"
+        own.write_text("{}")
+        self.assertIsNone(distill.out_refusal(
+            own, self.store, allow_inside=(records,)))
+
+    def test_hardlink_inside_records_to_memory_refused(self):
+        alias = self.store / "records" / "alias.json"
+        os.link(self.mem, alias)
+        self.assertIsNotNone(distill.out_refusal(
+            alias, self.store,
+            allow_inside=(self.store / "records",)))
+
+    def test_memory_path_refused_despite_allow_inside(self):
+        self.assertIsNotNone(distill.out_refusal(
+            self.mem, self.store,
+            allow_inside=(self.store / "records",)))
+
+    def test_no_allow_inside_still_refuses_records(self):
+        self.assertIsNotNone(distill.out_refusal(
+            self.store / "records" / "rec.json", self.store))
+
+
+class TestFreshWriteTargets(unittest.TestCase):
+    """BL-30 N-1, unit level: distill's own writes land in
+    fresh inodes. A planted hardlink or symlink at a write path
+    is unlinked (the entry only), never written through."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-fresh-"))
+        self.victim = self.td / "victim.omni"
+        self.victim.write_text("live memory bytes")
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_hardlink_unlinked_not_written_through(self):
+        plant = self.td / "cand" / "mem_1.omni"
+        plant.parent.mkdir()
+        os.link(self.victim, plant)
+        distill.fresh_write_text(plant, "candidate bytes")
+        self.assertEqual(self.victim.read_text(),
+                         "live memory bytes")
+        self.assertEqual(plant.read_text(), "candidate bytes")
+        self.assertNotEqual(plant.stat().st_ino,
+                            self.victim.stat().st_ino)
+        self.assertEqual(self.victim.stat().st_nlink, 1)
+
+    def test_symlink_unlinked_not_followed(self):
+        plant = self.td / "link.omni"
+        plant.symlink_to(self.victim)
+        distill.fresh_write_text(plant, "candidate bytes")
+        self.assertEqual(self.victim.read_text(),
+                         "live memory bytes")
+        self.assertFalse(plant.is_symlink())
+        self.assertEqual(plant.read_text(), "candidate bytes")
+
+    def test_prepare_fresh_target_missing_path(self):
+        p = self.td / "absent"
+        self.assertEqual(distill.prepare_fresh_target(p), p)
+        self.assertFalse(p.exists())
+
+    def test_stamp_write_does_not_follow_hardlink(self):
+        work = self.td / "work"
+        work.mkdir()
+        marker = work / distill.WORK_MARKER
+        os.link(self.victim, marker)
+        distill.stamp_work_dir(work)
+        self.assertEqual(self.victim.read_text(),
+                         "live memory bytes")
+        self.assertEqual(self.victim.stat().st_nlink, 1)
+        self.assertTrue(distill.valid_stamp(work))
+
+
+class TestBL30EndToEnd(unittest.TestCase):
+    """BL-30 N-1 end-to-end, Grok's hardlink shapes against a
+    copied store: a hardlink planted in candidate/ or bc/ is
+    unlinked and replaced by a fresh inode (the live memory it
+    aliased byte-identical afterwards), and an --out hardlink
+    outside the store refuses with exit 2 before any write."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-bl30-"))
+        self.copy = self.td / "store"
+        shutil.copytree(
+            STORE, self.copy,
+            ignore=shutil.ignore_patterns("__pycache__"))
+        self.before = tree_hashes(self.copy)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def run_distill(self, work, out):
+        return subprocess.run(
+            [sys.executable, str(self.copy / "distill.py"),
+             "--pair", "mem_0", "mem_1",
+             "--work", str(work), "--out", str(out)],
+            capture_output=True, text=True)
+
+    def stamped_work(self):
+        work = self.td / "work"
+        work.mkdir()
+        distill.stamp_work_dir(work)
+        return work
+
+    def test_candidate_hardlink_not_written_through(self):
+        # Grok's H1 shape: candidate/<member> is a hardlink to
+        # another live memory; the candidate write must land in
+        # a fresh inode and the aliased memory must not move.
+        work = self.stamped_work()
+        (work / "candidate").mkdir()
+        victim = self.copy / "memories" / "mem_0.omni"
+        plant = work / "candidate" / "mem_1.omni"
+        os.link(victim, plant)
+        r = self.run_distill(work, self.td / "record.json")
+        self.assertIn(r.returncode, (0, 1))
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(tree_hashes(self.copy), self.before)
+        self.assertIn("DISTILL CANDIDATE", plant.read_text())
+        self.assertNotEqual(plant.stat().st_ino,
+                            victim.stat().st_ino)
+        self.assertEqual(victim.stat().st_nlink, 1)
+
+    def test_bytecode_hardlink_not_written_through(self):
+        # Grok's H3 shape: bc/<name>_bc is a hardlink to a live
+        # memory; omnic's in-place bytecode write must land in a
+        # fresh inode.
+        work = self.stamped_work()
+        (work / "bc").mkdir()
+        victim = self.copy / "memories" / "mem_0.omni"
+        plant = work / "bc" / "new_mem_1.omni_bc"
+        os.link(victim, plant)
+        r = self.run_distill(work, self.td / "record.json")
+        self.assertIn(r.returncode, (0, 1))
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(tree_hashes(self.copy), self.before)
+        self.assertTrue(plant.exists())
+        self.assertNotEqual(plant.stat().st_ino,
+                            victim.stat().st_ino)
+        self.assertEqual(victim.stat().st_nlink, 1)
+
+    def test_out_hardlink_outside_store_refused(self):
+        # Grok's H2 shape: --out names an outside file that is
+        # the same inode as a live memory.
+        out = self.td / "h2out.json"
+        os.link(self.copy / "memories" / "mem_0.omni", out)
+        r = self.run_distill(self.td / "work", out)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refused", r.stderr)
+        self.assertIn("hardlink", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(tree_hashes(self.copy), self.before)
+        self.assertEqual(
+            out.read_bytes(),
+            (self.copy / "memories" / "mem_0.omni").read_bytes())
 
 
 if __name__ == "__main__":

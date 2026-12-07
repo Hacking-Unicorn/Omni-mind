@@ -1134,6 +1134,19 @@ def main(argv=None):
         print(json.dumps(decide(model, text, spec, omnic), indent=1))
         return 0
     if args.cmd == "gate-run":
+        # BL-30 N-3: refuse an --out that would overwrite store
+        # content — by location or by inode identity — before
+        # the gate runs (the record is written last; the shared
+        # check is distill.out_refusal, records/ allowed as the
+        # record home).
+        refusal = distill.out_refusal(
+            args.out, store_dir=STORE_DIR,
+            allow_inside=(RECORDS_DIR,))
+        if refusal is not None:
+            print(f"surprise: --out {args.out!r} refused: "
+                  f"{refusal}; refused before any write",
+                  file=sys.stderr)
+            return 2
         return gate_run(Path(args.out), register=args.register)
     if args.cmd == "regression":
         reg = regression()

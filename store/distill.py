@@ -379,6 +379,11 @@ class Omnic:
         self.dir = os.environ.get("OMNI_DIR", DEFAULT_OMNI_DIR)
 
     def compile(self, src, out_bc):
+        # BL-30 N-1: omnic writes the bytecode in place, so the
+        # target must be a fresh inode this run creates — a
+        # planted hardlink at the target path is unlinked (the
+        # entry only), never written through.
+        prepare_fresh_target(out_bc)
         r = subprocess.run([self.bin, "compile", str(src), str(out_bc)],
                            cwd=self.dir, capture_output=True, text=True)
         words = None
@@ -427,6 +432,77 @@ def confined_file(directory, filename):
     return p
 
 
+# BL-30 N-1 (HIGH): path resolution sees names, not files. Every
+# guard above resolves symlinks, but a HARDLINK has no path-level
+# signature at all: a file planted in the work directory (or
+# named by --out) under an innocent name can be the same inode
+# as a live store memory, and an in-place write through the
+# plant rewrites the memory — Grok proved it three ways
+# (candidate source, compiled bytecode, --out record), each
+# overwriting a never-forget-marked memory on a REJECT run.
+# Two countermeasures, one per half of the hole:
+#
+#   Identity, for designated targets (--out): a target that
+#   already exists is refused when its (device, inode) is the
+#   identity of any file in the live store under a different
+#   path — an alias is refused by what it IS, wherever it sits.
+#   (See out_refusal.)
+#
+#   Fresh inodes, for every write distill performs inside its
+#   scratch: a pre-existing entry at a write path is unlinked —
+#   never opened — and the file is created O_EXCL, so the bytes
+#   land in an inode this run created. Unlinking a planted
+#   hardlink removes only the scratch directory entry; the live
+#   file it aliased keeps its bytes and its own name. The
+#   semantics are replace-by-unlink, not refuse-if-exists,
+#   because legitimate re-runs in a stamped work directory
+#   rewrite the previous run's candidate and bytecode files as
+#   a matter of course; what must never happen is the write
+#   going through an entry this run did not create.
+def prepare_fresh_target(path):
+    """Remove any pre-existing entry at `path` (file or link;
+    the entry only — a hardlink's other names are untouched) so
+    the next create at this path produces a fresh inode owned by
+    this run. Returns the path. (BL-30 N-1.)"""
+    p = Path(path)
+    if os.path.lexists(p):
+        p.unlink()
+    return p
+
+
+def fresh_write_text(path, text):
+    """Write `text` to a file this run creates: any pre-existing
+    entry at `path` is unlinked first (never opened), then the
+    file is created O_EXCL. A planted hardlink or symlink at the
+    path is a directory entry that gets removed, never a write
+    target. (BL-30 N-1.)"""
+    p = prepare_fresh_target(path)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(text)
+    return p
+
+
+def store_identities(store_dir):
+    """A map of (st_dev, st_ino) -> the set of paths under the
+    store carrying that identity — the store's content as
+    identities, not paths. A designated write target that
+    already exists and shares an identity with a store file at
+    a DIFFERENT path is an alias of store content, whatever
+    its own path claims. (BL-30 N-1.)"""
+    store_dir = Path(store_dir)
+    out = {}
+    for f in store_dir.rglob("*"):
+        try:
+            if f.is_file():
+                st = f.stat()
+                out.setdefault((st.st_dev, st.st_ino),
+                               set()).add(f)
+        except OSError:
+            continue
+    return out
+
+
 # F1 (BL-27, HIGH): the regression step rebuilds a candidate store
 # at work/"store", rmtree-ing whatever already sits there. If --work
 # names the live store, one of its ancestors, or a directory inside
@@ -471,13 +547,13 @@ def stamp_record(work):
 
 
 def stamp_work_dir(work):
-    """Write this run's stamp into a work directory. A symlinked
-    marker is unlinked first: the stamp write itself must never
-    follow a planted link out of the directory."""
+    """Write this run's stamp into a work directory. The write
+    is a fresh create (see fresh_write_text): a planted link at
+    the marker path — symlink or hardlink — is unlinked, never
+    followed or written through."""
     marker = Path(work) / WORK_MARKER
-    if marker.is_symlink():
-        marker.unlink()
-    marker.write_text(json.dumps(stamp_record(work), indent=1) + "\n")
+    fresh_write_text(marker,
+                     json.dumps(stamp_record(work), indent=1) + "\n")
 
 
 def valid_stamp(work):
@@ -538,7 +614,7 @@ def work_write_refusal(work):
     return None
 
 
-def out_refusal(out, store_dir=STORE_DIR):
+def out_refusal(out, store_dir=STORE_DIR, allow_inside=()):
     """None if `out` is a safe record target, else the reason.
     BL-29 F-1 (HIGH): --out was the one path argument the F1
     guard family never covered — `--out <store>/memories/
@@ -548,14 +624,44 @@ def out_refusal(out, store_dir=STORE_DIR):
     resolution comes first, so a symlink or a ..-path that lands
     in the store is refused by where it lands, not by how it is
     spelled. Legitimate targets outside the store are untouched.
-    Pure check: writes nothing."""
+
+    `allow_inside` names directories inside the store that ARE
+    legitimate record homes for the calling tool (the sibling
+    gate tools' records/ — filing.py and the consolidate drivers
+    keep their run records there); distill itself allows none.
+
+    BL-30 N-1 (HIGH) + N-3 (MEDIUM): location is only half the
+    check. A target OUTSIDE the store can still BE a store file
+    — a hardlink planted under an outside name resolves to an
+    innocent path while naming the memory's inode, and the
+    record write rewrote a marked memory through it. So an
+    existing target is also refused when its (device, inode)
+    identity is the identity of any file in the live store
+    under a different path: an alias is refused by what it is.
+    A target that is a store file at its own path inside an
+    allowed directory (a tool re-writing its own record file)
+    is not an alias and passes. Pure check: writes nothing."""
     if out is None:
         return None
     out = Path(out).resolve()
     store_dir = Path(store_dir).resolve()
+    allowed = [Path(a).resolve() for a in allow_inside]
     if out == store_dir or store_dir in out.parents:
-        return "it is inside the live store; the record would " \
-               "overwrite store content"
+        if not any(out == a or a in out.parents for a in allowed):
+            return "it is inside the live store; the record " \
+                   "would overwrite store content"
+    try:
+        st = out.stat()
+    except OSError:
+        st = None
+    if st is not None:
+        aliases = store_identities(store_dir).get(
+            (st.st_dev, st.st_ino), set())
+        others = [p for p in aliases if p.resolve() != out]
+        if others:
+            return "it is the same file (hardlink) as store " \
+                   f"content {others[0]}; the record would " \
+                   "overwrite the store through the alias"
     return None
 
 
@@ -791,7 +897,7 @@ def main():
         f"    return {emit(lgg, hole_names)};\n"
         "}\n")
     abs_file = confined_file(cand_dir, f"{abs_name}.omni")
-    abs_file.write_text(abs_src)
+    fresh_write_text(abs_file, abs_src)
 
     rewritten = []
     for m in pair + extras:
@@ -808,7 +914,7 @@ def main():
                f"    return {call_for(m)};\n"
                "}\n")
         f = confined_file(cand_dir, f"{m['id']}.omni")
-        f.write_text(src)
+        fresh_write_text(f, src)
         rewritten.append({"id": m["id"], "file": str(f), "source": src})
     record["candidate"] = {"abstraction": {"name": abs_name,
                                            "file": str(abs_file),
@@ -877,10 +983,13 @@ def main():
                     ignore=shutil.ignore_patterns("__pycache__"))
     for r in rewritten:
         shutil.copy(r["file"],
+                    prepare_fresh_target(
+                        confined_file(reg_dir / "memories",
+                                      f"{r['id']}.omni")))
+    shutil.copy(abs_file,
+                prepare_fresh_target(
                     confined_file(reg_dir / "memories",
-                                  f"{r['id']}.omni"))
-    shutil.copy(abs_file, confined_file(reg_dir / "memories",
-                                        f"{abs_name}.omni"))
+                                  f"{abs_name}.omni")))
     cases = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),
              ("0", "1", 99), ("2", "10", 0), ("3", "0", 7)]
     env = dict(os.environ, OMNIC=omnic.bin, OMNI_DIR=omnic.dir)
@@ -923,7 +1032,11 @@ def main():
 
 def finish(record, args):
     if args.out:
-        Path(args.out).write_text(json.dumps(record, indent=1))
+        # BL-30 N-1: the record write itself is a fresh create,
+        # so even a target planted after the out_refusal check
+        # is unlinked, never written through.
+        fresh_write_text(Path(args.out),
+                         json.dumps(record, indent=1))
         print(f"distill: record written to {args.out}")
 
 
