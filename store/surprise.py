@@ -68,6 +68,12 @@ operationalized against the store's own family model:
   the composite and the projection, and consolidation (Increment
   5) found no recorded per-memory trace for any memory. The trace
   is what consolidation's tier 1 now reads.
+  NEVER-FORGET (BL-27 F-2): a gated formation whose composite
+  score reaches importance.IMPORTANCE_SCORE_MIN marks the formed
+  memory important in the same transaction — the marker on its
+  provenance node, cited in the trace — and distill plus the
+  consolidation scheduler exempt marked memories from
+  replacement-by-abstraction thereafter (store/importance.py).
   The format leg also runs, and its measurement is recorded: on
   this path its family-conformance veto is the one criterion the
   surprise gate exists to supersede (a candidate whose body
@@ -107,6 +113,7 @@ sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
 import form  # noqa: E402
+import importance  # noqa: E402  (the never-forget marker, BL-27 F-2)
 
 PARAMS = affect.load_parameters()
 
@@ -355,13 +362,20 @@ def _provenance_verify(store_dir):
 
 
 def form_gated(store_dir, source_text, name, value, decision,
-               today=GATE_DATE):
+               today=GATE_DATE, important=False):
     """Form source_text into store_dir as the next memory index,
     through form.py's legs. Returns the formation record. The
     format leg's measurement is recorded (see module docstring);
     every soundness leg keeps its veto, with rollback. On success
     the formation trace (build_trace_record) is written and its
-    node appended in the same transaction."""
+    node appended in the same transaction.
+
+    Never-forget (BL-27 F-2): if the gate's own score clears
+    importance.IMPORTANCE_SCORE_MIN, the formed memory is marked
+    important in the same transaction — the marker lands on the
+    memory's provenance node, and is cited in the formation
+    record and the trace. The `important` parameter is the
+    explicit override: mark regardless of score."""
     store_dir = Path(store_dir)
     mem_dir = store_dir / "memories"
     records_dir = store_dir / "records"
@@ -461,6 +475,18 @@ def form_gated(store_dir, source_text, name, value, decision,
         # land in one DAG write, one verify, the same rollback.
         trace = build_trace_record(mem_id, decision,
                                    sha256(target.read_bytes()), today)
+        # Never-forget (BL-27 F-2): the gate marks what it barely
+        # predicted. The marker is computed from the decision
+        # alone (importance.gate_marker), attached to the trace
+        # and the formation record here — the success path only —
+        # and set on the memory node in the DAG write below.
+        marker = importance.gate_marker(decision, today)
+        if marker is None and important:
+            marker = importance.explicit_marker(today,
+                                                at_formation=True)
+        if marker is not None:
+            trace["important"] = marker
+            record["important"] = marker
         record["formation_trace"] = {
             "record": f"store/records/{trace_file.name}",
             "node": trace_node_id(mem_id),
@@ -488,7 +514,7 @@ def form_gated(store_dir, source_text, name, value, decision,
                         "surprise_score": decision["score"]["score"],
                         "surprise_trit":
                             decision["affect"]["projection"]["trit"]}})
-        dag["artifacts"].append({
+        mem_node = {
             "artifact": {"file": f"store/memories/{mem_id}.omni"},
             "id": mem_id,
             "kind": "memory",
@@ -496,7 +522,10 @@ def form_gated(store_dir, source_text, name, value, decision,
             "produced_by": {"date": today,
                             "run": "surprise-gated-formation",
                             "tool": "store/surprise.py"},
-            "sha256": sha256(target.read_bytes())})
+            "sha256": sha256(target.read_bytes())}
+        if marker is not None:
+            mem_node["important"] = marker
+        dag["artifacts"].append(mem_node)
         dag["artifacts"].append({
             "artifact": {"file":
                          f"store/records/{trace_file.name}"},
@@ -800,7 +829,8 @@ def regression():
                        input=arc.stdout, check=True)
         sstore = root / "store"
         (sstore / "records").mkdir(exist_ok=True)
-        for mod in ("form.py", "distill.py", "provenance.py"):
+        for mod in ("form.py", "distill.py", "provenance.py",
+                    "importance.py"):
             shutil.copy(STORE_DIR / mod, sstore / mod)
         # The recorded context: each memory's committed formation
         # record states the date it was formed under (its `date`

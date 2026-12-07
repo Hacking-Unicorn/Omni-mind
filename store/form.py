@@ -72,7 +72,7 @@ normalized away, and never dropped from the formed file.
 
 Usage:
   python3 form.py form --value V --name NAME [--dry-run]
-                       [--date YYYY-MM-DD]
+                       [--date YYYY-MM-DD] [--important]
 
 Environment: OMNIC / OMNI_DIR, same convention as distill.py.
 """
@@ -94,6 +94,7 @@ RECORDS_DIR = STORE_DIR / "records"
 
 sys.path.insert(0, str(STORE_DIR))
 import distill  # the gate's lexer / parser / anti-unifier / omnic route
+import importance  # the never-forget marker (BL-27 F-2)
 
 FAMILY_TOKENS = 55   # every existing member, per the distill snapshot
 FAMILY_WORDS = 62    # every existing member's compiled .omni_bc words
@@ -255,7 +256,8 @@ def provenance_verify():
         if r.stdout.strip() else r.stderr.strip()
 
 
-def form(value, name, dry_run=False, formation_date=None):
+def form(value, name, dry_run=False, formation_date=None,
+         important=False):
     # The formation date is an explicit input (see module
     # docstring): None means the production default — the real
     # current date; a supplied value is the recorded context a
@@ -326,6 +328,15 @@ def form(value, name, dry_run=False, formation_date=None):
     text = construct(n, name, value, fam, today)
     record["candidate"]["sha256"] = sha256(text.encode())
     record["candidate"]["source"] = text
+    # Never-forget (BL-27 F-2): explicit marking at formation
+    # time. The marker rides the formation record and lands on
+    # the memory's provenance node in the same transaction as
+    # the formation itself (below), so the memory is protected
+    # from the moment it exists.
+    marker = importance.explicit_marker(today, at_formation=True) \
+        if important else None
+    if marker is not None:
+        record["important"] = marker
 
     # -- Pre-write legs (scratch) ------------------------------------
     scratch = Path(f"/tmp/form-{os.getpid()}")
@@ -418,14 +429,17 @@ def form(value, name, dry_run=False, formation_date=None):
         "sha256": sha256(rec_file.read_bytes()),
         "verdict": {"reading": "FORMED", "value": value,
                     "golden_packed": golden}})
-    dag["artifacts"].append({
+    mem_node = {
         "artifact": {"file": f"store/memories/{mem_id}.omni"},
         "id": mem_id,
         "kind": "memory",
         "parents": [f"formation-{mem_id}"] + parents_family,
         "produced_by": {"date": today, "run": "memory-formation",
                         "tool": "store/form.py"},
-        "sha256": sha256(target.read_bytes())})
+        "sha256": sha256(target.read_bytes())}
+    if marker is not None:
+        mem_node["important"] = marker
+    dag["artifacts"].append(mem_node)
     dag_path.write_text(json.dumps(dag, indent=1) + "\n")
 
     ok, msg = provenance_verify()
@@ -453,9 +467,15 @@ def main():
     f.add_argument("--date", default=None,
                    help="formation date (ISO) to stamp, replaying "
                         "a recorded context; default: today")
+    f.add_argument("--important", action="store_true",
+                   help="mark the formed memory important at "
+                        "formation: the never-forget marker lands "
+                        "on its provenance node in the formation "
+                        "transaction (store/importance.py)")
     args = ap.parse_args()
     if args.cmd == "form":
-        return form(args.value, args.name, args.dry_run, args.date)
+        return form(args.value, args.name, args.dry_run, args.date,
+                    important=args.important)
     return 2
 
 

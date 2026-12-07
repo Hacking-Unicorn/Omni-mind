@@ -29,6 +29,11 @@ the Phase 1 store corpus:
      generated and measured in a scratch directory; the store is
      only modified on adoption (this script never writes to the
      store itself — adoption is the caller's act, on a +1 record).
+  7. Never-forget (BL-27 F-2): a memory whose provenance node
+     carries the important marker (store/importance.py) is exempt
+     from this gate entirely — an important pair member refuses
+     the run (verdict -1), an important instance is excluded from
+     the rewrite set; both are recorded in the gate record.
 
 What existed before this script: mind/distill.omni, an in-Omni
 identity stub (no AST access exists in the v0.1 substrate, so the
@@ -61,6 +66,15 @@ from pathlib import Path
 
 STORE_DIR = Path(__file__).resolve().parent
 MEM_DIR = STORE_DIR / "memories"
+
+sys.path.insert(0, str(STORE_DIR))
+# The gate runs against copied stores whose whole tree is hashed
+# by the BL-27 F-1 tests: importing a sibling module must not
+# litter the measured tree with __pycache__. (The importance
+# import below is the first sibling import this module has had;
+# the flag keeps the gate's footprint at zero, as it was.)
+sys.dont_write_bytecode = True
+import importance  # noqa: E402  (the never-forget marker, BL-27 F-2)
 
 DEFAULT_OMNIC = str(Path.home() / "workspace" / "omni-w2-judge" /
                     "build" / "pure-bin" / "omnic_pure.elf")
@@ -534,6 +548,42 @@ def main():
                   f"outside this driver's subset", file=sys.stderr)
             return 2
         m["fn"] = fns[0]
+
+    # -- Never-forget guard (BL-27 F-2) --------------------------------
+    # Caleb's founding constraint: a memory marked important is
+    # exempt from replacement-by-abstraction, forever. The marker
+    # lives on the memory's provenance node (store/importance.py).
+    # The pair defines the abstraction, so an important pair member
+    # refuses the run outright (verdict -1, the reason on record);
+    # an important instance is excluded from the rewrite set and
+    # the exclusion is recorded — it is never silently rewritten,
+    # and its tokens stay on the untouched side of the MDL
+    # accounting below. When nothing in the set is marked, the
+    # record gains no key and the run is byte-identical to the
+    # pre-guard gate.
+    nf_pair = [m["id"] for m in pair
+               if importance.is_important(STORE_DIR, m["id"])]
+    nf_excluded = [m["id"] for m in extras
+                   if importance.is_important(STORE_DIR, m["id"])]
+    if nf_pair or nf_excluded:
+        record["never_forget"] = {
+            "important_in_pair": nf_pair,
+            "excluded_instances": nf_excluded,
+            "rule": "a memory marked important is exempt from "
+                    "replacement-by-abstraction (Caleb, "
+                    "2026-12-03: never forget)"}
+    if nf_pair:
+        record["verdict"] = -1
+        record["verdict_reason"] = \
+            "REJECT: never-forget — pair member(s) " + \
+            ", ".join(nf_pair) + " are marked important and are " \
+            "exempt from distill; the pair defines the " \
+            "abstraction, so no run exists without them"
+        finish(record, args)
+        return 1
+    if nf_excluded:
+        extras = [m for m in extras
+                  if m["id"] not in set(nf_excluded)]
 
     # -- 2. Anti-unify the pair; check the instances --------------------
     state = {"holes": {}}

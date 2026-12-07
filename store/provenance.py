@@ -138,8 +138,16 @@ def cmd_ancestry(node_id):
         by = run.get("run", "?")
         if "commit" in run:
             by += f" @ {run['commit']}"
+        # The never-forget marker (store/importance.py, BL-27 F-2)
+        # is shown where the audit view shows the memory itself.
+        tag = ""
+        if isinstance(node.get("important"), dict):
+            mk = node["important"]
+            tag = (f" [IMPORTANT — never-forget: marked_by "
+                   f"{mk.get('marked_by', '?')} "
+                   f"{mk.get('date', '')}]")
         print(f"{'  ' * depth}{node['id']} [{node['kind']}] "
-              f"sha256:{node['sha256'][:12]}… produced_by: {by}")
+              f"sha256:{node['sha256'][:12]}… produced_by: {by}{tag}")
     return 0
 
 

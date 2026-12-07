@@ -37,6 +37,11 @@ framework's scheduling contribution, under Mind's discipline
      scheduler's products are a schedule, two measured
      trajectories, and provenance — the same recorded-not-landed
      discipline as the ADOPT it replays.
+  5. NEVER-FORGET (BL-27 F-2): a memory marked important
+     (store/importance.py) is scored like any other — measurement
+     is not selection — but is kept out of both replay orders:
+     every prefix of a replay rewrites its members, and a marked
+     memory is exempt from replacement-by-abstraction, forever.
 
 Every schedule decision and replay step is registered in the
 provenance DAG (parameters, schedule record, one node per replay
@@ -78,6 +83,7 @@ sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
 import form  # noqa: E402
+import importance  # noqa: E402  (the never-forget marker, BL-27 F-2)
 import surprise  # noqa: E402
 
 HISTORICAL_CONTROL_K7_NATS = -33.27  # formation report SS4, rounded
@@ -365,15 +371,29 @@ def run_pipeline(store_dir, work_root):
     entries = score_memories(store_dir, omnic)
     insertion = insertion_order(store_dir)
     orders = build_schedule(entries, insertion)
+    # Never-forget (BL-27 F-2): a marked memory is exempt from
+    # replacement-by-abstraction, so it has no place in a replay
+    # order — every prefix rewrites its members. Scoring still
+    # measures it (measurement is not selection); the orders drop
+    # it, and the exemption is recorded here. distill.py's own
+    # guard is the backstop for direct callers. With no marked
+    # memories the orders are exactly the pre-guard schedule.
+    exempt = importance.important_ids(store_dir)
+    if exempt:
+        orders = {label: [m for m in order if m not in exempt]
+                  for label, order in orders.items()}
     steps_s, _ = replay(store_dir, orders["scheduled"],
                         work_root, "scheduled")
     steps_c, _ = replay(store_dir, orders["control"],
                         work_root, "control")
-    return {"scores": entries, "insertion_order": insertion,
-            "scheduled_order": orders["scheduled"],
-            "control_order": orders["control"],
-            "trajectories": {"scheduled": steps_s,
-                             "control": steps_c}}
+    out = {"scores": entries, "insertion_order": insertion,
+           "scheduled_order": orders["scheduled"],
+           "control_order": orders["control"],
+           "trajectories": {"scheduled": steps_s,
+                            "control": steps_c}}
+    if exempt:
+        out["never_forget_exempt"] = exempt
+    return out
 
 
 def canonical_core(pipe):
