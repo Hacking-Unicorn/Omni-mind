@@ -34,6 +34,15 @@ the Phase 1 store corpus:
      from this gate entirely — an important pair member refuses
      the run (verdict -1), an important instance is excluded from
      the rewrite set; both are recorded in the gate record.
+  8. Originals protection, completed (BL-29 F-1 + F-2, both
+     HIGH): --out is refused if its resolved path lands inside
+     the live store (it previously overwrote an original memory
+     with the run record); the work-dir stamp is a record bound
+     to the directory's resolved path, not a bare file anyone can
+     touch; and every subdirectory distill writes through is
+     verified to resolve inside the work directory, so a
+     symlinked candidate/ can no longer carry a write into the
+     live memories.
 
 What existed before this script: mind/distill.omni, an in-Omni
 identity stub (no AST access exists in the v0.1 substrate, so the
@@ -62,6 +71,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import date as _date
 from pathlib import Path
 
 STORE_DIR = Path(__file__).resolve().parent
@@ -426,9 +436,66 @@ def confined_file(directory, filename):
 # guard below refuses every such --work, and any pre-existing
 # non-empty directory distill did not create, before anything is
 # created, written, or deleted. A directory distill creates is
-# stamped with WORK_MARKER; only a stamped directory may be
-# re-entered while non-empty (consolidate.py's labelled replays).
+# stamped (see stamp_work_dir); only a validly stamped directory
+# may be re-entered while non-empty (consolidate.py's labelled
+# replays).
+#
+# BL-29 F-2 (HIGH) hardened both the stamp and the write surface.
+# The old stamp was a bare marker file whose mere existence anyone
+# could forge with `touch`; with candidate/ symlinked at the live
+# memories, the candidate writes then followed the symlink and
+# rewrote mem_0/mem_1 in place on a REJECT run. The stamp is now a
+# record distill itself writes at creation — tool, kind, creation
+# date, and the directory's resolved path — and re-entry validates
+# the record against the directory being entered: a bare file,
+# arbitrary text, or a stamp transplanted from another directory
+# no longer suffices. Independently of the stamp,
+# work_write_refusal verifies before any write that every
+# subdirectory distill writes through resolves inside the
+# resolved work directory, so a symlink escape refuses the run
+# no matter what the stamp says.
 WORK_MARKER = ".distill-work-dir"
+WORK_STAMP_FORMAT = "omni-mind-distill-work-dir/1"
+
+
+def stamp_record(work):
+    """The stamp content distill writes into a work directory it
+    creates: a record, not a bare file — the tool, the kind, the
+    creation date, and the directory's resolved path, which the
+    re-entry check binds the stamp to."""
+    return {"format": WORK_STAMP_FORMAT,
+            "tool": "store/distill.py",
+            "kind": "distill-work-dir",
+            "created": _date.today().isoformat(),
+            "work_dir": str(Path(work).resolve())}
+
+
+def stamp_work_dir(work):
+    """Write this run's stamp into a work directory. A symlinked
+    marker is unlinked first: the stamp write itself must never
+    follow a planted link out of the directory."""
+    marker = Path(work) / WORK_MARKER
+    if marker.is_symlink():
+        marker.unlink()
+    marker.write_text(json.dumps(stamp_record(work), indent=1) + "\n")
+
+
+def valid_stamp(work):
+    """True iff work's stamp is a record distill could have
+    written for THIS directory: well-formed, the right format,
+    tool and kind, and its recorded work_dir equal to the
+    directory's resolved path. A bare touched file, arbitrary
+    text, or a stamp transplanted from another directory is not
+    valid."""
+    try:
+        rec = json.loads((Path(work) / WORK_MARKER).read_text())
+    except Exception:
+        return False
+    return isinstance(rec, dict) \
+        and rec.get("format") == WORK_STAMP_FORMAT \
+        and rec.get("tool") == "store/distill.py" \
+        and rec.get("kind") == "distill-work-dir" \
+        and rec.get("work_dir") == str(Path(work).resolve())
 
 
 def work_dir_refusal(work, store_dir=STORE_DIR):
@@ -445,8 +512,50 @@ def work_dir_refusal(work, store_dir=STORE_DIR):
         return "it is inside the live store"
     if work.is_dir():
         entries = list(work.iterdir())
-        if entries and not (work / WORK_MARKER).is_file():
-            return "it is a non-empty directory distill did not create"
+        if entries and not valid_stamp(work):
+            return "it is a non-empty directory distill did not " \
+                   "create (no valid work-dir stamp)"
+    return None
+
+
+def work_write_refusal(work):
+    """None if every path distill writes through under `work`
+    resolves inside the resolved work directory, else the reason.
+    The write-through subdirectories are candidate/ (candidate
+    sources), bc/ (bytecode), and store/ (the regression copy,
+    rmtree'd and rebuilt each run). Only an existing path can
+    escape — a path that does not exist yet is created as a real
+    directory by mkdir/copytree — so only existing ones are
+    checked. Pure check: writes nothing. (BL-29 F-2.)"""
+    work = Path(work).resolve()
+    for name in ("candidate", "bc", "store"):
+        sub = work / name
+        if os.path.lexists(sub):
+            resolved = sub.resolve()
+            if resolved != work and work not in resolved.parents:
+                return f"work/{name} resolves outside the work " \
+                       f"directory (to {resolved})"
+    return None
+
+
+def out_refusal(out, store_dir=STORE_DIR):
+    """None if `out` is a safe record target, else the reason.
+    BL-29 F-1 (HIGH): --out was the one path argument the F1
+    guard family never covered — `--out <store>/memories/
+    mem_0.omni` overwrote the original memory with the run
+    record. The resolved target must not be the live store or
+    anything inside it (a memory file, or any other store path);
+    resolution comes first, so a symlink or a ..-path that lands
+    in the store is refused by where it lands, not by how it is
+    spelled. Legitimate targets outside the store are untouched.
+    Pure check: writes nothing."""
+    if out is None:
+        return None
+    out = Path(out).resolve()
+    store_dir = Path(store_dir).resolve()
+    if out == store_dir or store_dir in out.parents:
+        return "it is inside the live store; the record would " \
+               "overwrite store content"
     return None
 
 
@@ -487,6 +596,18 @@ def main():
               f"refused before any write", file=sys.stderr)
         return 2
 
+    # Memory ids become file stems in the candidate, bytecode and
+    # regression directories; on the same bare-identifier grammar
+    # as the abstraction name, a path-shaped id is refused before
+    # any write, so every name-derived write below is confined by
+    # construction (confined_file is the second wall).
+    for mem in args.pair + args.instance:
+        if not valid_abstraction_name(mem):
+            print(f"distill: memory id {mem!r} is not a bare "
+                  f"identifier; refused before any write",
+                  file=sys.stderr)
+            return 2
+
     # F1: refuse an unsafe --work before any directory is created
     # or any byte is written (see work_dir_refusal). The rmtree in
     # the regression step below only ever targets work/"store",
@@ -499,13 +620,31 @@ def main():
               f"refused before any write", file=sys.stderr)
         return 2
 
+    # BL-29 F-1: refuse an --out that lands inside the live store
+    # before any directory is created or any byte is written
+    # (see out_refusal).
+    refusal = out_refusal(args.out)
+    if refusal is not None:
+        print(f"distill: --out {args.out!r} refused: {refusal}; "
+              f"refused before any write", file=sys.stderr)
+        return 2
+
+    # BL-29 F-2: refuse a work directory whose write-through
+    # subdirectories escape it through a symlink, before any
+    # write (see work_write_refusal).
+    refusal = work_write_refusal(work)
+    if refusal is not None:
+        print(f"distill: --work {str(work)!r} refused: {refusal}; "
+              f"refused before any write", file=sys.stderr)
+        return 2
+
     omnic = Omnic()
+    work = work.resolve()
     cand_dir = work / "candidate"
     bc_dir = work / "bc"
     cand_dir.mkdir(parents=True, exist_ok=True)
     bc_dir.mkdir(parents=True, exist_ok=True)
-    (work / WORK_MARKER).write_text(
-        "distill scratch directory; created by distill.py\n")
+    stamp_work_dir(work)
 
     record = {"gate": "phase3-distill-admission",
               "encoding": "stored token stream, comments stripped; "
@@ -668,7 +807,7 @@ def main():
                f"fn main(ctx: i64) -> i64 {{\n"
                f"    return {call_for(m)};\n"
                "}\n")
-        f = cand_dir / f"{m['id']}.omni"
+        f = confined_file(cand_dir, f"{m['id']}.omni")
         f.write_text(src)
         rewritten.append({"id": m["id"], "file": str(f), "source": src})
     record["candidate"] = {"abstraction": {"name": abs_name,
@@ -699,7 +838,9 @@ def main():
     golden_packed = {}
     baseline = []
     for m in pair + extras:
-        c = omnic.compile(m["file"], bc_dir / f"orig_{m['id']}.omni_bc")
+        c = omnic.compile(m["file"],
+                          confined_file(bc_dir,
+                                        f"orig_{m['id']}.omni_bc"))
         r = omnic.run(m["file"], 0)
         golden_packed[m["id"]] = r["value"]
         baseline.append({"id": m["id"], "compile": c, "run": r})
@@ -712,7 +853,9 @@ def main():
                    "compile": abs_c, "run": None,
                    "pass": abs_c["exit"] == 0})
     for m, r in zip(pair + extras, rewritten):
-        c = omnic.compile(r["file"], bc_dir / f"new_{m['id']}.omni_bc")
+        c = omnic.compile(r["file"],
+                          confined_file(bc_dir,
+                                        f"new_{m['id']}.omni_bc"))
         run = omnic.run(r["file"], 0)
         checks.append({"program": m["id"], "kind": "rewritten",
                        "compile": c, "run": run,
@@ -733,8 +876,9 @@ def main():
     shutil.copytree(STORE_DIR, reg_dir,
                     ignore=shutil.ignore_patterns("__pycache__"))
     for r in rewritten:
-        shutil.copy(r["file"], reg_dir / "memories" /
-                    f"{r['id']}.omni")
+        shutil.copy(r["file"],
+                    confined_file(reg_dir / "memories",
+                                  f"{r['id']}.omni"))
     shutil.copy(abs_file, confined_file(reg_dir / "memories",
                                         f"{abs_name}.omni"))
     cases = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),

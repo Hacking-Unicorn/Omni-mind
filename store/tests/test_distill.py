@@ -32,6 +32,18 @@ inside it, or a non-empty directory it did not create (its own
 scratch carries a marker and may be re-entered). The end-to-end
 tests run the BL-27 invocation against a copied store and hash
 the copy's whole tree before and after.
+
+BL-29 F-1 + F-2 (both HIGH), pinned by the last section of this
+file: --out had no guard at all (a record written straight over
+an original memory), and the work-dir marker was a bare file
+anyone could touch into a crafted directory whose candidate/
+was symlinked at the live memories, so the candidate writes
+rewrote originals in place on a REJECT run. distill now refuses
+an --out that resolves inside the store, validates the stamp
+as a record bound to the directory's resolved path (a bare or
+transplanted stamp no longer suffices), and verifies every
+write-through subdirectory resolves inside the work directory
+— all before any write. Grok's repro shapes are the tests.
 """
 
 import hashlib
@@ -185,7 +197,7 @@ class TestWorkDirRefusal(unittest.TestCase):
             distill.work_dir_refusal(empty, self.store))
         stamped = self.td / "stamped"
         (stamped / "candidate").mkdir(parents=True)
-        (stamped / distill.WORK_MARKER).write_text("x")
+        distill.stamp_work_dir(stamped)
         self.assertIsNone(
             distill.work_dir_refusal(stamped, self.store))
 
@@ -237,6 +249,220 @@ class TestWorkDirEndToEnd(unittest.TestCase):
         self.assert_refused_and_untouched(self.run_attack(foreign))
         self.assertEqual((foreign / "keep.txt").read_text(),
                          "precious")
+
+
+class TestWorkStamp(unittest.TestCase):
+    """BL-29 F-2, unit level: the stamp is a record bound to the
+    directory, not a bare file. A touched marker, arbitrary text,
+    or a stamp transplanted from another directory must all fail
+    validation; only distill's own stamp for that directory
+    passes."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-stamp-"))
+        self.store = self.td / "repo" / "store"
+        self.store.mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def nonempty(self, name):
+        d = self.td / name
+        (d / "candidate").mkdir(parents=True)
+        return d
+
+    def test_own_stamp_valid(self):
+        d = self.nonempty("own")
+        distill.stamp_work_dir(d)
+        self.assertTrue(distill.valid_stamp(d))
+        self.assertIsNone(distill.work_dir_refusal(d, self.store))
+
+    def test_bare_touched_marker_refused(self):
+        d = self.nonempty("bare")
+        (d / distill.WORK_MARKER).write_text("")
+        self.assertFalse(distill.valid_stamp(d))
+        self.assertIsNotNone(
+            distill.work_dir_refusal(d, self.store))
+
+    def test_arbitrary_text_marker_refused(self):
+        d = self.nonempty("text")
+        (d / distill.WORK_MARKER).write_text(
+            "distill scratch directory; created by distill.py\n")
+        self.assertFalse(distill.valid_stamp(d))
+        self.assertIsNotNone(
+            distill.work_dir_refusal(d, self.store))
+
+    def test_transplanted_stamp_refused(self):
+        a = self.nonempty("a")
+        distill.stamp_work_dir(a)
+        b = self.nonempty("b")
+        (b / distill.WORK_MARKER).write_text(
+            (a / distill.WORK_MARKER).read_text())
+        self.assertFalse(distill.valid_stamp(b))
+        self.assertIsNotNone(
+            distill.work_dir_refusal(b, self.store))
+
+
+class TestWorkWriteRefusal(unittest.TestCase):
+    """BL-29 F-2, unit level: a write-through subdirectory that
+    resolves outside the work directory refuses; plain dirs and
+    an inward-pointing symlink pass."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-write-"))
+        self.work = self.td / "work"
+        self.work.mkdir()
+        self.outside = self.td / "outside"
+        self.outside.mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_absent_and_plain_dirs_accepted(self):
+        self.assertIsNone(distill.work_write_refusal(self.work))
+        (self.work / "candidate").mkdir()
+        (self.work / "bc").mkdir()
+        self.assertIsNone(distill.work_write_refusal(self.work))
+
+    def test_symlinked_candidate_refused(self):
+        (self.work / "candidate").symlink_to(
+            self.outside, target_is_directory=True)
+        self.assertIsNotNone(distill.work_write_refusal(self.work))
+
+    def test_symlinked_bc_and_store_refused(self):
+        for name in ("bc", "store"):
+            w = self.td / f"work-{name}"
+            w.mkdir()
+            (w / name).symlink_to(self.outside,
+                                  target_is_directory=True)
+            self.assertIsNotNone(distill.work_write_refusal(w),
+                                 name)
+
+    def test_inward_symlink_accepted(self):
+        inner = self.work / "real-candidate"
+        inner.mkdir()
+        (self.work / "candidate").symlink_to(
+            inner, target_is_directory=True)
+        self.assertIsNone(distill.work_write_refusal(self.work))
+
+
+class TestOutRefusal(unittest.TestCase):
+    """BL-29 F-1, unit level: an --out resolving to the store
+    itself or anything inside it refuses; outside targets and
+    None pass; a symlink that lands in the store refuses by
+    where it lands."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-out-"))
+        self.store = self.td / "repo" / "store"
+        (self.store / "memories").mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_store_and_inside_refused(self):
+        for target in (self.store,
+                       self.store / "memories" / "mem_0.omni",
+                       self.store / "scratch-record.json",
+                       self.store / "sub" / ".." / "record.json"):
+            self.assertIsNotNone(
+                distill.out_refusal(target, self.store), target)
+
+    def test_outside_and_none_accepted(self):
+        self.assertIsNone(
+            distill.out_refusal(self.td / "record.json",
+                                self.store))
+        self.assertIsNone(distill.out_refusal(None, self.store))
+
+    def test_symlink_into_store_refused(self):
+        link = self.td / "link"
+        link.symlink_to(self.store / "memories",
+                        target_is_directory=True)
+        self.assertIsNotNone(
+            distill.out_refusal(link / "mem_0.omni", self.store))
+
+
+class TestBL29EndToEnd(unittest.TestCase):
+    """BL-29 F-1 + F-2 end-to-end, Grok's repro shapes against a
+    copied store: every attack refuses with exit 2 before any
+    write, the copy's whole tree byte-identical afterwards; and
+    a legitimately stamped work directory still re-enters."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-bl29-"))
+        self.copy = self.td / "store"
+        shutil.copytree(
+            STORE, self.copy,
+            ignore=shutil.ignore_patterns("__pycache__"))
+        self.before = tree_hashes(self.copy)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def run_distill(self, work, out):
+        return subprocess.run(
+            [sys.executable, str(self.copy / "distill.py"),
+             "--pair", "mem_0", "mem_1",
+             "--work", str(work), "--out", str(out)],
+            capture_output=True, text=True)
+
+    def assert_refused_and_untouched(self, r):
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refused", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(tree_hashes(self.copy), self.before)
+
+    def test_out_at_memory_file_refused(self):
+        # Grok's F-1 invocation: the record would replace the
+        # original mem_0 source.
+        out = self.copy / "memories" / "mem_0.omni"
+        r = self.run_distill(self.td / "work", out)
+        self.assert_refused_and_untouched(r)
+
+    def test_out_inside_store_nonmemory_refused(self):
+        out = self.copy / "scratch-record.json"
+        r = self.run_distill(self.td / "work", out)
+        self.assert_refused_and_untouched(r)
+        self.assertFalse(out.exists())
+
+    def test_forged_marker_symlinked_candidate_refused(self):
+        # Grok's F-2 invocation: a bare touched marker plus
+        # candidate/ symlinked at the live memories.
+        work = self.td / "attack"
+        work.mkdir()
+        (work / distill.WORK_MARKER).write_text("")
+        (work / "candidate").symlink_to(
+            self.copy / "memories", target_is_directory=True)
+        out = self.td / "record.json"
+        r = self.run_distill(work, out)
+        self.assert_refused_and_untouched(r)
+        self.assertFalse(out.exists())
+
+    def test_valid_stamp_symlinked_candidate_refused(self):
+        # The stamp is genuine; the symlink escape must still
+        # refuse, on the containment check alone.
+        work = self.td / "attack2"
+        work.mkdir()
+        distill.stamp_work_dir(work)
+        (work / "candidate").symlink_to(
+            self.copy / "memories", target_is_directory=True)
+        out = self.td / "record.json"
+        r = self.run_distill(work, out)
+        self.assert_refused_and_untouched(r)
+        self.assertIn("resolves outside", r.stderr)
+        self.assertFalse(out.exists())
+
+    def test_stamped_reentry_still_works(self):
+        work = self.td / "work"
+        out = self.td / "record.json"
+        for _ in range(2):
+            r = self.run_distill(work, out)
+            self.assertIn(r.returncode, (0, 1))
+            self.assertNotIn("Traceback", r.stderr)
+            rec = json.loads(out.read_text())
+            self.assertIn(rec["verdict"], (1, -1))
+        self.assertTrue(distill.valid_stamp(work))
+        self.assertEqual(tree_hashes(self.copy), self.before)
 
 
 if __name__ == "__main__":
