@@ -403,6 +403,39 @@ def confined_file(directory, filename):
     return p
 
 
+# F1 (BL-27, HIGH): the regression step rebuilds a candidate store
+# at work/"store", rmtree-ing whatever already sits there. If --work
+# names the live store, one of its ancestors, or a directory inside
+# it, that rmtree deletes the live store itself — reproduced in a
+# scratch copy (`--work <repo root>` wiped the copy's store/ and
+# then crashed in copytree, which had just lost its source). The
+# guard below refuses every such --work, and any pre-existing
+# non-empty directory distill did not create, before anything is
+# created, written, or deleted. A directory distill creates is
+# stamped with WORK_MARKER; only a stamped directory may be
+# re-entered while non-empty (consolidate.py's labelled replays).
+WORK_MARKER = ".distill-work-dir"
+
+
+def work_dir_refusal(work, store_dir=STORE_DIR):
+    """None if `work` is safe distill scratch, else the reason it
+    is refused. Pure check: reads directory state, writes nothing."""
+    work = Path(work).resolve()
+    store_dir = Path(store_dir).resolve()
+    if work == store_dir:
+        return "it is the live store itself"
+    if work in store_dir.parents:
+        return "it is an ancestor of the live store, so " \
+               "work/store would be the live store"
+    if store_dir in work.parents:
+        return "it is inside the live store"
+    if work.is_dir():
+        entries = list(work.iterdir())
+        if entries and not (work / WORK_MARKER).is_file():
+            return "it is a non-empty directory distill did not create"
+    return None
+
+
 # ---------------------------------------------------------------------------
 # The gate run
 # ---------------------------------------------------------------------------
@@ -440,13 +473,25 @@ def main():
               f"refused before any write", file=sys.stderr)
         return 2
 
-    omnic = Omnic()
+    # F1: refuse an unsafe --work before any directory is created
+    # or any byte is written (see work_dir_refusal). The rmtree in
+    # the regression step below only ever targets work/"store",
+    # whose safety this guard establishes.
     work = Path(args.work) if args.work else \
         Path(f"/tmp/distill-run-{os.getpid()}")
+    refusal = work_dir_refusal(work)
+    if refusal is not None:
+        print(f"distill: --work {str(work)!r} refused: {refusal}; "
+              f"refused before any write", file=sys.stderr)
+        return 2
+
+    omnic = Omnic()
     cand_dir = work / "candidate"
     bc_dir = work / "bc"
     cand_dir.mkdir(parents=True, exist_ok=True)
     bc_dir.mkdir(parents=True, exist_ok=True)
+    (work / WORK_MARKER).write_text(
+        "distill scratch directory; created by distill.py\n")
 
     record = {"gate": "phase3-distill-admission",
               "encoding": "stored token stream, comments stripped; "

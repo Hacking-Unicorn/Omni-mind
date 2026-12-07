@@ -22,6 +22,16 @@ construction. These tests pin:
       run still executes the gate with the store's memories/
       byte-identical afterwards (distill cannot touch an
       original — Caleb's never-replace rule at this layer).
+
+BL-27 F-1 (HIGH), pinned by the second half of this file: the
+regression step rmtree's work/"store" before rebuilding it, so
+`--work <repo root>` used to delete the live store itself and
+crash in copytree. distill now refuses — before any write — a
+--work that is the live store, an ancestor of it, a directory
+inside it, or a non-empty directory it did not create (its own
+scratch carries a marker and may be re-entered). The end-to-end
+tests run the BL-27 invocation against a copied store and hash
+the copy's whole tree before and after.
 """
 
 import hashlib
@@ -121,6 +131,112 @@ class TestDistillEndToEnd(unittest.TestCase):
         # The never-replace invariant at this layer: a full gate
         # run leaves every original byte-identical.
         self.assertEqual(mem_hashes(self.copy), self.before)
+
+
+def tree_hashes(root):
+    out = {}
+    for f in sorted(Path(root).rglob("*")):
+        if f.is_file():
+            out[str(f.relative_to(root))] = \
+                hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+class TestWorkDirRefusal(unittest.TestCase):
+    """The F1 guard's shapes, unit-level (BL-27)."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-f1-unit-"))
+        self.store = self.td / "repo" / "store"
+        self.store.mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def test_store_itself_refused(self):
+        self.assertIsNotNone(
+            distill.work_dir_refusal(self.store, self.store))
+
+    def test_ancestor_refused(self):
+        self.assertIsNotNone(
+            distill.work_dir_refusal(self.td / "repo", self.store))
+        self.assertIsNotNone(
+            distill.work_dir_refusal(self.td, self.store))
+
+    def test_inside_store_refused(self):
+        inner = self.store / "scratch"
+        inner.mkdir()
+        self.assertIsNotNone(
+            distill.work_dir_refusal(inner, self.store))
+
+    def test_foreign_nonempty_refused(self):
+        foreign = self.td / "foreign"
+        foreign.mkdir()
+        (foreign / "keep.txt").write_text("precious")
+        self.assertIsNotNone(
+            distill.work_dir_refusal(foreign, self.store))
+
+    def test_fresh_empty_and_stamped_accepted(self):
+        self.assertIsNone(
+            distill.work_dir_refusal(self.td / "fresh", self.store))
+        empty = self.td / "empty"
+        empty.mkdir()
+        self.assertIsNone(
+            distill.work_dir_refusal(empty, self.store))
+        stamped = self.td / "stamped"
+        (stamped / "candidate").mkdir(parents=True)
+        (stamped / distill.WORK_MARKER).write_text("x")
+        self.assertIsNone(
+            distill.work_dir_refusal(stamped, self.store))
+
+
+class TestWorkDirEndToEnd(unittest.TestCase):
+    """BL-27 F-1 end-to-end: the repo-root invocation and its
+    sibling shapes, run against a copied store (the real store is
+    never a target). Every refusal must land before any write,
+    with the copy's whole tree byte-identical afterwards."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="distill-f1-"))
+        self.copy = self.td / "store"
+        shutil.copytree(
+            STORE, self.copy,
+            ignore=shutil.ignore_patterns("__pycache__"))
+        self.before = tree_hashes(self.copy)
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def run_attack(self, work):
+        return subprocess.run(
+            [sys.executable, str(self.copy / "distill.py"),
+             "--pair", "mem_0", "mem_1",
+             "--work", str(work),
+             "--out", str(self.td / "record.json")],
+            capture_output=True, text=True)
+
+    def assert_refused_and_untouched(self, r):
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("refused", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertTrue(self.copy.is_dir())
+        self.assertEqual(tree_hashes(self.copy), self.before)
+
+    def test_repo_root_work_refused_store_byte_identical(self):
+        # The BL-27 invocation itself: --work is the store's
+        # parent, so work/store was the store.
+        self.assert_refused_and_untouched(self.run_attack(self.td))
+
+    def test_store_itself_work_refused(self):
+        self.assert_refused_and_untouched(self.run_attack(self.copy))
+
+    def test_foreign_nonempty_work_refused(self):
+        foreign = self.td / "foreign"
+        foreign.mkdir()
+        (foreign / "keep.txt").write_text("precious")
+        self.assert_refused_and_untouched(self.run_attack(foreign))
+        self.assertEqual((foreign / "keep.txt").read_text(),
+                         "precious")
 
 
 if __name__ == "__main__":
