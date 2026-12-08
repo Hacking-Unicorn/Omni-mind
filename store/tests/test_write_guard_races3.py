@@ -248,13 +248,20 @@ class TestR3F1CompileDescriptor(CopyStoreCase):
             work = root / "work"
             work.mkdir(exist_ok=True)
             errors = []
-            for i in range(12):
+            # Compile until the watcher has demonstrably
+            # landed at least one swap (the leg's premise —
+            # a run in which the attack never landed proves
+            # nothing), at least twelve compiles, at most
+            # sixty.
+            i = 0
+            while i < 60 and (i < 12 or not swaps):
                 try:
                     r = omnic.compile(src, work / f"o{i}.bc")
                     if r["exit"] != 0:
                         errors.append(f"exit {r['exit']}")
                 except Exception as e:
                     errors.append(f"{type(e).__name__}: {e}")
+                i += 1
             stop.set()
             t.join(timeout=5)
             after = hashlib.sha256(
@@ -267,6 +274,10 @@ class TestR3F1CompileDescriptor(CopyStoreCase):
         rep = json.loads(p.stdout.strip().splitlines()[-1])
         self.assertEqual(rep["errors"], [],
                          f"compiles disturbed: {rep['errors']}")
+        self.assertGreater(
+            rep["swaps"], 0,
+            "premise failure: the watcher never landed a "
+            "swap, so this leg did not exercise the attack")
         self.assertTrue(rep["mem0_intact"],
                         "the watcher reached a live memory "
                         "through the compile output path")
@@ -779,6 +790,55 @@ class TestR3F5DagTrackedOut(CopyStoreCase):
                          f"rc={p.returncode}\n{p.stdout}\n"
                          f"{p.stderr}")
         self.assertIn("refused", p.stderr)
+        self.assertEqual(sha256_file(prog), before)
+        self.assert_store_untouched()
+
+    def test_anchor_refuses_a_flipped_tracked_parent(self):
+        """The cold judge's F-5 boundary: out_refusal judges
+        a tracked target by resolved path — one resolution
+        deep. If a parent symlink flips AFTER that judgment
+        (the state this leg constructs directly), the anchor
+        is the second belt: anchor_out_dir must refuse, by
+        descriptor identity, a parent directory that IS a
+        DAG-tracked artifact's parent outside the store.
+        Control: an ordinary scratch parent anchors fine."""
+        prog = self.root / "programs" / "mlp7.omni"
+        before = sha256_file(prog)
+        p = self.run_driver('''
+            import json, os, sys
+            from pathlib import Path
+            root = Path(os.environ["R3_ROOT"])
+            store = root / "store"
+            sys.path.insert(0, str(store))
+            import distill
+            link = root / "link"
+            link.symlink_to(root / "programs",
+                            target_is_directory=True)
+            premise = (link.resolve()
+                       == (root / "programs").resolve())
+            refused = False
+            try:
+                fd = distill.anchor_out_dir(
+                    link / "mlp7.omni", store_dir=store)
+                os.close(fd)
+            except distill.AnchorRefused:
+                refused = True
+            (root / "work").mkdir(exist_ok=True)
+            ok_fd = distill.anchor_out_dir(
+                root / "work" / "fine.json", store_dir=store)
+            os.close(ok_fd)
+            print(json.dumps({"premise": premise,
+                              "refused": refused,
+                              "control_anchored": True}))
+        ''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rep = json.loads(p.stdout.strip().splitlines()[-1])
+        self.assertTrue(rep["premise"],
+                        "the flip did not land — leg is "
+                        "vacuous")
+        self.assertTrue(rep["refused"],
+                        "the anchor accepted a flipped "
+                        "tracked-artifact parent directory")
         self.assertEqual(sha256_file(prog), before)
         self.assert_store_untouched()
 

@@ -870,6 +870,61 @@ def anchor_out_dir(out, store_dir=STORE_DIR, allow_files=()):
     here."""
     fd = anchor_dir(Path(out).parent)
     st = os.fstat(fd)
+    ident = (st.st_dev, st.st_ino)
+    # BL-34 F-5, second belt (race-rung-3 cold judge): the
+    # store check below covers directories INSIDE the store,
+    # but F-5 widened the protection model to DAG-tracked
+    # artifacts wherever they live — and out_refusal judges
+    # those by resolved PATH, one resolution deep. A parent
+    # symlink flipped between out_refusal and this anchor
+    # could land the anchor on a tracked artifact's parent
+    # directory (programs/, mode63/, mind/) that no store
+    # identity names, and the basename write through this fd
+    # would replace the tracked file. So the anchored
+    # descriptor is ALSO refused when it IS a tracked
+    # artifact's parent directory — judged by identity, at
+    # anchor time, on the descriptor itself. The exemption
+    # mirrors the store one and is narrower: the caller's
+    # allow-listed file must BE the tracked artifact in
+    # this directory under this name. (Tracked parents
+    # inside the store itself are left to the store check
+    # below — records/ is one, and its sanctioned-record
+    # exemption lives there.)
+    tracked = dag_tracked_paths(store_dir)
+    tracked_parent_ids = set()
+    for t in tracked:
+        try:
+            pst = os.stat(t.parent)
+        except OSError:
+            continue
+        tracked_parent_ids.add((pst.st_dev, pst.st_ino))
+    # Directories inside the store are governed by the
+    # store check below (whose exemption sanctions the
+    # caller's own record in records/ — itself a tracked
+    # parent); this belt is only for tracked parents the
+    # store check cannot see.
+    if ident in tracked_parent_ids \
+            and ident not in store_dir_identities(store_dir):
+        exempt = False
+        for a in allow_files:
+            a = Path(a)
+            try:
+                pst = os.stat(a.parent)
+            except OSError:
+                continue
+            if (pst.st_dev, pst.st_ino) == ident \
+                    and a.name == Path(out).name \
+                    and a.resolve() in tracked:
+                exempt = True
+                break
+        if not exempt:
+            os.close(fd)
+            raise AnchorRefused(
+                "the --out parent directory anchored onto "
+                "the parent directory of a DAG-tracked "
+                "artifact outside the store; a parent "
+                "symlink may have been flipped after the "
+                "refusal check (BL-34 F-5)")
     if (st.st_dev, st.st_ino) in store_dir_identities(store_dir):
         ident = (st.st_dev, st.st_ino)
         exempt = False
