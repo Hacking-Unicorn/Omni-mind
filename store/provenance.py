@@ -16,12 +16,22 @@ source string embedded in a JSON record field. `verify` recomputes
 each hash from its location and fails loudly on any mismatch, on a
 parent that names no node, or on a cycle. Stdlib only, following the
 repo's host-side pattern (distill.py, run_store.sh).
+
+`verify` also checks never-forget marker consistency (BL-30 N-4,
+store/importance.py): a memory node's `important` marker lives
+outside the content its hash covers, so the hash pass alone cannot
+see a hand-edited marker. A marker must be well-formed AND backed
+by the record that created it — the importance-marking node's
+record, or the formation record that is the memory's parent — and
+a backing record whose memory carries no marker (or a different
+one) is a stripped or forged marker: reported, exit nonzero.
 """
 
 import hashlib
 import json
 import subprocess
 import sys
+from datetime import date as _date
 from pathlib import Path
 
 STORE_DIR = Path(__file__).resolve().parent
@@ -58,6 +68,102 @@ def artifact_bytes(node):
             cur = cur[part]
         return cur.encode()
     raise ValueError(f"node {node['id']!r}: unknown artifact location")
+
+
+def _marker_shape_defect(marker):
+    """None if the marker is well-formed, else a message. The
+    marker contract is store/importance.py's; the rules are
+    restated here so this verifier stays standalone (its tests
+    copy this file alone)."""
+    if not isinstance(marker, dict):
+        return "marker is not an object"
+    if marker.get("marked_by") not in ("formation-gate",
+                                       "explicit"):
+        return f"marked_by {marker.get('marked_by')!r} is not " \
+               f"a marking path"
+    try:
+        _date.fromisoformat(marker.get("date"))
+    except (TypeError, ValueError):
+        return f"date {marker.get('date')!r} is not an ISO " \
+               f"calendar date"
+    if not isinstance(marker.get("basis"), dict):
+        return "basis is missing or not an object"
+    return None
+
+
+def marker_defects(nodes):
+    """Never-forget marker consistency (BL-30 N-4): a list of
+    (memory id, message), one per inconsistency between a
+    memory node's `important` marker and the records that are
+    supposed to back it.
+
+    A marker is created exactly two ways, and each leaves a
+    record: at formation, the formation record (a parent of the
+    memory node) carries the same marker under "important"; by
+    post-hoc marking, an importance-marking node names the
+    memory and its record carries the marker plus the memory's
+    content hash. So: a marker with no matching backing record
+    is forged or mismatched; a backing record whose memory
+    carries no marker (or a different one) means the marker was
+    stripped or altered by hand. The marker itself is not
+    covered by the node's content hash, which is why this pass
+    exists at all."""
+    defects = []
+    marking = {}
+    for node in nodes.values():
+        if node.get("kind") == "importance-marking":
+            marking[node.get("memory")] = node
+    for node in nodes.values():
+        if node.get("kind") != "memory":
+            continue
+        mem = node["id"]
+        marker = node.get("important")
+        formation_markers = []
+        for pid in node["parents"]:
+            parent = nodes.get(pid)
+            if parent is None \
+                    or parent.get("kind") != "formation-record":
+                continue
+            try:
+                rec = json.loads(artifact_bytes(parent).decode())
+            except Exception:
+                continue
+            if isinstance(rec.get("important"), dict):
+                formation_markers.append(rec["important"])
+        if marker is None:
+            if mem in marking:
+                defects.append(
+                    (mem, "importance marker stripped: an "
+                          "importance-marking record protects "
+                          "this memory but its node carries no "
+                          "marker"))
+            if formation_markers:
+                defects.append(
+                    (mem, "importance marker stripped: its "
+                          "formation record carries a marker its "
+                          "node lacks"))
+            continue
+        defect = _marker_shape_defect(marker)
+        if defect is not None:
+            defects.append(
+                (mem, f"malformed importance marker: {defect}"))
+            continue
+        backed = any(fm == marker for fm in formation_markers)
+        mnode = marking.get(mem)
+        if not backed and mnode is not None:
+            try:
+                rec = json.loads(artifact_bytes(mnode).decode())
+                backed = rec.get("memory") == mem \
+                    and rec.get("marker") == marker \
+                    and rec.get("memory_sha256") == node["sha256"]
+            except Exception:
+                backed = False
+        if not backed:
+            defects.append(
+                (mem, "importance marker is not backed by its "
+                      "marking/formation record (forged or "
+                      "mismatched)"))
+    return defects
 
 
 def sha256(b):
@@ -186,6 +292,9 @@ def cmd_verify():
     defect = graph_defect(nodes)
     if defect is not None:
         print(f"FAIL graph: {defect}")
+        bad += 1
+    for mem, msg in marker_defects(nodes):
+        print(f"FAIL {mem}: {msg}")
         bad += 1
     if bad:
         print(f"provenance verify: {bad} failure(s)")

@@ -48,7 +48,10 @@ operationalized against the store's own family model:
   as a single impulse on the `surprise` signal of a fresh layer;
   formation proceeds iff the surprise PROJECTION is trit +1 (delta
   beyond the outer threshold, 0.1875 over the 0.125 baseline — in
-  score terms, any score above ~0.2143). Below +1 the candidate is
+  score terms, any score above exactly 192/875 ≈ 0.219429; BL-31
+  L1 corrected an earlier ~0.2143 figure here, which was 3/14 and
+  ignored drift — Red's exact derivation, confirmed by float
+  bisection with zero divergences over all p/q, q ≤ 5000). Below +1 the candidate is
   logged as predicted / no-form, with full provenance, and nothing
   is written.
 
@@ -108,6 +111,7 @@ RECORDS_DIR = STORE_DIR / "records"
 ADOPT_RECORD = "distill-run-2026-12-03-grown.json"
 GATE_DATE = "2026-12-03"
 GATE_RUN_ID = "surprise-gate-2026-12-03"
+GATE_RECORD_FILE = "surprise-gate-run-2026-12-03.json"
 
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
@@ -1033,7 +1037,7 @@ def regression():
 # The official gate run.
 # ---------------------------------------------------------------------------
 
-def gate_run(out_path, register=False):
+def gate_run(out_path, register=False, out_fd=None):
     ev = gate_sequence()
     reg = regression()
     record = {"format": "omni-mind-surprise-gate-run/1",
@@ -1073,7 +1077,16 @@ def gate_run(out_path, register=False):
                               ev["leg5_provenance"]["pass"]])
         else "GATE FAILED — increment REJECTED")
     out_path = Path(out_path)
-    out_path.write_text(json.dumps(record, indent=1) + "\n")
+    # The run record lands on a fresh inode (write-guard judge
+    # F1), relative to the --out parent descriptor main
+    # anchored before the run when one was passed (BL-31 H1:
+    # a hardlink planted at the target mid-run — Grok's proven
+    # shape against this very write — is unlinked, never
+    # written through; a parent swap cannot redirect the
+    # write either).
+    distill.fresh_write_text(out_path,
+                             json.dumps(record, indent=1) + "\n",
+                             dir_fd=out_fd)
     print(f"surprise gate run: {record['verdict']} -> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
         dag_path = STORE_DIR / "provenance.json"
@@ -1137,17 +1150,28 @@ def main(argv=None):
         # BL-30 N-3: refuse an --out that would overwrite store
         # content — by location or by inode identity — before
         # the gate runs (the record is written last; the shared
-        # check is distill.out_refusal, records/ allowed as the
-        # record home).
+        # check is distill.out_refusal, this tool's own gate
+        # record file allowed by exact path — BL-31 M1).
+        # Boundary (write-guard judge F2): this guard protects
+        # the designated --out target; an actor who can already
+        # write inside the store itself is outside the model.
         refusal = distill.out_refusal(
             args.out, store_dir=STORE_DIR,
-            allow_inside=(RECORDS_DIR,))
+            allow_files=(RECORDS_DIR / GATE_RECORD_FILE,))
         if refusal is not None:
             print(f"surprise: --out {args.out!r} refused: "
                   f"{refusal}; refused before any write",
                   file=sys.stderr)
             return 2
-        return gate_run(Path(args.out), register=args.register)
+        try:
+            out_fd = distill.anchor_dir(Path(args.out).parent)
+        except OSError as e:
+            print(f"surprise: --out {args.out!r} refused: its "
+                  f"parent directory cannot be anchored ({e}); "
+                  f"refused before any write", file=sys.stderr)
+            return 2
+        return gate_run(Path(args.out), register=args.register,
+                        out_fd=out_fd)
     if args.cmd == "regression":
         reg = regression()
         print(json.dumps({k: reg[k] for k in

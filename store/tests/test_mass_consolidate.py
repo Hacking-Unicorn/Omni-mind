@@ -233,5 +233,71 @@ class TestRegistrationCopiedDag(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TestNeverForgetCoverage(unittest.TestCase):
+    """BL-30 N-2, the mass half: the corpus is the subtree
+    run's (its scan includes store/memories), so a stored
+    memory can be a member under any of the three orders. A
+    member that is a marked memory is dropped from all three
+    and the exemption is recorded; unmarked, it is scheduled
+    exactly as before. The member is injected by cloning a
+    real artifact's scan entry onto a memory path — the live
+    corpus carries no memory members today."""
+
+    FAKE = "store/memories/mem_1.omni"
+    DONOR = "programs/mlp.omni"
+
+    def run_with(self, store_dir):
+        fake = sc.scan_corpus()
+        art = dict(fake["artifacts"][self.DONOR])
+        art["path"] = self.FAKE
+        fake["artifacts"][self.FAKE] = art
+        fake["corpus"] = sorted(fake["corpus"] + [self.FAKE])
+        sub = fake["subtrees"]["neuron"]
+        sub["carriers"] = sorted(sub["carriers"] + [self.FAKE])
+        for key in ("block_tokens_by_carrier",
+                    "step_budget_by_carrier"):
+            sub[key][self.FAKE] = sub[key][self.DONOR]
+        saved = (sc.scan_corpus, sc.STORE_DIR, mc.STORE_DIR)
+        sc.scan_corpus = lambda *a, **k: fake
+        sc.STORE_DIR = store_dir
+        mc.STORE_DIR = store_dir
+        try:
+            work = Path(tempfile.mkdtemp(prefix="mass-nf-"))
+            return mc.run_pipeline(work)
+        finally:
+            sc.scan_corpus, sc.STORE_DIR, mc.STORE_DIR = saved
+
+    def test_marked_member_is_exempt_from_all_orders(self):
+        import importance
+        import surprise
+        root = Path(tempfile.mkdtemp(prefix="mass-nf-mark-",
+                                     dir=REPO))
+        try:
+            copy = surprise.copy_store(root)
+            _rec, rc = importance.mark_memory(
+                copy, "mem_1", today="2026-12-03")
+            self.assertEqual(rc, 0)
+            pipe = self.run_with(copy)
+            self.assertEqual(pipe["never_forget_exempt"],
+                             [self.FAKE])
+            for label in ("mass", "scheduled", "control"):
+                self.assertNotIn(self.FAKE,
+                                 pipe["orders"][label])
+                for step in pipe["trajectories"][label]:
+                    self.assertNotIn(self.FAKE, step["prefix"])
+            # Measurement is not selection.
+            self.assertIn(
+                self.FAKE,
+                [r["member"] for r in pipe["savings"]])
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_unmarked_member_is_scheduled(self):
+        pipe = self.run_with(mc.STORE_DIR)
+        self.assertNotIn("never_forget_exempt", pipe)
+        for label in ("mass", "scheduled", "control"):
+            self.assertIn(self.FAKE, pipe["orders"][label])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

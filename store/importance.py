@@ -44,19 +44,74 @@ This module is the marker and its enforcement seam:
       on the memory, the field set on the memory node in the same
       DAG write, the DAG verified, rollback on any failure.
 
-  ENFORCEMENT lives at the only replacement path the store has:
-  distill.py refuses a run whose pair names an important memory
-  (the pair defines the abstraction; there is no run without it)
-  and excludes an important instance from the rewrite set,
-  recording the exclusion in the gate record. consolidate.py's
-  scheduler keeps important memories out of both replay orders.
-  No other forgetting-adjacent path over memories exists in the
-  codebase as of this writing: nothing deletes a memory file
-  (every unlink/rmtree in store/ targets scratch, rollback, or a
-  derived index), and affect.py's decay acts on signal state, not
-  on memories. The guard is stated here so a future path knows
-  its obligation: check is_important() before selecting a memory
-  for forgetting, decay, or replacement, and skip it.
+  ENFORCEMENT lives at every replacement path the store has —
+  the paths that can select an existing memory and rewrite it
+  as (or into) an abstraction. As of this writing they are
+  exactly four, and each one enforces:
+
+    - distill.py refuses a run whose pair names an important
+      memory (the pair defines the abstraction; there is no run
+      without it) and excludes an important instance from the
+      rewrite set, recording the exclusion in the gate record.
+    - consolidate.py's scheduler keeps important memories out
+      of both replay orders, recording the exemption.
+    - subtree_consolidate.py and mass_consolidate.py build
+      replay orders over a corpus that includes store/memories;
+      they drop marked memories from every order and record
+      the exemption in their run records (BL-30 N-2: these two
+      were marker-blind until this rung — the earlier claim
+      that distill + consolidate were the only replacement
+      paths was wrong, and this paragraph is its correction).
+
+  The enumeration is kept honest mechanically, not by this
+  prose: tests/test_never_forget.py's replacement-path
+  enumeration scans every store module for the
+  memory-enumeration idioms in use in this codebase (its
+  SIGNALS set) and asserts each module matching one either
+  imports this module or carries a reasoned exemption in
+  the test. The pin is exactly as wide as that signal
+  set — it grew a path-glob signal when a cold judge found
+  curriculum.py enumerating memories in an idiom the set
+  did not cover (2026-12-07) — and a future driver in a
+  still-new idiom must extend the set as part of landing. Nothing else in the codebase selects a memory for
+  forgetting, decay, or replacement: nothing deletes a memory
+  file (every unlink/rmtree in store/ targets scratch,
+  rollback, or a derived index), and affect.py's decay acts on
+  signal state, not on memories. A future path that selects
+  memories inherits the obligation: check importance before
+  selecting, and skip the marked.
+
+  ENFORCEMENT FAILS CLOSED (BL-30 N-4): the enforcement call
+  sites use the strict readers (important_ids_strict,
+  is_important_strict, exempt_members), which raise
+  ImportanceUndetermined when the DAG cannot be loaded — a
+  corrupt or missing provenance.json is never read as "nothing
+  is marked". The tolerant readers (is_important,
+  important_ids) remain for read-only paths (the CLI, the
+  ancestry view), where an unreadable marker state asserting
+  nothing is the honest display; enforcement never uses them.
+
+  PROTECTION IS KEYED BY RECORD, NOT CONTENT (N-6, ratified by
+  Caleb 2026-12-07): the marker lives on one memory's
+  provenance node, under its id. A byte-for-byte copy of a
+  marked memory's content under a new id is a NEW memory —
+  unmarked, trit 0 — and the original's protection does not
+  transfer to it. The original remains protected under its own
+  record; the copy earns (or is given) its own marker on its
+  own merits, or it is ordinary, replaceable knowledge.
+
+  THREAT-MODEL BOUNDARY, stated once here and at each guard:
+  the guards in this codebase protect DESIGNATED targets —
+  distill's work directories and --out paths, the consolidate
+  drivers' orders, confined writes. An actor who can already
+  write inside the store itself (editing memories,
+  provenance.json, or these modules directly) is outside the
+  model: no guard here claims to survive its own store being
+  rewritten underneath it. What the marker system does claim
+  is narrower and checkable: no tool in the codebase, run as
+  designed, will select a marked memory for replacement — and
+  provenance verify detects a marker that was stripped,
+  forged, or mismatched by hand (BL-30 N-4).
 
 Usage:
   python3 importance.py list                 # marked memories
@@ -111,6 +166,32 @@ def load_dag(store_dir):
     return json.loads(dag_file(store_dir).read_text())
 
 
+class ImportanceUndetermined(Exception):
+    """The store's marker state could not be determined — the
+    DAG is missing, unreadable, or not the expected shape.
+    Enforcement raises this rather than guess: an undetermined
+    marker state must never be read as 'nothing is marked'
+    (BL-30 N-4, fail closed)."""
+
+
+def load_dag_strict(store_dir):
+    """load_dag for enforcement: any failure to load or parse
+    the DAG — or a DAG without an artifacts list — raises
+    ImportanceUndetermined with the reason."""
+    try:
+        dag = load_dag(store_dir)
+    except Exception as e:
+        raise ImportanceUndetermined(
+            f"cannot load the provenance DAG at "
+            f"{dag_file(store_dir)}: {e}") from e
+    if not isinstance(dag, dict) \
+            or not isinstance(dag.get("artifacts"), list):
+        raise ImportanceUndetermined(
+            f"the provenance DAG at {dag_file(store_dir)} has "
+            f"no artifacts list; marker state undetermined")
+    return dag
+
+
 def memory_node(dag, mem_id):
     """The DAG node for a stored memory, or None."""
     for a in dag["artifacts"]:
@@ -129,10 +210,13 @@ def marker_of(node):
 
 def is_important(store_dir, mem_id):
     """True iff mem_id's provenance node carries the marker.
-    A store with no provenance.json, or a memory with no node,
-    is unmarked (0), never an error: the guard that calls this
-    must fail toward keeping memories, and an unreadable marker
-    state asserts nothing."""
+    Tolerant reader for READ-ONLY paths (the CLI, displays):
+    a store with no provenance.json, or a memory with no node,
+    is unmarked (0), never an error — an unreadable marker
+    state asserts nothing, and a display may say so. Enforcement
+    never calls this: it uses is_important_strict, which
+    refuses to proceed when the state is undetermined
+    (BL-30 N-4)."""
     try:
         dag = load_dag(store_dir)
     except Exception:
@@ -141,7 +225,8 @@ def is_important(store_dir, mem_id):
 
 
 def important_ids(store_dir):
-    """All marked memory ids in the store at store_dir, sorted."""
+    """All marked memory ids in the store at store_dir, sorted.
+    Tolerant (read-only paths): an unloadable DAG yields []."""
     try:
         dag = load_dag(store_dir)
     except Exception:
@@ -149,6 +234,76 @@ def important_ids(store_dir):
     return sorted(a["id"] for a in dag["artifacts"]
                   if a.get("kind") == "memory"
                   and marker_of(a) is not None)
+
+
+def is_important_strict(store_dir, mem_id):
+    """is_important for enforcement: raises
+    ImportanceUndetermined when the marker state cannot be
+    determined. A memory with no node in a loadable DAG is
+    unmarked (the DAG is the record of record); a DAG that
+    cannot be loaded at all is never 'unmarked'."""
+    dag = load_dag_strict(store_dir)
+    return marker_of(memory_node(dag, mem_id)) is not None
+
+
+def important_ids_strict(store_dir):
+    """important_ids for enforcement: raises
+    ImportanceUndetermined when the marker state cannot be
+    determined (BL-30 N-4)."""
+    dag = load_dag_strict(store_dir)
+    return sorted(a["id"] for a in dag["artifacts"]
+                  if a.get("kind") == "memory"
+                  and marker_of(a) is not None)
+
+
+def member_memory_id(member):
+    """The memory id a corpus member path names, or None if the
+    member is not a stored memory. Corpus members are repo-
+    relative paths (subtree_consolidate's scan); a stored memory
+    is any member whose parent directory is a memories/ dir and
+    whose stem is the memory's id (store/memories/mem_1.omni ->
+    mem_1)."""
+    p = Path(member)
+    if p.parent.name == "memories" and p.suffix == ".omni":
+        return p.stem
+    return None
+
+
+def exempt_members(store_dir, members):
+    """The subset of `members` (corpus member paths, in the
+    order given) that are never-forget-marked memories — the
+    members an enforcement point must drop from any replacement
+    order it builds. Strict: raises ImportanceUndetermined when
+    the marker state cannot be determined (BL-30 N-2 + N-4;
+    shared by subtree_consolidate and mass_consolidate so the
+    two drivers cannot drift apart on what 'marked' means)."""
+    marked = set(important_ids_strict(store_dir))
+    return [m for m in members
+            if member_memory_id(m) in marked]
+
+
+def marker_shape_defect(marker):
+    """None if `marker` is a well-formed never-forget marker,
+    else a message naming the defect. The shape is this
+    module's contract: a dict with marked_by one of the two
+    marking paths, an ISO calendar date, and a basis dict.
+    provenance.py's verify uses the same rules (restated there
+    so the verifier stays standalone) to detect hand-edited
+    markers (BL-30 N-4)."""
+    if not isinstance(marker, dict):
+        return "marker is not an object"
+    if marker.get("marked_by") not in ("formation-gate",
+                                       "explicit"):
+        return f"marked_by {marker.get('marked_by')!r} is not " \
+               f"a marking path"
+    try:
+        _date.fromisoformat(marker.get("date"))
+    except (TypeError, ValueError):
+        return f"date {marker.get('date')!r} is not an ISO " \
+               f"calendar date"
+    if not isinstance(marker.get("basis"), dict):
+        return "basis is missing or not an object"
+    return None
 
 
 def gate_marker(decision, today):

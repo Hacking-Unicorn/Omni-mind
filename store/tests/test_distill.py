@@ -484,9 +484,10 @@ class TestOutRefusalIdentity(unittest.TestCase):
     """BL-30 N-1, unit level: the identity clause of
     out_refusal. An existing target that IS a store file under
     a different name (a hardlink alias) refuses wherever it
-    sits; a store file at its own path inside a caller's
-    allowed record home passes; hardlinks to non-store files
-    are not the store's business."""
+    sits; a store file at its own path passes only when the
+    caller named that exact file in allow_files (BL-31 M1 —
+    the allowance is one file, never a directory); hardlinks
+    to non-store files are not the store's business."""
 
     def setUp(self):
         self.td = Path(tempfile.mkdtemp(prefix="distill-ident-"))
@@ -512,29 +513,44 @@ class TestOutRefusalIdentity(unittest.TestCase):
         os.link(other, alias)
         self.assertIsNone(distill.out_refusal(alias, self.store))
 
-    def test_records_home_allowed_including_own_file(self):
+    def test_own_record_file_allowed_by_exact_path(self):
         records = self.store / "records"
-        self.assertIsNone(distill.out_refusal(
-            records / "rec.json", self.store,
-            allow_inside=(records,)))
         own = records / "rec.json"
+        # A not-yet-existing own record file is allowed...
+        self.assertIsNone(distill.out_refusal(
+            own, self.store, allow_files=(own,)))
+        # ...and so is the same file once it exists (it is a
+        # store file at its own path, not an alias).
         own.write_text("{}")
         self.assertIsNone(distill.out_refusal(
-            own, self.store, allow_inside=(records,)))
+            own, self.store, allow_files=(own,)))
+
+    def test_other_record_file_refused_despite_allowance(self):
+        # BL-31 M1: naming one record file in the allowance
+        # opens no other — a sibling record in the same
+        # directory is refused, existing or not.
+        records = self.store / "records"
+        own = records / "rec.json"
+        other = records / "importance-marking-mem_0.json"
+        self.assertIsNotNone(distill.out_refusal(
+            other, self.store, allow_files=(own,)))
+        other.write_text("{}")
+        self.assertIsNotNone(distill.out_refusal(
+            other, self.store, allow_files=(own,)))
 
     def test_hardlink_inside_records_to_memory_refused(self):
         alias = self.store / "records" / "alias.json"
         os.link(self.mem, alias)
         self.assertIsNotNone(distill.out_refusal(
             alias, self.store,
-            allow_inside=(self.store / "records",)))
+            allow_files=(self.store / "records" / "rec.json",)))
 
-    def test_memory_path_refused_despite_allow_inside(self):
+    def test_memory_path_refused_despite_allowance(self):
         self.assertIsNotNone(distill.out_refusal(
             self.mem, self.store,
-            allow_inside=(self.store / "records",)))
+            allow_files=(self.store / "records" / "rec.json",)))
 
-    def test_no_allow_inside_still_refuses_records(self):
+    def test_no_allowance_still_refuses_records(self):
         self.assertIsNotNone(distill.out_refusal(
             self.store / "records" / "rec.json", self.store))
 

@@ -555,7 +555,7 @@ def git_diff_names():
     return sorted(x for x in r.stdout.splitlines() if x)
 
 
-def gate_run(out_path, register=False):
+def gate_run(out_path, register=False, out_fd=None):
     scan = sc.scan_corpus()
 
     # Leg a — derivation determinism: build twice; delete the
@@ -744,7 +744,14 @@ def gate_run(out_path, register=False):
         "GATE FAILED — increment REJECTED on " + ", ".join(
             f"leg {c}" for c, p in zip("abcdef", legs) if not p)
     out_path = Path(out_path)
-    out_path.write_text(serialize(record))
+    # The run record lands on a fresh inode (write-guard judge
+    # F1), relative to the --out parent descriptor main
+    # anchored before the run when one was passed (BL-31 H1:
+    # a hardlink planted at the target mid-run is unlinked,
+    # never written through; a parent swap cannot redirect
+    # the write either).
+    distill.fresh_write_text(out_path, serialize(record),
+                             dir_fd=out_fd)
     print(f"filing gate run: {record['verdict']} -> {out_path}")
     if register and record["verdict"] == "GATE PASSED":
         added = register_run_record(out_path)
@@ -782,36 +789,62 @@ def main(argv=None):
                          indent=1))
         return 0
     if args.cmd == "build-index":
+        out_fd = None
         if args.out:
+            # BL-31 M1: the allowance is this subcommand's own
+            # index file by exact path, not the records/ dir.
             refusal = distill.out_refusal(
                 args.out, store_dir=STORE_DIR,
-                allow_inside=(RECORDS_DIR,))
+                allow_files=(INDEX_FILE,))
             if refusal is not None:
                 print(f"filing: --out {args.out!r} refused: "
                       f"{refusal}; refused before any write",
                       file=sys.stderr)
+                return 2
+            try:
+                out_fd = distill.anchor_dir(
+                    Path(args.out).parent)
+            except OSError as e:
+                print(f"filing: --out {args.out!r} refused: "
+                      f"its parent directory cannot be "
+                      f"anchored ({e}); refused before any "
+                      f"write", file=sys.stderr)
                 return 2
         scan = sc.scan_corpus()
         data = derive_index(scan)
         out = Path(args.out) if args.out else INDEX_FILE
-        out.write_bytes(data)
+        # Fresh inode, anchored when --out was given (BL-31
+        # H1): a late plant at the target is never written
+        # through.
+        distill.fresh_write_bytes(out, data, dir_fd=out_fd)
         print(f"filing: index derived ({len(data)} bytes, "
               f"sha256 {sha256(data)[:16]}…) -> {out}")
         return 0
     if args.cmd == "membership":
+        out_fd = None
         if args.out:
             refusal = distill.out_refusal(
                 args.out, store_dir=STORE_DIR,
-                allow_inside=(RECORDS_DIR,))
+                allow_files=(MEMBERSHIP_FILE,))
             if refusal is not None:
                 print(f"filing: --out {args.out!r} refused: "
                       f"{refusal}; refused before any write",
                       file=sys.stderr)
                 return 2
+            try:
+                out_fd = distill.anchor_dir(
+                    Path(args.out).parent)
+            except OSError as e:
+                print(f"filing: --out {args.out!r} refused: "
+                      f"its parent directory cannot be "
+                      f"anchored ({e}); refused before any "
+                      f"write", file=sys.stderr)
+                return 2
         scan = sc.scan_corpus()
         memb = membership(scan)
         out = Path(args.out) if args.out else MEMBERSHIP_FILE
-        out.write_text(serialize(memb))
+        distill.fresh_write_text(out, serialize(memb),
+                                 dir_fd=out_fd)
         print(f"filing: membership written -> {out}")
         return 0
     if args.cmd == "query-hash":
@@ -840,18 +873,29 @@ def main(argv=None):
         # whole gate has run — an unguarded --out here overwrote
         # a marked memory with the record (the BL-29 F-1 class in
         # a sibling tool). The shared refusal (distill.out_
-        # refusal: store containment + inode identity, records/
-        # allowed as this tool's record home) runs before the
-        # gate, not after it.
+        # refusal: store containment + inode identity, this
+        # tool's own run record file allowed by exact path —
+        # BL-31 M1) runs before the gate, not after it.
+        # Boundary (write-guard judge F2): this guard protects
+        # the designated --out target; an actor who can already
+        # write inside the store itself is outside the model.
         refusal = distill.out_refusal(
             args.out, store_dir=STORE_DIR,
-            allow_inside=(RECORDS_DIR,))
+            allow_files=(RECORDS_DIR / f"{RUN_ID}.json",))
         if refusal is not None:
             print(f"filing: --out {args.out!r} refused: "
                   f"{refusal}; refused before any write",
                   file=sys.stderr)
             return 2
-        return gate_run(Path(args.out), register=args.register)
+        try:
+            out_fd = distill.anchor_dir(Path(args.out).parent)
+        except OSError as e:
+            print(f"filing: --out {args.out!r} refused: its "
+                  f"parent directory cannot be anchored ({e}); "
+                  f"refused before any write", file=sys.stderr)
+            return 2
+        return gate_run(Path(args.out), register=args.register,
+                        out_fd=out_fd)
     return 2
 
 

@@ -68,6 +68,7 @@ import json
 import math
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -378,14 +379,66 @@ class Omnic:
         self.bin = os.environ.get("OMNIC", DEFAULT_OMNIC)
         self.dir = os.environ.get("OMNI_DIR", DEFAULT_OMNI_DIR)
 
-    def compile(self, src, out_bc):
-        # BL-30 N-1: omnic writes the bytecode in place, so the
-        # target must be a fresh inode this run creates — a
-        # planted hardlink at the target path is unlinked (the
-        # entry only), never written through.
-        prepare_fresh_target(out_bc)
-        r = subprocess.run([self.bin, "compile", str(src), str(out_bc)],
-                           cwd=self.dir, capture_output=True, text=True)
+    def compile(self, src, out_bc, dir_fd=None):
+        # BL-31 H4: prepare-then-compile was a race — the fresh
+        # target was unlinked, but omnic then opened the target
+        # path itself, without O_EXCL, and a replant loop that
+        # recreated a hardlink at the target in between won
+        # (Grok's loop needed 182 tries) and omnic wrote the
+        # bytecode through it into a live memory. The output now
+        # goes to a PRIVATE temp file in the same directory —
+        # a name this call creates O_EXCL, carrying the pid and
+        # 64 random bits — and is renamed onto the target:
+        # rename replaces whatever NAME sits at the target
+        # (a plant included) and never writes through it. With
+        # dir_fd, the temp create and the rename are relative
+        # to the anchored directory (BL-31 H3), so a directory
+        # swap cannot redirect either; omnic itself still opens
+        # the temp by path, but the temp name is private to
+        # this call, and a swap that diverted omnic's write
+        # would leave our temp empty — the rename then lands
+        # an empty/stale-free file and soundness fails closed,
+        # with no store byte touched.
+        out_bc = Path(out_bc)
+        tmp_name = None
+        tmp_path = None
+        for _attempt in range(4):
+            cand = (f".{out_bc.name}.tmp-{os.getpid()}-"
+                    f"{secrets.token_hex(8)}")
+            try:
+                if dir_fd is not None:
+                    fd = os.open(cand, os.O_WRONLY | os.O_CREAT
+                                 | os.O_EXCL, 0o666,
+                                 dir_fd=dir_fd)
+                else:
+                    fd = os.open(out_bc.parent / cand,
+                                 os.O_WRONLY | os.O_CREAT
+                                 | os.O_EXCL, 0o666)
+            except FileExistsError:
+                continue
+            os.close(fd)
+            tmp_name = cand
+            tmp_path = out_bc.parent / cand
+            break
+        if tmp_path is None:
+            raise FileExistsError(
+                f"omnic: could not create a private temp file "
+                f"beside {out_bc}")
+        r = subprocess.run([self.bin, "compile", str(src),
+                            str(tmp_path)],
+                           cwd=self.dir, capture_output=True,
+                           text=True)
+        if tmp_path.exists():
+            if dir_fd is not None:
+                os.replace(tmp_name, out_bc.name,
+                           src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+            else:
+                os.replace(tmp_path, out_bc)
+        else:
+            # omnic produced nothing: the target must not keep
+            # a previous run's bytes (the pre-H4 code unlinked
+            # the target before compiling; same net state).
+            prepare_fresh_target(out_bc, dir_fd=dir_fd)
         words = None
         if Path(out_bc).exists():
             words = Path(out_bc).stat().st_size // 2
@@ -459,28 +512,106 @@ def confined_file(directory, filename):
 #   rewrite the previous run's candidate and bytecode files as
 #   a matter of course; what must never happen is the write
 #   going through an entry this run did not create.
-def prepare_fresh_target(path):
+#
+#   THREAT-MODEL BOUNDARY (write-guard judge F2): these guards
+#   protect DESIGNATED targets — the work directory, the --out
+#   path, the confined writes inside them — against plants that
+#   arrive as directory entries. They do not, and do not claim
+#   to, protect against an actor who can already write inside
+#   the store itself: anyone who can edit the store's files or
+#   this module directly is outside the model, and no comment
+#   in this file should be read as claiming that class closed.
+#
+# BL-31 (HIGH x4) narrowed what "designated" must survive: a
+# CONCURRENT actor who never touches the store — only scratch
+# and outside paths — raced every check-then-write pair in
+# this landing: a hardlink planted at a sibling's --out after
+# its refusal (H1), a swap of the --out parent directory
+# mid-run, where the fresh-target unlink itself destroyed the
+# store file the path had been swapped onto (H2), a swap of
+# the candidate/ directory mid-run (H3), and a replant loop
+# against omnic's in-place bytecode write (H4). The answers,
+# all in this module and shared by the siblings: writes are
+# anchored on directory descriptors opened when the target is
+# validated (anchor_dir + the dir_fd forms of the fresh-write
+# helpers), so later swaps cannot redirect an unlink, a
+# create, or a rename; omnic's output goes to a private temp
+# file and is renamed onto its target; and the records/
+# allowance in out_refusal is scoped to the caller's own
+# record file by exact path (M1). What remains outside the
+# model is unchanged: an actor who can write inside the store
+# tree itself (its directories included) — the guards anchor
+# scratch and outside targets, not the store's own interior.
+def prepare_fresh_target(path, dir_fd=None):
     """Remove any pre-existing entry at `path` (file or link;
     the entry only — a hardlink's other names are untouched) so
     the next create at this path produces a fresh inode owned by
-    this run. Returns the path. (BL-30 N-1.)"""
+    this run. Returns the path. (BL-30 N-1.)
+
+    With `dir_fd`, the unlink is relative to that anchored
+    directory descriptor (BL-31 H2/H3): the entry removed is
+    the one inside the anchored directory, whatever the path
+    resolution above it would do today."""
     p = Path(path)
+    if dir_fd is not None:
+        try:
+            os.unlink(p.name, dir_fd=dir_fd)
+        except FileNotFoundError:
+            pass
+        return p
     if os.path.lexists(p):
         p.unlink()
     return p
 
 
-def fresh_write_text(path, text):
+def fresh_write_text(path, text, dir_fd=None):
     """Write `text` to a file this run creates: any pre-existing
     entry at `path` is unlinked first (never opened), then the
     file is created O_EXCL. A planted hardlink or symlink at the
     path is a directory entry that gets removed, never a write
-    target. (BL-30 N-1.)"""
-    p = prepare_fresh_target(path)
-    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    target. (BL-30 N-1.)
+
+    With `dir_fd`, the unlink and the O_EXCL create are both
+    relative to that anchored directory descriptor, so a
+    symlink swap of any parent component after anchoring
+    cannot redirect the write (BL-31 H2/H3)."""
+    p = prepare_fresh_target(path, dir_fd=dir_fd)
+    if dir_fd is not None:
+        fd = os.open(p.name, os.O_WRONLY | os.O_CREAT
+                     | os.O_EXCL, 0o666, dir_fd=dir_fd)
+    else:
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                     0o666)
     with os.fdopen(fd, "w") as fh:
         fh.write(text)
     return p
+
+
+def fresh_write_bytes(path, data, dir_fd=None):
+    """fresh_write_text for bytes (filing's index is bytes)."""
+    p = prepare_fresh_target(path, dir_fd=dir_fd)
+    if dir_fd is not None:
+        fd = os.open(p.name, os.O_WRONLY | os.O_CREAT
+                     | os.O_EXCL, 0o666, dir_fd=dir_fd)
+    else:
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                     0o666)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+    return p
+
+
+def anchor_dir(path):
+    """Open a descriptor anchored on the directory CURRENTLY at
+    `path` and return it (BL-31 H2/H3). Writes performed
+    relative to the descriptor (fresh_write_text/bytes with
+    dir_fd, Omnic.compile with dir_fd) land in THAT directory
+    inode even if a path component above it — or the directory
+    name itself — is swapped for a symlink afterwards: the
+    descriptor pins the inode, not the spelling. The caller
+    owns the descriptor; CLI callers let process exit close it.
+    Raises OSError if the path is not an openable directory."""
+    return os.open(path, os.O_RDONLY | os.O_DIRECTORY)
 
 
 def store_identities(store_dir):
@@ -614,7 +745,7 @@ def work_write_refusal(work):
     return None
 
 
-def out_refusal(out, store_dir=STORE_DIR, allow_inside=()):
+def out_refusal(out, store_dir=STORE_DIR, allow_files=()):
     """None if `out` is a safe record target, else the reason.
     BL-29 F-1 (HIGH): --out was the one path argument the F1
     guard family never covered — `--out <store>/memories/
@@ -625,10 +756,14 @@ def out_refusal(out, store_dir=STORE_DIR, allow_inside=()):
     in the store is refused by where it lands, not by how it is
     spelled. Legitimate targets outside the store are untouched.
 
-    `allow_inside` names directories inside the store that ARE
-    legitimate record homes for the calling tool (the sibling
-    gate tools' records/ — filing.py and the consolidate drivers
-    keep their run records there); distill itself allows none.
+    `allow_files` names the SPECIFIC files inside the store
+    the calling tool may rewrite — its own run record, by exact
+    resolved path, nothing else (BL-31 M1). The previous form
+    of this allowance took whole directories (records/), and
+    Grok showed any tool could then overwrite ANY committed
+    record through it — including a never-forget marking
+    record, the very evidence the marker rests on. A directory
+    is not a record home; a tool's own record file is.
 
     BL-30 N-1 (HIGH) + N-3 (MEDIUM): location is only half the
     check. A target OUTSIDE the store can still BE a store file
@@ -638,16 +773,16 @@ def out_refusal(out, store_dir=STORE_DIR, allow_inside=()):
     existing target is also refused when its (device, inode)
     identity is the identity of any file in the live store
     under a different path: an alias is refused by what it is.
-    A target that is a store file at its own path inside an
-    allowed directory (a tool re-writing its own record file)
-    is not an alias and passes. Pure check: writes nothing."""
+    A target that is a store file at its own path, named in
+    allow_files (a tool re-writing its own record file), is
+    not an alias and passes. Pure check: writes nothing."""
     if out is None:
         return None
     out = Path(out).resolve()
     store_dir = Path(store_dir).resolve()
-    allowed = [Path(a).resolve() for a in allow_inside]
+    allowed = {Path(a).resolve() for a in allow_files}
     if out == store_dir or store_dir in out.parents:
-        if not any(out == a or a in out.parents for a in allowed):
+        if out not in allowed:
             return "it is inside the live store; the record " \
                    "would overwrite store content"
     try:
@@ -744,12 +879,42 @@ def main():
               f"refused before any write", file=sys.stderr)
         return 2
 
+    # BL-31 H2: anchor the --out parent directory NOW, while
+    # its resolution is the one out_refusal just validated.
+    # finish() writes the record relative to this descriptor:
+    # if a parent component is swapped for a symlink into the
+    # store mid-run, the write still lands in the directory
+    # that was checked — the pre-H2 code resolved the path at
+    # write time, and prepare_fresh_target unlinked the LIVE
+    # store file the swapped path landed on (the unlink itself
+    # was the destruction). A parent that cannot be opened as
+    # a directory refuses the run here, before any write,
+    # instead of crashing at finish time.
+    args._out_fd = None
+    if args.out:
+        try:
+            args._out_fd = anchor_dir(Path(args.out).parent)
+        except OSError as e:
+            print(f"distill: --out {args.out!r} refused: its "
+                  f"parent directory cannot be anchored ({e}); "
+                  f"refused before any write", file=sys.stderr)
+            return 2
+
     omnic = Omnic()
     work = work.resolve()
     cand_dir = work / "candidate"
     bc_dir = work / "bc"
     cand_dir.mkdir(parents=True, exist_ok=True)
     bc_dir.mkdir(parents=True, exist_ok=True)
+    # BL-31 H3: anchor the candidate and bytecode directories
+    # BEFORE the stamp makes the run observable, and write
+    # relative to the descriptors from here on. Grok's shape —
+    # mv candidate away, symlink it at store/memories — then
+    # redirects nothing: the writes land in the real candidate
+    # directory (under its new name), and the store is never
+    # resolved into the write path again.
+    cand_fd = anchor_dir(cand_dir)
+    bc_fd = anchor_dir(bc_dir)
     stamp_work_dir(work)
 
     record = {"gate": "phase3-distill-admission",
@@ -806,10 +971,27 @@ def main():
     # accounting below. When nothing in the set is marked, the
     # record gains no key and the run is byte-identical to the
     # pre-guard gate.
-    nf_pair = [m["id"] for m in pair
-               if importance.is_important(STORE_DIR, m["id"])]
-    nf_excluded = [m["id"] for m in extras
-                   if importance.is_important(STORE_DIR, m["id"])]
+    # The reads are the STRICT ones (BL-30 N-4): if the marker
+    # state cannot be determined — a corrupt or missing DAG —
+    # the run refuses (rc 2, the reason on record) rather than
+    # treat every memory as unmarked. Fail closed.
+    try:
+        nf_pair = [m["id"] for m in pair
+                   if importance.is_important_strict(STORE_DIR,
+                                                     m["id"])]
+        nf_excluded = [m["id"] for m in extras
+                       if importance.is_important_strict(
+                           STORE_DIR, m["id"])]
+    except importance.ImportanceUndetermined as e:
+        record["verdict"] = -1
+        record["verdict_reason"] = \
+            "ABORT: never-forget marker state undetermined — " \
+            f"{e}; the run refuses rather than treat memories " \
+            f"as unmarked (BL-30 N-4)"
+        print(f"distill: {record['verdict_reason']}",
+              file=sys.stderr)
+        finish(record, args)
+        return 2
     if nf_pair or nf_excluded:
         record["never_forget"] = {
             "important_in_pair": nf_pair,
@@ -897,7 +1079,7 @@ def main():
         f"    return {emit(lgg, hole_names)};\n"
         "}\n")
     abs_file = confined_file(cand_dir, f"{abs_name}.omni")
-    fresh_write_text(abs_file, abs_src)
+    fresh_write_text(abs_file, abs_src, dir_fd=cand_fd)
 
     rewritten = []
     for m in pair + extras:
@@ -914,7 +1096,7 @@ def main():
                f"    return {call_for(m)};\n"
                "}\n")
         f = confined_file(cand_dir, f"{m['id']}.omni")
-        fresh_write_text(f, src)
+        fresh_write_text(f, src, dir_fd=cand_fd)
         rewritten.append({"id": m["id"], "file": str(f), "source": src})
     record["candidate"] = {"abstraction": {"name": abs_name,
                                            "file": str(abs_file),
@@ -946,7 +1128,8 @@ def main():
     for m in pair + extras:
         c = omnic.compile(m["file"],
                           confined_file(bc_dir,
-                                        f"orig_{m['id']}.omni_bc"))
+                                        f"orig_{m['id']}.omni_bc"),
+                          dir_fd=bc_fd)
         r = omnic.run(m["file"], 0)
         golden_packed[m["id"]] = r["value"]
         baseline.append({"id": m["id"], "compile": c, "run": r})
@@ -954,14 +1137,16 @@ def main():
 
     checks = []
     abs_c = omnic.compile(abs_file,
-                          confined_file(bc_dir, f"{abs_name}.omni_bc"))
+                          confined_file(bc_dir, f"{abs_name}.omni_bc"),
+                          dir_fd=bc_fd)
     checks.append({"program": abs_name, "kind": "abstraction",
                    "compile": abs_c, "run": None,
                    "pass": abs_c["exit"] == 0})
     for m, r in zip(pair + extras, rewritten):
         c = omnic.compile(r["file"],
                           confined_file(bc_dir,
-                                        f"new_{m['id']}.omni_bc"))
+                                        f"new_{m['id']}.omni_bc"),
+                          dir_fd=bc_fd)
         run = omnic.run(r["file"], 0)
         checks.append({"program": m["id"], "kind": "rewritten",
                        "compile": c, "run": run,
@@ -981,15 +1166,19 @@ def main():
         shutil.rmtree(reg_dir)
     shutil.copytree(STORE_DIR, reg_dir,
                     ignore=shutil.ignore_patterns("__pycache__"))
+    # The copies into the regression store's memories/ are
+    # anchored on the directory copytree just created (BL-31
+    # H3, same class as candidate/): a swap of that directory
+    # after this point cannot redirect the writes into the
+    # live store — they land relative to the descriptor.
+    reg_mem_fd = anchor_dir(reg_dir / "memories")
     for r in rewritten:
-        shutil.copy(r["file"],
-                    prepare_fresh_target(
-                        confined_file(reg_dir / "memories",
-                                      f"{r['id']}.omni")))
-    shutil.copy(abs_file,
-                prepare_fresh_target(
-                    confined_file(reg_dir / "memories",
-                                  f"{abs_name}.omni")))
+        fresh_write_bytes(
+            confined_file(reg_dir / "memories", f"{r['id']}.omni"),
+            Path(r["file"]).read_bytes(), dir_fd=reg_mem_fd)
+    fresh_write_bytes(
+        confined_file(reg_dir / "memories", f"{abs_name}.omni"),
+        abs_file.read_bytes(), dir_fd=reg_mem_fd)
     cases = [("0", "10", 99), ("1", "10", 99), ("0", "0", 42),
              ("0", "1", 99), ("2", "10", 0), ("3", "0", 7)]
     env = dict(os.environ, OMNIC=omnic.bin, OMNI_DIR=omnic.dir)
@@ -1033,10 +1222,21 @@ def main():
 def finish(record, args):
     if args.out:
         # BL-30 N-1: the record write itself is a fresh create,
-        # so even a target planted after the out_refusal check
-        # is unlinked, never written through.
+        # so a target planted at the --out NAME after the
+        # out_refusal check is unlinked, never written through.
+        # BL-31 H2: the write is relative to the parent
+        # directory descriptor main anchored before the run
+        # (args._out_fd), so a mid-run swap of a parent
+        # component cannot redirect either the unlink or the
+        # create into the store — the earlier comment here
+        # claimed the unlink made any late plant safe, and
+        # Grok proved the unlink itself was the destructive
+        # step when the parent had been swapped. Without an
+        # anchor (a caller that never took one), the write is
+        # the path-based fresh create.
         fresh_write_text(Path(args.out),
-                         json.dumps(record, indent=1))
+                         json.dumps(record, indent=1),
+                         dir_fd=getattr(args, "_out_fd", None))
         print(f"distill: record written to {args.out}")
 
 

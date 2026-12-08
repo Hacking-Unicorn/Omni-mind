@@ -210,5 +210,150 @@ class TestVerifyScalesLinearly(unittest.TestCase):
                 f"the per-path walk is back")
 
 
+class TestMarkerConsistency(unittest.TestCase):
+    """BL-30 N-4 (b): verify detects never-forget marker
+    tampering. The marker lives on the memory's provenance
+    node, outside the content its hash covers — so the hash
+    pass alone verifies a stripped or forged marker clean.
+    These fixtures build scratch DAGs whose hashes are all
+    honest; only the marker state varies."""
+
+    DATE = "2026-12-03"
+    MARKER = {"marked_by": "explicit", "date": DATE,
+              "basis": {"reason": "test"}}
+
+    def setUp(self):
+        self.td = tempfile.mkdtemp(prefix="prov-marker-")
+        self.repo = Path(self.td) / "repo"
+        self.sdir = self.repo / "store"
+        (self.sdir / "memories").mkdir(parents=True)
+        (self.sdir / "records").mkdir()
+        shutil.copy(STORE / "provenance.py",
+                    self.sdir / "provenance.py")
+        self.mem_bytes = b"stored token stream\n"
+        (self.sdir / "memories" / "mem_1.omni").write_bytes(
+            self.mem_bytes)
+        self.mem_sha = hashlib.sha256(
+            self.mem_bytes).hexdigest()
+
+    def tearDown(self):
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def write_dag(self, artifacts):
+        (self.sdir / "provenance.json").write_text(json.dumps(
+            {"format": "omni-mind-provenance/1",
+             "artifacts": artifacts}, indent=1))
+
+    def mem_node(self, marker="ABSENT", parents=()):
+        n = {"artifact": {"file": "store/memories/mem_1.omni"},
+             "id": "mem_1", "kind": "memory",
+             "parents": list(parents),
+             "produced_by": {"run": "test"},
+             "sha256": self.mem_sha}
+        if marker != "ABSENT":
+            n["important"] = marker
+        return n
+
+    def record_node(self, nid, kind, rel, record, parents=(),
+                    extra=None):
+        p = self.repo / rel
+        p.write_text(json.dumps(record, indent=1))
+        n = {"artifact": {"file": rel}, "id": nid, "kind": kind,
+             "parents": list(parents),
+             "produced_by": {"run": "test"},
+             "sha256": hashlib.sha256(
+                 p.read_bytes()).hexdigest()}
+        if extra:
+            n.update(extra)
+        return n
+
+    def formation_node(self, marker):
+        return self.record_node(
+            "formation-mem_1", "formation-record",
+            "store/records/formation-mem_1.json",
+            {"memory": "mem_1", "important": marker})
+
+    def marking_node(self, marker):
+        return self.record_node(
+            "importance-marking-mem_1", "importance-marking",
+            "store/records/importance-marking-mem_1.json",
+            {"memory": "mem_1", "marker": marker,
+             "memory_sha256": self.mem_sha},
+            parents=["mem_1"], extra={"memory": "mem_1"})
+
+    def verify(self):
+        return subprocess.run(
+            [sys.executable, str(self.sdir / "provenance.py"),
+             "verify"], capture_output=True, text=True)
+
+    def test_unmarked_memory_verifies(self):
+        self.write_dag([self.mem_node()])
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+
+    def test_formation_backed_marker_verifies(self):
+        self.write_dag([
+            self.formation_node(self.MARKER),
+            self.mem_node(marker=self.MARKER,
+                          parents=["formation-mem_1"])])
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+
+    def test_marking_backed_marker_verifies(self):
+        self.write_dag([self.mem_node(marker=self.MARKER),
+                        self.marking_node(self.MARKER)])
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+
+    def test_stripped_formation_marker_fails(self):
+        # Red's shape: the formation record still carries the
+        # marker; the memory node's copy was deleted by hand.
+        self.write_dag([
+            self.formation_node(self.MARKER),
+            self.mem_node(parents=["formation-mem_1"])])
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL mem_1", r.stdout)
+        self.assertIn("stripped", r.stdout)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_stripped_marking_marker_fails(self):
+        self.write_dag([self.mem_node(),
+                        self.marking_node(self.MARKER)])
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL mem_1", r.stdout)
+        self.assertIn("stripped", r.stdout)
+
+    def test_forged_marker_fails(self):
+        # A marker typed onto the node by hand, backed by no
+        # record at all.
+        self.write_dag([self.mem_node(marker=self.MARKER)])
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL mem_1", r.stdout)
+        self.assertIn("not backed", r.stdout)
+
+    def test_mismatched_marker_fails(self):
+        other = dict(self.MARKER, date="2026-12-04")
+        self.write_dag([self.mem_node(marker=self.MARKER),
+                        self.marking_node(other)])
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL mem_1", r.stdout)
+        self.assertIn("not backed", r.stdout)
+
+    def test_malformed_marker_fails(self):
+        broken = {"marked_by": "explicit", "date": self.DATE}
+        self.write_dag([
+            self.formation_node(broken),
+            self.mem_node(marker=broken,
+                          parents=["formation-mem_1"])])
+        r = self.verify()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FAIL mem_1", r.stdout)
+        self.assertIn("malformed", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

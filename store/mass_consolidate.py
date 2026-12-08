@@ -30,6 +30,21 @@ module does NOT change store/consolidate.py's default ordering
 key; its design conclusion is a recommendation with evidence,
 recorded in the results report.
 
+NEVER-FORGET (BL-30 N-2): the corpus is the subtree run's,
+whose scan includes store/memories, so a stored memory can be
+a corpus member under any of the three orders. A member that
+is a marked memory (store/importance.py) is dropped from all
+three orders — measurement (savings, scores) still covers it;
+selection never does — and the exemption is recorded in the
+schedule and run records, through the same shared machinery
+the other drivers use. This driver was marker-blind until
+this rung. The marker read is STRICT (BL-30 N-4): an
+undeterminable marker state refuses the run. Threat-model
+boundary, as at every guard in this codebase: the guards
+protect the designated targets (the orders built here, the
+--out record); an actor who can already write inside the
+store itself is outside the model.
+
 Usage:
   python3 mass_consolidate.py scan
   python3 mass_consolidate.py schedule
@@ -61,6 +76,7 @@ LABELS = ("mass", "scheduled", "control")
 
 sys.path.insert(0, str(STORE_DIR))
 import distill  # noqa: E402
+import importance  # noqa: E402  (the never-forget marker, BL-30 N-2)
 import subtree_consolidate as sc  # noqa: E402
 
 NATS_PER_WORD = sc.NATS_PER_WORD
@@ -223,6 +239,18 @@ def run_pipeline(work_root):
     scan = sc.scan_corpus()
     savings, entries, insertion, git_rows, orders = \
         build_all_orders(scan, defs)
+    # Never-forget (BL-30 N-2): a corpus member that is a
+    # marked memory is exempt from replacement — dropped from
+    # all three orders, the exemption recorded below; savings
+    # and scores still measure it. The shared strict reader
+    # raises ImportanceUndetermined on an undeterminable
+    # marker state (BL-30 N-4), and the run refuses. With no
+    # marked member the orders are exactly the pre-guard
+    # orders and the record gains no key.
+    exempt = importance.exempt_members(STORE_DIR, scan["corpus"])
+    if exempt:
+        orders = {label: [m for m in order if m not in exempt]
+                  for label, order in orders.items()}
     baseline = sc.baseline_soundness(scan, omnic, work_root)
     trajectories = {}
     for label in LABELS:
@@ -238,11 +266,14 @@ def run_pipeline(work_root):
                             for rel in scan["corpus"]},
         "artifact_sha256": {rel: scan["artifacts"][rel]["sha256"]
                             for rel in scan["corpus"]}}
-    return {"scan": scan_record, "savings": savings,
-            "scores": entries, "insertion_order": insertion,
-            "git_entry": git_rows, "orders": orders,
-            "baseline_soundness": baseline,
-            "trajectories": trajectories}
+    out = {"scan": scan_record, "savings": savings,
+           "scores": entries, "insertion_order": insertion,
+           "git_entry": git_rows, "orders": orders,
+           "baseline_soundness": baseline,
+           "trajectories": trajectories}
+    if exempt:
+        out["never_forget_exempt"] = exempt
+    return out
 
 
 def canonical_core(pipe):
@@ -379,7 +410,7 @@ def scratch_node_count():
 # The gate run.
 # ---------------------------------------------------------------------------
 
-def gate_run(out_path, register=False):
+def gate_run(out_path, register=False, out_fd=None):
     params = load_parameters()
     ref = frozen_reference()
 
@@ -403,7 +434,9 @@ def gate_run(out_path, register=False):
                              "not reproduced; run stopped, no "
                              "further leg claimed"}
         out_path = Path(out_path)
-        out_path.write_text(json.dumps(record, indent=1) + "\n")
+        distill.fresh_write_text(out_path,
+                                 json.dumps(record, indent=1)
+                                 + "\n", dir_fd=out_fd)
         print(f"mass consolidation gate run: {record['verdict']} "
               f"-> {out_path}")
         return 1
@@ -513,6 +546,9 @@ def gate_run(out_path, register=False):
         "git_entry": pipe_a["git_entry"],
         "insertion_order": pipe_a["insertion_order"],
         "orders": pipe_a["orders"]}
+    if "never_forget_exempt" in pipe_a:
+        schedule_record["never_forget_exempt"] = \
+            pipe_a["never_forget_exempt"]
     schedule_path = RECORDS_DIR / f"{SCHEDULE_ID}.json"
     schedule_path.write_text(json.dumps(schedule_record, indent=1)
                              + "\n")
@@ -547,6 +583,9 @@ def gate_run(out_path, register=False):
               "leg4_full_corpus_fidelity": leg4,
               "leg5_determinism": leg5,
               "leg7_no_regression": leg7}
+    if "never_forget_exempt" in pipe_a:
+        record["never_forget_exempt"] = \
+            pipe_a["never_forget_exempt"]
 
     # Leg 6 — provenance, and leg 7's scratch-count delta, both
     # completed with registration.
@@ -608,7 +647,15 @@ def gate_run(out_path, register=False):
         record["verdict"] = "GATE FAILED — increment REJECTED " \
                             f"on {', '.join(failed)}"
     out_path = Path(out_path)
-    out_path.write_text(json.dumps(record, indent=1) + "\n")
+    # The run record lands on a fresh inode (write-guard judge
+    # F1), relative to the --out parent descriptor main
+    # anchored before the run when one was passed (BL-31 H1:
+    # a hardlink planted at the target mid-run is unlinked,
+    # never written through; a parent swap cannot redirect
+    # the write either).
+    distill.fresh_write_text(out_path,
+                             json.dumps(record, indent=1) + "\n",
+                             dir_fd=out_fd)
     print(f"mass consolidation gate run: {record['verdict']} "
           f"-> {out_path}")
     if register and record["verdict"] == "GATE PASSED":
@@ -657,17 +704,34 @@ def main(argv=None):
         # BL-30 N-3: refuse an --out that would overwrite store
         # content — by location or by inode identity — before
         # the gate runs (the record is written last; the shared
-        # check is distill.out_refusal, records/ allowed as the
-        # record home).
+        # check is distill.out_refusal, this tool's own run
+        # record file allowed by exact path — BL-31 M1).
         refusal = distill.out_refusal(
             args.out, store_dir=STORE_DIR,
-            allow_inside=(RECORDS_DIR,))
+            allow_files=(RECORDS_DIR / f"{RUN_ID}.json",))
         if refusal is not None:
             print(f"mass_consolidate: --out {args.out!r} "
                   f"refused: {refusal}; refused before any write",
                   file=sys.stderr)
             return 2
-        return gate_run(Path(args.out), register=args.register)
+        try:
+            out_fd = distill.anchor_dir(Path(args.out).parent)
+        except OSError as e:
+            print(f"mass_consolidate: --out {args.out!r} "
+                  f"refused: its parent directory cannot be "
+                  f"anchored ({e}); refused before any write",
+                  file=sys.stderr)
+            return 2
+        try:
+            return gate_run(Path(args.out),
+                            register=args.register, out_fd=out_fd)
+        except importance.ImportanceUndetermined as e:
+            # Fail closed (BL-30 N-4): no replay orders are
+            # built on an undetermined marker state.
+            print(f"mass_consolidate: never-forget marker "
+                  f"state undetermined — {e}; gate run refused",
+                  file=sys.stderr)
+            return 2
     return 2
 
 

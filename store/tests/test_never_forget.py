@@ -45,6 +45,7 @@ a target. Run: python3 store/tests/test_never_forget.py
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -432,6 +433,209 @@ class TestSchedulerExemption(unittest.TestCase):
                                     (label, step))
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class TestFailClosedEnforcement(unittest.TestCase):
+    """BL-30 N-4 (a): when the marker state cannot be determined,
+    enforcement refuses — it never treats memories as unmarked.
+    The tolerant readers stay tolerant for read-only paths."""
+
+    def corrupt_copy(self, td):
+        copy = plain_copy(td)
+        (copy / "provenance.json").write_text("{ not json")
+        return copy
+
+    def test_tolerant_readers_stay_tolerant(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = self.corrupt_copy(td)
+            self.assertFalse(
+                importance.is_important(copy, "mem_1"))
+            self.assertEqual(importance.important_ids(copy), [])
+
+    def test_strict_readers_raise_on_corrupt_dag(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = self.corrupt_copy(td)
+            with self.assertRaises(
+                    importance.ImportanceUndetermined):
+                importance.is_important_strict(copy, "mem_1")
+            with self.assertRaises(
+                    importance.ImportanceUndetermined):
+                importance.important_ids_strict(copy)
+            with self.assertRaises(
+                    importance.ImportanceUndetermined):
+                importance.exempt_members(
+                    copy, ["store/memories/mem_1.omni"])
+
+    def test_strict_readers_raise_on_missing_dag(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = plain_copy(td)
+            (copy / "provenance.json").unlink()
+            with self.assertRaises(
+                    importance.ImportanceUndetermined):
+                importance.important_ids_strict(copy)
+
+    def test_strict_readers_agree_on_a_healthy_store(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = plain_copy(td)
+            self.assertEqual(
+                importance.important_ids_strict(copy), [])
+            self.assertFalse(
+                importance.is_important_strict(copy, "mem_1"))
+
+    def test_consolidate_pipeline_refuses(self):
+        import consolidate
+        root = Path(tempfile.mkdtemp(prefix="nf-closed-",
+                                      dir=REPO))
+        try:
+            copy = self.corrupt_copy(root)
+            work = root / "work"
+            work.mkdir()
+            with self.assertRaises(
+                    importance.ImportanceUndetermined):
+                consolidate.run_pipeline(copy, work)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_distill_run_refuses_with_reason_on_record(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = self.corrupt_copy(td)
+            out = Path(td) / "record.json"
+            r = subprocess.run(
+                [sys.executable, str(copy / "distill.py"),
+                 "--pair", "mem_0", "mem_1",
+                 "--work", str(Path(td) / "work"),
+                 "--out", str(out)],
+                capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2,
+                             r.stdout[-300:] + r.stderr[-300:])
+            self.assertNotIn("Traceback", r.stderr)
+            rec = json.loads(out.read_text())
+            self.assertIn("undetermined",
+                          rec["verdict_reason"])
+            self.assertNotIn("candidate", rec)
+
+
+class TestReplacementPathEnumeration(unittest.TestCase):
+    """BL-30 N-2's honesty mechanism. store/importance.py claims
+    the store's replacement paths are exactly distill,
+    consolidate, subtree_consolidate and mass_consolidate, and
+    that each enforces the marker. That claim is kept true by
+    enumeration, not prose: every store module whose source
+    shows a memory-enumerating signal must either import
+    importance (it enforces, or it participates in marking) or
+    appear in EXEMPT with its reason. A future driver that
+    enumerates memories in one of the signalled idioms and
+    does neither fails here the day it lands — and an
+    exemption that goes stale fails too. The pin is exactly
+    as wide as SIGNALS: a driver enumerating memories in an
+    idiom the set does not cover is invisible until the set
+    grows (curriculum.py's path-glob was exactly that blind
+    spot until the 2026-12-07 cold judge found it), so
+    extending SIGNALS is part of landing such a driver."""
+
+    SIGNALS = {
+        "defines MEM_DIR": re.compile(r"^MEM_DIR\s*=", re.M),
+        "globs the memories dir": re.compile(r"MEM_DIR\.glob"),
+        "globs a memories path":
+            re.compile(r"\"memories\"\)\s*\.glob\("),
+        "runs the corpus scan": re.compile(r"scan_corpus\("),
+        "scores memories": re.compile(r"score_memories\("),
+        "builds the family model":
+            re.compile(r"family_model\("),
+    }
+
+    EXEMPT = {
+        "conflicts.py":
+            "reads memories to detect contradictions between "
+            "them — measurement feeding adjudication; it never "
+            "selects a memory for replacement, decay, or "
+            "removal",
+        "filing.py":
+            "derives the structure index and membership "
+            "measurements over subtree_consolidate's corpus "
+            "scan; it selects nothing for replacement, and the "
+            "scan it consumes is produced by an enforcing "
+            "module",
+        "formation_traces.py":
+            "a reproduction harness: it re-runs enforcing "
+            "modules' measurements over scratch copies (and "
+            "the live store read-only) to compare against "
+            "recorded traces; it holds no selection logic and "
+            "writes no memory",
+        "curriculum.py":
+            "store_fingerprint hashes every memory (and "
+            "link and record) to prove a curriculum batch "
+            "changed none of them — a read-only fingerprint; "
+            "it selects nothing for replacement, decay, or "
+            "removal",
+        "construct.py":
+            "the construction channel: family_model is "
+            "read-only candidacy measurement; construction "
+            "adds new artifacts and never rewrites, replaces, "
+            "or removes an existing memory",
+        "construct_exact.py":
+            "the construction channel's exact witness: same "
+            "read-only family_model measurement, same "
+            "add-only discipline as construct.py",
+        "construct_trio.py":
+            "the construction channel's trio witness: same "
+            "read-only family_model measurement, same "
+            "add-only discipline as construct.py",
+        "construct_penta.py":
+            "the construction channel's penta witness: same "
+            "read-only family_model measurement, same "
+            "add-only discipline as construct.py",
+    }
+
+    REPLACEMENT_PATHS = ("distill.py", "consolidate.py",
+                         "subtree_consolidate.py",
+                         "mass_consolidate.py")
+
+    def drivers(self):
+        found = {}
+        for path in sorted(STORE.glob("*.py")):
+            src = path.read_text()
+            hits = [name for name, rx in self.SIGNALS.items()
+                    if rx.search(src)]
+            if hits:
+                found[path.name] = (
+                    hits, "import importance" in src)
+        return found
+
+    def test_every_memory_driver_enforces_or_is_exempt(self):
+        found = self.drivers()
+        # The claim itself: the four replacement paths are
+        # enumerated, and each imports the marker module.
+        for name in self.REPLACEMENT_PATHS:
+            self.assertIn(name, found)
+            self.assertTrue(
+                found[name][1],
+                f"{name} no longer imports importance")
+        for name, (hits, imports) in found.items():
+            if imports:
+                continue
+            self.assertIn(
+                name, self.EXEMPT,
+                f"{name} enumerates memories ({hits}) but "
+                f"neither imports importance nor carries a "
+                f"reasoned exemption in this test")
+        # No stale exemptions: an exempt module that starts
+        # importing importance, or stops enumerating memories,
+        # leaves the list.
+        for name in self.EXEMPT:
+            self.assertIn(name, found, name)
+            self.assertFalse(found[name][1], name)
+
+    def test_gate_run_records_land_on_fresh_inodes(self):
+        # Write-guard judge F1: the gate-run record writes of
+        # distill and its five sibling tools all go through
+        # distill's shared fresh-inode helper; none of them
+        # writes its --out record in place.
+        for name in ("distill.py",) + self.REPLACEMENT_PATHS[1:] \
+                + ("surprise.py", "filing.py"):
+            src = (STORE / name).read_text()
+            self.assertIn("fresh_write_text", src, name)
+            self.assertNotIn("out_path.write_text", src, name)
 
 
 if __name__ == "__main__":

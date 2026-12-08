@@ -42,6 +42,14 @@ framework's scheduling contribution, under Mind's discipline
      is not selection — but is kept out of both replay orders:
      every prefix of a replay rewrites its members, and a marked
      memory is exempt from replacement-by-abstraction, forever.
+     The scheduler reads the marker STRICTLY (BL-30 N-4): if the
+     marker state cannot be determined, the run refuses rather
+     than schedule on a guess. Threat-model boundary, as at
+     every guard in this codebase: the guards protect the
+     designated targets (the orders built here, the --out
+     record); an actor who can already write inside the store
+     itself is outside the model, and no claim here survives
+     that actor by design.
 
 Every schedule decision and replay step is registered in the
 provenance DAG (parameters, schedule record, one node per replay
@@ -378,7 +386,10 @@ def run_pipeline(store_dir, work_root):
     # it, and the exemption is recorded here. distill.py's own
     # guard is the backstop for direct callers. With no marked
     # memories the orders are exactly the pre-guard schedule.
-    exempt = importance.important_ids(store_dir)
+    # The read is the STRICT one (BL-30 N-4): an undeterminable
+    # marker state raises ImportanceUndetermined and the run
+    # refuses — it never schedules on a guessed 'nothing marked'.
+    exempt = importance.important_ids_strict(store_dir)
     if exempt:
         orders = {label: [m for m in order if m not in exempt]
                   for label, order in orders.items()}
@@ -623,7 +634,7 @@ def regression(store_dir=STORE_DIR):
 # The gate run.
 # ---------------------------------------------------------------------------
 
-def gate_run(out_path, register=False):
+def gate_run(out_path, register=False, out_fd=None):
     work_root = REPO / "consolidation-work"
     if work_root.exists():
         shutil.rmtree(work_root)
@@ -776,7 +787,15 @@ def gate_run(out_path, register=False):
                               leg5["pass"], leg6["pass"]])
         else "GATE FAILED — increment REJECTED")
     out_path = Path(out_path)
-    out_path.write_text(json.dumps(record, indent=1) + "\n")
+    # The run record lands on a fresh inode (write-guard judge
+    # F1), relative to the --out parent descriptor main
+    # anchored before the run when one was passed (BL-31 H1:
+    # a hardlink planted at the target mid-run is unlinked,
+    # never written through; a parent swap cannot redirect
+    # the write either).
+    distill.fresh_write_text(out_path,
+                             json.dumps(record, indent=1) + "\n",
+                             dir_fd=out_fd)
     print(f"consolidation gate run: {record['verdict']} "
           f"-> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
@@ -815,17 +834,36 @@ def main(argv=None):
         # BL-30 N-3: refuse an --out that would overwrite store
         # content — by location or by inode identity — before
         # the gate runs (the record is written last; the shared
-        # check is distill.out_refusal, records/ allowed as the
-        # record home).
+        # check is distill.out_refusal, this tool's own run
+        # record file allowed by exact path — BL-31 M1: the
+        # allowance names ONE file, not the records/ directory).
         refusal = distill.out_refusal(
             args.out, store_dir=STORE_DIR,
-            allow_inside=(RECORDS_DIR,))
+            allow_files=(RECORDS_DIR / f"{RUN_ID}.json",))
         if refusal is not None:
             print(f"consolidate: --out {args.out!r} refused: "
                   f"{refusal}; refused before any write",
                   file=sys.stderr)
             return 2
-        return gate_run(Path(args.out), register=args.register)
+        try:
+            out_fd = distill.anchor_dir(Path(args.out).parent)
+        except OSError as e:
+            print(f"consolidate: --out {args.out!r} refused: "
+                  f"its parent directory cannot be anchored "
+                  f"({e}); refused before any write",
+                  file=sys.stderr)
+            return 2
+        try:
+            return gate_run(Path(args.out),
+                            register=args.register, out_fd=out_fd)
+        except importance.ImportanceUndetermined as e:
+            # Fail closed (BL-30 N-4): the scheduler will not
+            # build replay orders on an undetermined marker
+            # state.
+            print(f"consolidate: never-forget marker state "
+                  f"undetermined — {e}; gate run refused",
+                  file=sys.stderr)
+            return 2
     return 2
 
 
