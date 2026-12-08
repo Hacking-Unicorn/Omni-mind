@@ -367,11 +367,17 @@ class TestSeparation(unittest.TestCase):
             store_copy = copy / "store"
 
             def snap(root):
+                # The provenance lock file is not a store citizen
+                # (BL-34 F-3: every DAG writer takes dag_lock,
+                # whose standing lock file is a synchronization
+                # artifact, not store data) — same class as the
+                # bytecode caches excluded beside it.
                 return {str(p.relative_to(root)):
                         hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in sorted(root.rglob("*"))
                         if p.is_file()
-                        and "__pycache__" not in p.parts}
+                        and "__pycache__" not in p.parts
+                        and p.name != ".provenance.lock"}
 
             before = snap(copy)
             dag_before = {a["id"]: a for a in

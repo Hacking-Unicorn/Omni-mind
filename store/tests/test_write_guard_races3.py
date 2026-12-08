@@ -130,8 +130,14 @@ class CopyStoreCase(unittest.TestCase):
         passed in the environment."""
         drv = self.root / "r3_driver.py"
         drv.write_text(textwrap.dedent(source))
+        # mode63's route table resolves its toolchain from
+        # Path.home() (a pre-existing assumption of the
+        # experimental code): the driver must see the home this
+        # tree actually lives under, whatever user runs the
+        # census (the clean-hands runner is root).
         env = dict(os.environ, R3_ROOT=str(self.root),
-                   R3_TREE=str(REPO))
+                   R3_TREE=str(REPO),
+                   HOME=str(REPO.parents[1]))
         return subprocess.run([PY, str(drv), *args],
                               capture_output=True, text=True,
                               cwd=self.store, env=env)

@@ -349,12 +349,16 @@ class TestAblation(unittest.TestCase):
                 ignore=shutil.ignore_patterns("__pycache__"))
 
             def snap(root):
-                # Bytecode caches are not store citizens.
+                # Bytecode caches are not store citizens; neither
+                # is the provenance lock file (BL-34 F-3: every DAG
+                # writer takes dag_lock, whose standing lock file
+                # is a synchronization artifact, not store data).
                 return {str(p.relative_to(root)):
                         hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in sorted(root.rglob("*"))
                         if p.is_file()
-                        and "__pycache__" not in p.parts}
+                        and "__pycache__" not in p.parts
+                        and p.name != ".provenance.lock"}
 
             before = snap(copy)
             dag_before = {a["id"]: a for a in
