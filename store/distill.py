@@ -428,6 +428,7 @@ class Omnic:
         # identity check then fails the compile closed, but
         # cannot unwrite bytes already written through.
         out_bc = Path(out_bc)
+        priv_fallback_note = ""
         try:
             priv = Path(tempfile.mkdtemp(
                 prefix=f".omnic-priv-{os.getpid()}-",
@@ -435,6 +436,14 @@ class Omnic:
         except OSError:
             priv = Path(tempfile.mkdtemp(
                 prefix=f".omnic-priv-{os.getpid()}-"))
+            # Placement degraded (the rung-2 cold judge's
+            # F4): say so in the result rather than degrading
+            # silently. The identity check still applies.
+            priv_fallback_note = (
+                "omnic: the store root was not writable for "
+                "the private temp directory; it was created "
+                "in the default temp dir instead (BL-33 H-B "
+                "placement degraded, identity check intact)")
         inner = f"out-{secrets.token_hex(8)}.omni_bc"
         tmp_path = priv / inner
         try:
@@ -509,8 +518,12 @@ class Omnic:
         words = None
         if Path(out_bc).exists():
             words = Path(out_bc).stat().st_size // 2
+        stderr = r.stderr.strip()
+        if priv_fallback_note:
+            stderr = (stderr + "\n" if stderr else "") \
+                + priv_fallback_note
         return {"exit": r.returncode, "bc_words": words,
-                "stderr": r.stderr.strip()}
+                "stderr": stderr}
 
     def run(self, src, arg):
         r = subprocess.run([self.bin, "run", str(src), str(arg)],
@@ -752,19 +765,39 @@ def anchor_out_dir(out, store_dir=STORE_DIR, allow_files=()):
     The check is on the descriptor, not the spelling: fstat
     the anchored fd, and refuse (close, raise AnchorRefused)
     if its (device, inode) is the store directory itself or
-    any directory under it — unless the resolved target is
-    one of the caller's own allow_files, whose parent is a
-    store directory (records/) BY DESIGN: that case was
-    judged by out_refusal's exact-path allowance, and the
-    write it sanctions is by exact name inside the anchored
-    records directory. A flip that lands the parent on any
-    OTHER store directory (memories included) refuses here,
-    whatever name the target carries."""
+    any directory under it — unless the exemption applies.
+    The exemption is the caller's own sanctioned record,
+    whose parent is a store directory (records/) BY DESIGN,
+    and it is judged WITHOUT re-resolving the target path
+    (the rung-2 cold judge's F3: a fresh resolve() here
+    would re-open the very resolution gap this function
+    closes). The write the caller makes through this fd is
+    by BASENAME inside the anchored directory, so the
+    effective target is (anchored directory, basename) —
+    and the exemption holds iff some allow_file has exactly
+    that basename AND its parent directory's (device,
+    inode) is the anchored fd's: the descriptor IS the
+    sanctioned record's directory, and the name is the
+    sanctioned record's name. A flip that lands the parent
+    on any other store directory (memories included), or
+    on the right directory with the wrong name, refuses
+    here."""
     fd = anchor_dir(Path(out).parent)
     st = os.fstat(fd)
     if (st.st_dev, st.st_ino) in store_dir_identities(store_dir):
-        allowed = {Path(a).resolve() for a in allow_files}
-        if Path(out).resolve() not in allowed:
+        ident = (st.st_dev, st.st_ino)
+        exempt = False
+        for a in allow_files:
+            a = Path(a)
+            try:
+                pst = os.stat(a.parent)
+            except OSError:
+                continue
+            if (pst.st_dev, pst.st_ino) == ident \
+                    and a.name == Path(out).name:
+                exempt = True
+                break
+        if not exempt:
             os.close(fd)
             raise AnchorRefused(
                 "the --out parent directory anchored onto a "
