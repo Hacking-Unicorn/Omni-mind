@@ -61,6 +61,7 @@ sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
 import fact_conflicts  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 import trust  # noqa: E402
 
 RECORDS_DIR = STORE_DIR / "records"
@@ -359,7 +360,17 @@ def build_nodes(record, record_artifact, run_id):
 def register_run(record, record_path, dag_path=DAG_FILE,
                  params_path=PARAMS_FILE):
     """Append this run's nodes (and the parameters node, if new)
-    to the provenance DAG. Returns the list of node ids added."""
+    to the provenance DAG. Returns the list of node ids added.
+
+    The append is a LOCKED MERGE (BL-34 F-3): the nodes are
+    built locally, then provenance.append_artifacts re-reads
+    the current DAG under dag_lock and appends only the ids
+    not already present. The pre-rung-3 shape read the DAG,
+    mutated the in-memory copy, and wrote it back with an
+    unconditional write_text — a locked importance marking
+    that landed between the read and the write was silently
+    erased (10 of Red's 20 trials; 12 of 12 in the rung-3
+    rebuild)."""
     def rel(p):
         p = Path(p).resolve()
         try:
@@ -367,17 +378,11 @@ def register_run(record, record_path, dag_path=DAG_FILE,
         except ValueError:
             return str(p)
 
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     add({"id": "trust-adjudication-parameters-v1",
          "kind": "trust-adjudication-parameters",
@@ -401,8 +406,8 @@ def register_run(record, record_path, dag_path=DAG_FILE,
         else:
             lid = node["id"].rsplit("-", 1)[1]
             add(node, record["leanings"][lid]["canonical"].encode())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 # ----------------------------------------------------------------

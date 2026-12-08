@@ -65,6 +65,7 @@ RECORDS_DIR = STORE_DIR / "records"
 
 sys.path.insert(0, str(STORE_DIR))
 import distill  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 
 
 def canonical(obj):
@@ -269,7 +270,14 @@ def register_run(record, record_path, dag_path=DAG_FILE,
     """Append this run's nodes (and the parameters node, if new) to
     the provenance DAG. Artifact paths are written repo-relative
     when the record lives under the repo, absolute otherwise.
-    Returns the list of node ids added."""
+    Returns the list of node ids added.
+
+    The append is a LOCKED MERGE (BL-34 F-3): nodes are built
+    locally, then provenance.append_artifacts merges them
+    under dag_lock from a fresh read. The pre-rung-3 shape
+    (read, mutate in memory, unconditional write_text) could
+    silently erase a concurrent writer's append — including
+    a never-forget marking."""
     import hashlib
 
     def rel(p):
@@ -279,17 +287,11 @@ def register_run(record, record_path, dag_path=DAG_FILE,
         except ValueError:
             return str(p)
 
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     params_bytes = Path(params_path).read_bytes()
     add({"id": "affect-parameters-v1", "kind": "affect-parameters",
@@ -313,8 +315,8 @@ def register_run(record, record_path, dag_path=DAG_FILE,
             pid = node["id"].rsplit("-", 1)[1]
             add(node, record["projections"][pid]["canonical"]
                 .encode())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def main(argv=None):

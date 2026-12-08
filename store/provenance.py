@@ -25,6 +25,11 @@ by the record that created it — the importance-marking node's
 record, or the formation record that is the memory's parent — and
 a backing record whose memory carries no marker (or a different
 one) is a stripped or forged marker: reported, exit nonzero.
+The reconciliation also runs the other way (BL-34 F-3): a
+marking RECORD whose verdict is MARKED but which no
+importance-marking node names is an orphaned marking — the
+marking was erased from the DAG while its record survived —
+and is likewise reported, exit nonzero.
 """
 
 import contextlib
@@ -34,6 +39,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from datetime import date as _date
 from pathlib import Path
 
@@ -89,16 +95,24 @@ def load_dag():
 # construct_trio), and the formation transactions in
 # form.py and surprise.py — plus surprise.py's decision-node
 # and gate-registration appends. The snapshot-restore shape
-# is extinct (pinned by a census source test). The
-# remaining DAG writers — the register_run / registration
-# appends in adjudicate, trust, affect, filing, english,
-# formation_traces, consolidate, mass_consolidate and
-# subtree_consolidate — still write by the old in-memory
-# pattern and are enumerated in the rung evidence as
-# lock-adopters-owed. Their exposure is the narrower
-# lost-update between two concurrent REGISTRATIONS (they
-# restore nothing); the erasure of a marking by a rollback
-# is closed.
+# is extinct (pinned by a census source test).
+#
+# RUNG 3 (BL-34 F-3) completes the adoption: the nine
+# register writers the paragraph above used to enumerate as
+# lock-adopters-owed — adjudicate, trust, affect, filing,
+# english, formation_traces, consolidate, mass_consolidate,
+# subtree_consolidate — now merge through append_artifacts /
+# update_dag like everyone else. Red's F-3 demonstration was
+# that the "narrower lost-update" framing was wrong: an
+# unlocked register_run interleaved with a locked importance
+# mark erased the marking in 10 of her 20 trials (12 of 12
+# in the rung-3 census rebuild), because a whole-DAG
+# write_text destroys whatever landed after the writer's
+# read, marking included. As of this rung there is no
+# unlocked DAG writer left in the store: every write travels
+# through dag_lock, and write_dag_at publishes atomically
+# (temp + rename), so lock-free READERS never see a partial
+# file either.
 
 @contextlib.contextmanager
 def dag_lock(store_dir):
@@ -126,8 +140,32 @@ def read_dag_at(store_dir):
 
 
 def write_dag_at(store_dir, dag):
-    (Path(store_dir) / "provenance.json").write_text(
-        json.dumps(dag, indent=1) + "\n")
+    """Publish the DAG atomically (BL-34 F-3): serialize to a
+    temp file in the same directory, fsync, and os.replace
+    over provenance.json. A concurrent reader therefore sees
+    the old DAG or the new one, never a truncated file — the
+    pre-rung-3 write_text published in place, and readers
+    racing a registration observed partial JSON. Callers hold
+    dag_lock (append_artifacts / remove_artifacts /
+    update_dag), so writers are serialized as well; the
+    rename is what makes the write atomic for READERS, who
+    take no lock."""
+    store_dir = Path(store_dir)
+    target = store_dir / "provenance.json"
+    fd, tmp = tempfile.mkstemp(prefix=".provenance.json.tmp-",
+                               dir=store_dir)
+    try:
+        with os.fdopen(fd, "w") as fh:
+            fh.write(json.dumps(dag, indent=1) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, target)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def append_artifacts(store_dir, nodes):
@@ -299,6 +337,59 @@ def marker_defects(nodes):
     return defects
 
 
+def orphan_marking_defects(nodes, records_dir):
+    """Orphaned marking records (BL-34 F-3): a list of
+    (memory id, message), one per importance-marking RECORD
+    file on disk whose verdict is MARKED but which no
+    importance-marking node in the DAG names.
+
+    marker_defects cross-checks markers against records for
+    nodes PRESENT in the DAG; it cannot see this case at all.
+    When an unlocked whole-DAG overwrite erased a marking
+    (Red's F-3), the marking node and the marker field
+    vanished together, the record file survived — and verify
+    stayed green over a memory whose never-forget marking had
+    been silently annulled. The record is the surviving half
+    of the marking transaction, so verify now reconciles in
+    this direction too: a MARKED record with no node naming
+    it is a defect, reported, exit nonzero."""
+    defects = []
+    named = set()
+    for node in nodes.values():
+        if node.get("kind") != "importance-marking":
+            continue
+        fname = node.get("artifact", {}).get("file", "")
+        if fname:
+            named.add(Path(fname).name)
+    records_dir = Path(records_dir)
+    if not records_dir.is_dir():
+        return defects
+    for rec_file in sorted(records_dir.glob(
+            "importance-marking-*.json")):
+        if rec_file.name in named:
+            continue
+        try:
+            rec = json.loads(rec_file.read_text())
+        except Exception as e:
+            defects.append(
+                (rec_file.stem, f"importance-marking record "
+                                 f"{rec_file.name} is unreadable "
+                                 f"({e}); its marking cannot be "
+                                 f"reconciled with the DAG"))
+            continue
+        if rec.get("verdict") != "MARKED":
+            continue
+        mem = rec.get("memory", rec_file.stem)
+        defects.append(
+            (mem, f"orphaned importance-marking record "
+                  f"{rec_file.name}: the record marks this "
+                  f"memory never-forget, but no "
+                  f"importance-marking node in the DAG names "
+                  f"it — the marking was erased from the DAG "
+                  f"while its record survives"))
+    return defects
+
+
 def sha256(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -427,6 +518,10 @@ def cmd_verify():
         print(f"FAIL graph: {defect}")
         bad += 1
     for mem, msg in marker_defects(nodes):
+        print(f"FAIL {mem}: {msg}")
+        bad += 1
+    for mem, msg in orphan_marking_defects(
+            nodes, STORE_DIR / "records"):
         print(f"FAIL {mem}: {msg}")
         bad += 1
     if bad:

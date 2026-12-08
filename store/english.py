@@ -49,6 +49,8 @@ import re
 import sys
 from pathlib import Path
 
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
+
 STORE_DIR = Path(__file__).resolve().parent
 REPO = STORE_DIR.parent
 PARAMS_FILE = STORE_DIR / "english-parameters.json"
@@ -561,7 +563,14 @@ def register_render(record, record_path, dag_path=DAG_FILE,
                     params_path=PARAMS_FILE):
     """Append the parameters node (if new) and the render-record
     node to the provenance DAG. Returns node ids added.
-    Mirrors adjudicate.register_run."""
+    Mirrors adjudicate.register_run.
+
+    The append is a LOCKED MERGE (BL-34 F-3): nodes are built
+    locally, then provenance.append_artifacts merges them
+    under dag_lock from a fresh read. The pre-rung-3 shape
+    (read, mutate in memory, unconditional write_text) could
+    silently erase a concurrent writer's append — including
+    a never-forget marking."""
     def rel(p):
         p = Path(p).resolve()
         try:
@@ -569,17 +578,11 @@ def register_render(record, record_path, dag_path=DAG_FILE,
         except ValueError:
             return str(p)
 
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = sha256(artifact_bytes)
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     add({"id": NODE_PARAMS, "kind": "english-parameters",
          "artifact": {"file": rel(params_path)},
@@ -606,8 +609,8 @@ def register_render(record, record_path, dag_path=DAG_FILE,
                  f"every record it renders; source_eligible: "
                  f"false — a rendering is never a source."},
         Path(record_path).read_bytes())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def main(argv=None):
@@ -2003,13 +2006,13 @@ def build_ingest(date, documents=None, rparams=None, params=None):
 # register_render / adjudicate.register_run).
 # ----------------------------------------------------------------
 
-def _dag_add(dag, have, added, node, artifact_bytes):
-    if node["id"] in have:
-        return
+def _dag_add(nodes_out, node, artifact_bytes):
+    """Collect a node for the locked merge (BL-34 F-3): the
+    sha is computed locally; presence/absence is decided by
+    provenance.append_artifacts under dag_lock, whose return
+    value is the register function's return value."""
     node["sha256"] = sha256(artifact_bytes)
-    dag["artifacts"].append(node)
-    have.add(node["id"])
-    added.append(node["id"])
+    nodes_out.append(node)
 
 
 def _rel(p):
@@ -2039,13 +2042,12 @@ def _reader_params_node(date):
 
 def register_ingest(claims_fixture, claims_path, ingest,
                     ingest_path, dag_path=DAG_FILE):
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    # LOCKED MERGE (BL-34 F-3), as in register_render.
+    nodes_out = []
     date = ingest["date"]
-    _dag_add(dag, have, added, _reader_params_node(date),
+    _dag_add(nodes_out, _reader_params_node(date),
              READER_PARAMS_FILE.read_bytes())
-    _dag_add(dag, have, added,
+    _dag_add(nodes_out,
              {"id": NODE_CORPUS, "kind": "english-corpus-fixture",
               "artifact": {"file": _rel(CORPUS_FILE)},
               "parents": [NODE_READER_PARAMS],
@@ -2057,7 +2059,7 @@ def register_ingest(claims_fixture, claims_path, ingest,
                       "20 frozen examples, transcribed verbatim "
                       "from design/english-skill-brief.md."},
              CORPUS_FILE.read_bytes())
-    _dag_add(dag, have, added,
+    _dag_add(nodes_out,
              {"id": NODE_HELDOUT, "kind": "english-heldout-fixture",
               "artifact": {"file": _rel(HELDOUT_FILE)},
               "parents": [NODE_READER_PARAMS],
@@ -2073,7 +2075,7 @@ def register_ingest(claims_fixture, claims_path, ingest,
                       "mappings and projection outcomes."},
              HELDOUT_FILE.read_bytes())
     claims_node = claims_fixture["id"]
-    _dag_add(dag, have, added,
+    _dag_add(nodes_out,
              {"id": claims_node, "kind": "fact-claims-fixture",
               "artifact": {"file": _rel(claims_path)},
               "parents": [NODE_CORPUS, NODE_HELDOUT,
@@ -2087,7 +2089,7 @@ def register_ingest(claims_fixture, claims_path, ingest,
                       "of its source document, normalizations "
                       "logged per claim."},
              Path(claims_path).read_bytes())
-    _dag_add(dag, have, added,
+    _dag_add(nodes_out,
              {"id": ingest["run_id"], "kind": "english-ingest-record",
               "artifact": {"file": _rel(ingest_path)},
               "parents": [claims_node, NODE_CORPUS, NODE_HELDOUT,
@@ -2101,18 +2103,17 @@ def register_ingest(claims_fixture, claims_path, ingest,
                       "proposition bookkeeping. Transcription, "
                       "not judgment."},
              Path(ingest_path).read_bytes())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def register_recover(record, record_path, dag_path=DAG_FILE):
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
-    _dag_add(dag, have, added,
+    # LOCKED MERGE (BL-34 F-3), as in register_render.
+    nodes_out = []
+    _dag_add(nodes_out,
              _reader_params_node(record["date"]),
              READER_PARAMS_FILE.read_bytes())
-    _dag_add(dag, have, added,
+    _dag_add(nodes_out,
              {"id": record["run_id"], "kind": "english-recover-record",
               "artifact": {"file": _rel(record_path)},
               "parents": [NODE_RENDER_RECORD, NODE_PARAMS,
@@ -2127,8 +2128,8 @@ def register_recover(record, record_path, dag_path=DAG_FILE):
                       "equivalence. source_eligible: false — "
                       "recovered views are never claims."},
              Path(record_path).read_bytes())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def _main_read(date):

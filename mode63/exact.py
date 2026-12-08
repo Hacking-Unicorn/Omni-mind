@@ -347,8 +347,13 @@ def uniform_probe_e(which, n_samples=200000, seed=777):
 # penta/trio pattern)
 # =======================================================================
 
-def variant_text_mlp11x2(theta):
-    base = (ROOT / "programs" / "mlp11x2.omni").read_text()
+def variant_text_mlp11x2(theta, base_text=None):
+    # base_text: the SEED program text (see
+    # neurongrowth.variant_text; BL-34 claim 1.8 — after the
+    # adoption the working file carries the adopted theta and
+    # the seed literals occur 0 times).
+    base = base_text if base_text is not None else \
+        (ROOT / "programs" / "mlp11x2.omni").read_text()
     th = [int(v) for v in theta]
     pairs = [("p0", "a0, a1"), ("p1", "a0, a2"), ("p2", "a0, a3"),
              ("p3", "a0, a4"), ("p4", "a1, a2"), ("p5", "a1, a3"),

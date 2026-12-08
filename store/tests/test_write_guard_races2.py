@@ -273,24 +273,32 @@ class TestHBCompileUnit(unittest.TestCase):
                      if n.startswith(".omnic-priv-")]
         self.assertEqual(leftovers, [])
 
-    def test_identity_check_refuses_a_reached_plant(self):
-        # Deterministic form of Red's plant, delivered by
-        # hand: while "omnic" runs, the temp is replaced by a
-        # hardlink to a sacrificial file. The compile must
-        # refuse (never land), and the pre-existing target
-        # must keep its bytes. (The sacrificial file itself
-        # receives omnic's write before the check can run —
-        # the stated residual in distill.compile's comment;
-        # the watcher legs below are the ones that assert a
-        # real memory survives, because placement is what
-        # protects it.)
+    def test_compile_output_cannot_be_planted(self):
+        # SUPERSEDED SHAPE (BL-34 F-1/F-6, rung 3): this leg
+        # was test_identity_check_refuses_a_reached_plant —
+        # the same planting mock, asserting the H-B identity
+        # check refused the landing. Red's F-1 showed the
+        # refusal came AFTER omnic's bytes had already been
+        # written through the plant (the sacrificial file
+        # received the write; only the landing was refused),
+        # and F-6 showed the leg's own premise could silently
+        # no-op (the mock's os.link EXDEV, swallowed). Rung 3
+        # removes the path from the invocation: omnic
+        # receives /dev/fd/<fd> of the O_EXCL temp, so the
+        # mock's plant has nothing to unlink or link, the
+        # sacrificial file never receives a byte, and the
+        # compile lands normally. The premise-asserting form
+        # of this leg lives in test_write_guard_races3
+        # (TestR3F6PlantPremise).
         victim = self.td / "sacrificial.omni"
         victim.write_bytes(b"sacrificial\n")
         target = self.td / "out.omni_bc"
         target.write_bytes(b"previous bytes\n")
         real_run = distill.subprocess.run
+        seen = []
 
         def planting_run(argv, **kw):
+            seen.append(str(argv[-1]))
             tmp = Path(argv[-1])
             try:
                 tmp.unlink()
@@ -304,17 +312,24 @@ class TestHBCompileUnit(unittest.TestCase):
             c = distill.Omnic().compile(self.src, target)
         finally:
             distill.subprocess.run = real_run
-        self.assertEqual(c["exit"], 1, c)
-        self.assertIn("plant detected", c["stderr"])
-        self.assertEqual(target.read_bytes(), b"previous bytes\n")
+        self.assertTrue(seen and seen[0].startswith("/dev/fd/"),
+                        f"omnic received a path: {seen}")
+        self.assertEqual(c["exit"], 0, c)
+        self.assertTrue(c["bc_words"])
+        self.assertEqual(victim.read_bytes(), b"sacrificial\n")
+        self.assertNotEqual(target.read_bytes(),
+                            b"previous bytes\n")
         leftovers = [n for n in os.listdir(STORE)
                      if n.startswith(".omnic-priv-")]
         self.assertEqual(leftovers, [])
 
     def test_compile_cross_filesystem_target(self):
-        # /tmp is a different filesystem from the repo on
-        # this box: the landing falls back to the fresh-write
-        # of the verified temp's bytes.
+        # The target lives under the default temp dir, a
+        # different filesystem from the store on this box.
+        # Since BL-34 F-1 the landing is ALWAYS the
+        # descriptor-read + fresh-write (no rename of the
+        # temp remains), so cross-filesystem targets are the
+        # ordinary case, not a fallback.
         out = self.td / "out.omni_bc"
         c = distill.Omnic().compile(self.src, out)
         self.assertEqual(c["exit"], 0, c)

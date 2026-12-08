@@ -49,6 +49,7 @@ Records land in penta-run-2026-12-03/ (repo root).
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 from datetime import date as _date
@@ -138,8 +139,25 @@ def _replace_span(lines, start_pred, end_pred, new_lines):
     return lines[:i] + new_lines + lines[j + 1:]
 
 
+def seed_text():
+    """The arch's SEED program text, read from the pinned
+    program commit (BL-34 claim 1.8; see construct.seed_text
+    for the reasoning)."""
+    r = subprocess.run(
+        ["git", "show",
+         f"{PENTA_PROGRAM_COMMIT}:programs/{ARCH}.omni"],
+        cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError(f"seed_text: git show "
+                         f"{PENTA_PROGRAM_COMMIT}:programs/"
+                         f"{ARCH}.omni failed: "
+                         f"{r.stderr.strip()}")
+    return r.stdout
+
+
 def adopted_source(theta, today):
-    text = pt.variant_text_mlp11(theta)
+    text = pt.variant_text_mlp11(theta,
+                               base_text=seed_text())
     rec_name = f"construction-formation-{ARCH}-{today}.json"
     note = [
         f"// ADOPTED {today} by CONSTRUCTION — discovery channel:",
@@ -357,9 +375,18 @@ def form_arch(root, theta, decision, today):
         "sha256": sha256(prog_path.read_bytes()),
         "verdict": {"reading": "ADOPTED",
                     "discovery_channel": "construction"}})
-    own_ids = [pre_id, form_id, adopt_id]
-    provenance.append_artifacts(store_dir,
-                                 new_nodes)
+    # own_ids is the append's RETURN VALUE (BL-34 F-4), as
+    # in construct.py: rollback removes only ids this call
+    # proves it appended, and a foreign node that took one
+    # of the three ids first aborts the formation.
+    own_ids = provenance.append_artifacts(store_dir,
+                                          new_nodes)
+    if set(own_ids) != {pre_id, form_id, adopt_id}:
+        rollback()
+        record["verdict"] = "ABORT: a construction node id " \
+                            "was appended by another writer " \
+                            "first (rolled back)"
+        return record, 2
 
     ok, msg = surprise._provenance_verify(store_dir)
     record["leg_provenance"] = {"pass": ok, "summary": msg}
@@ -389,7 +416,8 @@ def scratch_form(theta, decision, today):
 
 def cmd_verify():
     theta = WITNESS
-    text = pt.variant_text_mlp11(theta)
+    text = pt.variant_text_mlp11(theta,
+                               base_text=seed_text())
     with tempfile.TemporaryDirectory(
             prefix="penta-witness-") as td:
         cand = Path(td) / f"{ARCH}.omni"

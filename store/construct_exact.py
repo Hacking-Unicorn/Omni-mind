@@ -62,6 +62,7 @@ Records land in exact-run-2026-12-03/ (repo root).
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 from datetime import date as _date
@@ -194,9 +195,26 @@ def _replace_span(lines, start_pred, end_pred, new_lines):
     return lines[:i] + new_lines + lines[j + 1:]
 
 
+def seed_text():
+    """The arch's SEED program text, read from the pinned
+    program commit (BL-34 claim 1.8; see construct.seed_text
+    for the reasoning)."""
+    r = subprocess.run(
+        ["git", "show",
+         f"{EXACT_PROGRAM_COMMIT}:programs/{ARCH}.omni"],
+        cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError(f"seed_text: git show "
+                         f"{EXACT_PROGRAM_COMMIT}:programs/"
+                         f"{ARCH}.omni failed: "
+                         f"{r.stderr.strip()}")
+    return r.stdout
+
+
 def adopted_source(theta, today, channel="construction",
                    tuner_note=None):
-    text = ex.variant_text_mlp11x2(theta)
+    text = ex.variant_text_mlp11x2(theta,
+                                   base_text=seed_text())
     rec_name = f"construction-formation-{ARCH}-{today}.json"
     if channel == "construction":
         note = [
@@ -461,9 +479,18 @@ def form_arch(root, theta, decision, today,
         "verdict": {"reading": "ADOPTED",
                     "discovery_channel": channel,
                     "composes": citizen_id}})
-    own_ids = [pre_id, form_id, adopt_id]
-    provenance.append_artifacts(store_dir,
-                                 new_nodes)
+    # own_ids is the append's RETURN VALUE (BL-34 F-4), as
+    # in construct.py: rollback removes only ids this call
+    # proves it appended, and a foreign node that took one
+    # of the three ids first aborts the formation.
+    own_ids = provenance.append_artifacts(store_dir,
+                                          new_nodes)
+    if set(own_ids) != {pre_id, form_id, adopt_id}:
+        rollback()
+        record["verdict"] = "ABORT: a construction node id " \
+                            "was appended by another writer " \
+                            "first (rolled back)"
+        return record, 2
 
     ok, msg = surprise._provenance_verify(store_dir)
     record["leg_provenance"] = {"pass": ok, "summary": msg}
@@ -496,7 +523,8 @@ def scratch_form(theta, decision, today,
 
 def cmd_verify():
     theta = WITNESS
-    text = ex.variant_text_mlp11x2(theta)
+    text = ex.variant_text_mlp11x2(theta,
+                                   base_text=seed_text())
     with tempfile.TemporaryDirectory(
             prefix="exact-witness-") as td:
         cand = Path(td) / f"{ARCH}.omni"

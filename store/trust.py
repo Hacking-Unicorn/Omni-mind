@@ -80,6 +80,7 @@ CHECK_RECORD = STORE_DIR / "records" / "fact-conflict-check-2026-12-03.json"
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 
 RECORDS_DIR = STORE_DIR / "records"
 ANNOTATED_RECORD = CHECK_RECORD.with_name(
@@ -394,7 +395,14 @@ def build_nodes(record, record_artifact, run_id):
 def register_run(record, record_path, dag_path=DAG_FILE,
                  params_path=PARAMS_FILE):
     """Append this run's nodes (and the parameters node, if new) to
-    the provenance DAG. Returns the list of node ids added."""
+    the provenance DAG. Returns the list of node ids added.
+
+    The append is a LOCKED MERGE (BL-34 F-3): nodes are built
+    locally, then provenance.append_artifacts merges them
+    under dag_lock from a fresh read. The pre-rung-3 shape
+    (read, mutate in memory, unconditional write_text) could
+    silently erase a concurrent writer's append — including
+    a never-forget marking."""
     def rel(p):
         p = Path(p).resolve()
         try:
@@ -402,17 +410,11 @@ def register_run(record, record_path, dag_path=DAG_FILE,
         except ValueError:
             return str(p)
 
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     add({"id": "source-trust-parameters-v1",
          "kind": "source-trust-parameters",
@@ -437,8 +439,8 @@ def register_run(record, record_path, dag_path=DAG_FILE,
             tid = node["id"].rsplit("-", 1)[1]
             add(node, record["transitions"][tid]["canonical"]
                 .encode())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 # ----------------------------------------------------------------

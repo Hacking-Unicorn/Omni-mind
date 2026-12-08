@@ -87,6 +87,7 @@ GENERALIZATION_NODE = "distill-run-2026-12-03-grown"
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 import subtree_consolidate as sc  # noqa: E402
 
 NATS_PER_WORD = distill.NATS_PER_WORD
@@ -475,17 +476,17 @@ def _provenance_verify():
 def register_nodes(index_path=INDEX_FILE,
                    membership_path=MEMBERSHIP_FILE,
                    dag_path=DAG_FILE):
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    # LOCKED MERGE (BL-34 F-3): nodes are built locally, then
+    # provenance.append_artifacts merges them under dag_lock
+    # from a fresh read. The pre-rung-3 shape (read, mutate in
+    # memory, unconditional write_text) could silently erase
+    # a concurrent writer's append — including a never-forget
+    # marking.
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = sha256(artifact_bytes)
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     produced = {"date": RUN_DATE, "run": RUN_ID,
                 "tool": "store/filing.py"}
@@ -524,25 +525,24 @@ def register_nodes(index_path=INDEX_FILE,
                  "re-verified), every non-member at exactly 0.0 "
                  "(trit 0) with its reason."},
         Path(membership_path).read_bytes())
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def register_run_record(record_path, dag_path=DAG_FILE):
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    if RUN_ID in have:
-        return []
-    dag["artifacts"].append({
+    # LOCKED MERGE (BL-34 F-3), as in register_nodes: the
+    # presence check and the append are one locked operation
+    # (append_artifacts), not a read followed by a write.
+    node = {
         "id": RUN_ID, "kind": "filing-run-record",
         "artifact": {"file": _rel(record_path)},
         "parents": [PARAMS_ID, INDEX_ID, MEMBERSHIP_ID],
         "produced_by": {"date": RUN_DATE, "run": RUN_ID,
                         "tool": "store/filing.py"},
         "sha256": sha256(Path(record_path).read_bytes()),
-        "verdict": {"reading": "see record"}})
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return [RUN_ID]
+        "verdict": {"reading": "see record"}}
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       [node])
 
 
 # ---------------------------------------------------------------------------

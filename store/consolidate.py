@@ -92,6 +92,7 @@ import affect  # noqa: E402
 import distill  # noqa: E402
 import form  # noqa: E402
 import importance  # noqa: E402  (the never-forget marker, BL-27 F-2)
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 import surprise  # noqa: E402
 
 HISTORICAL_CONTROL_K7_NATS = -33.27  # formation report SS4, rounded
@@ -442,18 +443,19 @@ def register_nodes(schedule_record, trajectories, schedule_path,
     """Append the parameters, schedule, and replay-step nodes
     (idempotent: ids already present are skipped). step_files maps
     (label, k) -> the raw distill record file to register. Returns
-    the list of node ids added."""
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    the list of node ids added.
+
+    The append is a LOCKED MERGE (BL-34 F-3): nodes are built
+    locally, then provenance.append_artifacts merges them
+    under dag_lock from a fresh read. The pre-rung-3 shape
+    (read, mutate in memory, unconditional write_text) could
+    silently erase a concurrent writer's append — including
+    a never-forget marking."""
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = sha256(artifact_bytes)
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     produced = {"date": GATE_DATE, "run": RUN_ID,
                 "tool": "store/consolidate.py"}
@@ -494,31 +496,32 @@ def register_nodes(schedule_record, trajectories, schedule_path,
                      f"verdict {step['verdict']}"},
             Path(path).read_bytes())
 
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def register_run_record(record_path, schedule_record,
                         dag_path=DAG_FILE):
     """Append the run-record node (parents: the schedule and every
-    replay step). Idempotent. Returns added ids."""
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    if RUN_ID in have:
-        return []
+    replay step). Idempotent. Returns added ids.
+
+    LOCKED MERGE (BL-34 F-3): step_ids are deterministic in
+    the schedule record, so the node is built locally and
+    merged by provenance.append_artifacts under dag_lock;
+    its presence check is part of the locked operation."""
     step_ids = [step_node_id(label, s["k"])
                 for label in ("scheduled", "control")
                 for s in schedule_record["trajectories"][label]]
-    dag["artifacts"].append({
+    node = {
         "id": RUN_ID, "kind": "consolidation-run-record",
         "artifact": {"file": _rel(record_path)},
         "parents": [SCHEDULE_ID] + step_ids,
         "produced_by": {"date": GATE_DATE, "run": RUN_ID,
                         "tool": "store/consolidate.py"},
         "sha256": sha256(Path(record_path).read_bytes()),
-        "verdict": {"reading": schedule_record["verdict"]}})
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return [RUN_ID]
+        "verdict": {"reading": schedule_record["verdict"]}}
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       [node])
 
 
 # ---------------------------------------------------------------------------

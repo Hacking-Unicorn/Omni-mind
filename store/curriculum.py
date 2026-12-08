@@ -564,8 +564,10 @@ def adopt(prog, omnic):
     # and, on a post-write failure, restored the snapshot
     # bytes it had read before the legs — erasing anything
     # appended in between, an importance marking included.
-    provenance.append_artifacts(STORE_DIR, new_nodes)
-    own_ids = [n["id"] for n in new_nodes]
+    # own_ids is the append's RETURN VALUE (BL-34 F-4):
+    # rollback below removes only ids this call proves it
+    # appended — never an id another writer landed first.
+    own_ids = provenance.append_artifacts(STORE_DIR, new_nodes)
 
     def rollback():
         # Surgical (BL-33 M-B): remove exactly this run's

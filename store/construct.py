@@ -234,8 +234,36 @@ BRIEF_DERIVATIONS = {
 }
 
 
+def seed_text(arch):
+    """The arch's SEED program text, read from the pinned
+    neuron-growth commit (BL-34 claim 1.8). The variant
+    builders substitute seed literals; after this module's
+    own adoption rewrote programs/<arch>.omni with the
+    adopted theta, the working file no longer contains those
+    literals and building from it asserts (pattern occurs
+    0x). The seed is immutable history, so it is read from
+    the same pinned blob the pre-construction node cites."""
+    r = subprocess.run(
+        ["git", "show",
+         f"{NEURON_GROWTH_HEAD}:programs/{arch}.omni"],
+        cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError(
+            f"seed_text: git show {NEURON_GROWTH_HEAD}:"
+            f"programs/{arch}.omni failed: "
+            f"{r.stderr.strip()}")
+    return r.stdout
+
+
 def adopted_source(arch, theta, today):
-    text = ng.variant_text(arch, theta)
+    if arch not in WITNESSES:
+        raise ValueError(
+            f"adopted_source: no construction witness exists "
+            f"for {arch!r} (the mlp5 exhaustive enumeration "
+            f"is the standing verdict for that arch); there "
+            f"is nothing to form")
+    text = ng.variant_text(arch, theta,
+                           base_text=seed_text(arch))
     sim = ng.ARCHS[arch]["sim"]
     rec_name = f"construction-formation-{arch}-{today}.json"
 
@@ -454,9 +482,23 @@ def form_arch(root, arch, theta, decision, today):
         "sha256": sha256(prog_path.read_bytes()),
         "verdict": {"reading": "ADOPTED",
                     "discovery_channel": "construction"}})
-    own_ids = [pre_id, form_id, adopt_id]
-    provenance.append_artifacts(store_dir,
-                                 new_nodes)
+    # own_ids is the append's RETURN VALUE (BL-34 F-4): the
+    # ids this call proves it appended. The pre-rung-3 shape
+    # assigned the INTENDED ids and ignored the return, so a
+    # rollback could remove a node another writer had
+    # appended first in the check-to-append window.
+    own_ids = provenance.append_artifacts(store_dir,
+                                          new_nodes)
+    if set(own_ids) != {pre_id, form_id, adopt_id}:
+        # A construction node id was already present —
+        # appended by another writer first. This run's
+        # formation is not the one the DAG now records; roll
+        # back only this run's own appends and abort.
+        rollback()
+        record["verdict"] = "ABORT: a construction node id " \
+                            "was appended by another writer " \
+                            "first (rolled back)"
+        return record, 2
 
     ok, msg = _prov_verify(store_dir)
     record["leg_provenance"] = {"pass": ok, "summary": msg}
@@ -657,8 +699,15 @@ def cmd_baseline():
 
 
 def cmd_verify(arch):
+    if arch not in WITNESSES:
+        print(f"construct: ABORT: no construction witness "
+              f"exists for arch {arch!r}; nothing to verify "
+              f"(the mlp5 exhaustive enumeration is the "
+              f"standing verdict for that arch)")
+        return 2
     theta = WITNESSES[arch]
-    text = ng.variant_text(arch, theta)
+    text = ng.variant_text(arch, theta,
+                           base_text=seed_text(arch))
     with tempfile.TemporaryDirectory(prefix="construct-verify-") \
             as td:
         cand = Path(td) / f"{arch}.omni"
@@ -676,6 +725,17 @@ def cmd_verify(arch):
 
 
 def cmd_form(arch):
+    if arch not in WITNESSES:
+        # A principled refusal, not a KeyError (BL-34 claim
+        # 1.8): mlp5's construction attempt ended in an
+        # EXHAUSTIVE enumeration of its theta space — no
+        # witness exists, so there is nothing to form. The
+        # enumeration record (cmd `mlp5`) is the verdict.
+        print(f"construct: ABORT: no construction witness "
+              f"exists for arch {arch!r}; form is not "
+              f"available (the mlp5 exhaustive enumeration "
+              f"is the standing verdict for that arch)")
+        return 2
     theta = WITNESSES[arch]
     model = surprise.family_model(STORE_DIR)
     source_text = adopted_source(arch, theta, TODAY)

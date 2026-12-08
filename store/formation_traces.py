@@ -100,6 +100,7 @@ sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import consolidate  # noqa: E402
 import distill  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 import surprise  # noqa: E402
 
 PERTURBED_SCORE = 0.0
@@ -483,22 +484,26 @@ def gate_run(out_path, register=False, out_fd=None):
     print(f"formation traces gate run: {record['verdict']} "
           f"-> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
-        dag = json.loads(DAG_FILE.read_text())
-        ids = {a["id"] for a in dag["artifacts"]}
-        if RUN_ID not in ids:
-            dag["artifacts"].append({
-                "artifact": {"file": "store/records/"
-                                     + out_path.name},
-                "id": RUN_ID,
-                "kind": "formation-traces-run-record",
-                "parents": ["surprise-gate-2026-12-03",
-                            "consolidation-run-2026-12-03"],
-                "produced_by": {"date": GATE_DATE, "run": RUN_ID,
-                                "tool": "store/"
-                                          "formation_traces.py"},
-                "sha256": sha256(out_path.read_bytes()),
-                "verdict": {"reading": record["verdict"]}})
-            DAG_FILE.write_text(json.dumps(dag, indent=1) + "\n")
+        # LOCKED MERGE (BL-34 F-3): the presence check and the
+        # append are one locked operation
+        # (provenance.append_artifacts). The pre-rung-3 shape
+        # read the DAG, appended in memory, and wrote it back
+        # with an unconditional write_text — the last of the
+        # nine writers Red's F-3 class named.
+        node = {
+            "artifact": {"file": "store/records/"
+                                 + out_path.name},
+            "id": RUN_ID,
+            "kind": "formation-traces-run-record",
+            "parents": ["surprise-gate-2026-12-03",
+                        "consolidation-run-2026-12-03"],
+            "produced_by": {"date": GATE_DATE, "run": RUN_ID,
+                            "tool": "store/"
+                                      "formation_traces.py"},
+            "sha256": sha256(out_path.read_bytes()),
+            "verdict": {"reading": record["verdict"]}}
+        added = provenance.append_artifacts(STORE_DIR, [node])
+        if added:
             ok, msg = surprise._provenance_verify(STORE_DIR)
             print(f"provenance: registered {RUN_ID}; "
                   f"verify: {msg}")

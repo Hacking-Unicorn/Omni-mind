@@ -77,6 +77,7 @@ LABELS = ("mass", "scheduled", "control")
 sys.path.insert(0, str(STORE_DIR))
 import distill  # noqa: E402
 import importance  # noqa: E402  (the never-forget marker, BL-30 N-2)
+import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 import subtree_consolidate as sc  # noqa: E402
 
 NATS_PER_WORD = sc.NATS_PER_WORD
@@ -304,18 +305,19 @@ def register_nodes(schedule_record, trajectories, schedule_path,
                    params_path=PARAMS_FILE):
     """Append the parameters, schedule, and replay-step nodes
     (idempotent). step_files maps (label, k) -> the raw step
-    record file. Returns the list of node ids added."""
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    added = []
+    record file. Returns the list of node ids added.
+
+    The append is a LOCKED MERGE (BL-34 F-3): nodes are built
+    locally, then provenance.append_artifacts merges them
+    under dag_lock from a fresh read. The pre-rung-3 shape
+    (read, mutate in memory, unconditional write_text) could
+    silently erase a concurrent writer's append — including
+    a never-forget marking."""
+    nodes_out = []
 
     def add(node, artifact_bytes):
-        if node["id"] in have:
-            return
         node["sha256"] = sha256(artifact_bytes)
-        dag["artifacts"].append(node)
-        have.add(node["id"])
-        added.append(node["id"])
+        nodes_out.append(node)
 
     produced = {"date": GATE_DATE, "run": RUN_ID,
                 "tool": "store/mass_consolidate.py"}
@@ -358,29 +360,37 @@ def register_nodes(schedule_record, trajectories, schedule_path,
                      f"verdict {step['verdict']}"},
             Path(path).read_bytes())
 
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    return provenance.append_artifacts(Path(dag_path).parent,
+                                       nodes_out)
 
 
 def register_run_record(record_path, dag_path=DAG_FILE):
     """Append the run-record node (parents: the schedule and
-    every replay step). Idempotent. Returns added ids."""
-    dag = json.loads(Path(dag_path).read_text())
-    have = {a["id"] for a in dag["artifacts"]}
-    if RUN_ID in have:
-        return []
-    step_ids = [a["id"] for a in dag["artifacts"]
-                if a["kind"] == "mass-consolidation-replay-step"]
-    dag["artifacts"].append({
+    every replay step). Idempotent. Returns added ids.
+
+    LOCKED MERGE (BL-34 F-3): the step ids are read from the
+    DAG, so the read and the append are one locked operation
+    (provenance.update_dag) — the parents are computed from
+    the fresh DAG under the lock, not from a stale snapshot."""
+    node = {
         "id": RUN_ID, "kind": "mass-consolidation-run-record",
         "artifact": {"file": _rel(record_path)},
-        "parents": [SCHEDULE_ID] + step_ids,
         "produced_by": {"date": GATE_DATE, "run": RUN_ID,
                         "tool": "store/mass_consolidate.py"},
         "sha256": sha256(Path(record_path).read_bytes()),
-        "verdict": {"reading": "see record"}})
-    Path(dag_path).write_text(json.dumps(dag, indent=1) + "\n")
-    return [RUN_ID]
+        "verdict": {"reading": "see record"}}
+
+    def _merge(dag):
+        if RUN_ID in {a["id"] for a in dag["artifacts"]}:
+            return []
+        step_ids = [a["id"] for a in dag["artifacts"]
+                    if a["kind"]
+                    == "mass-consolidation-replay-step"]
+        node["parents"] = [SCHEDULE_ID] + step_ids
+        dag["artifacts"].append(node)
+        return [RUN_ID]
+
+    return provenance.update_dag(Path(dag_path).parent, _merge)
 
 
 # ---------------------------------------------------------------------------

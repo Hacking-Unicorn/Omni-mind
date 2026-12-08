@@ -352,8 +352,11 @@ def uniform_probe(sim_fn, bounds, n_samples=200000, seed=777):
 # penta.variant_text_mlp11 pattern)
 # =======================================================================
 
-def variant_text_mlp11t(theta):
-    base = (ROOT / "programs" / "mlp11t.omni").read_text()
+def variant_text_mlp11t(theta, base_text=None):
+    # base_text: the SEED program text (see
+    # neurongrowth.variant_text; BL-34 claim 1.8).
+    base = base_text if base_text is not None else \
+        (ROOT / "programs" / "mlp11t.omni").read_text()
     th = [int(v) for v in theta]
     lines = [("h0", "a0, a1, a2"), ("h1", "a0, a1, a3"),
              ("h2", "a0, a1, a4"), ("h3", "a0, a2, a3"),

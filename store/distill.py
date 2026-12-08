@@ -397,36 +397,51 @@ class Omnic:
         # the whole subprocess spawn plus compile: a watcher
         # unlinked each temp name as it appeared and hardlinked
         # a marked memory in its place, so omnic's write landed
-        # in the memory (attempt 1). The temp now lives in a
-        # PRIVATE DIRECTORY (mkdtemp, mode 0700, pid + random
-        # name) at the STORE ROOT — outside the shared work
-        # directory the watcher watches, which is the move
-        # Red's fix shape prescribes — under a random inner
-        # name this call creates O_EXCL. And the temp's
-        # identity is VERIFIED before anything lands:
-        # (device, inode) unchanged since this call created
-        # it, link count exactly 1 — a plant that somehow
-        # reached the temp is detected and refused, never
-        # landed and never written through. The landing is a
-        # rename when the private dir and the target share a
-        # filesystem (the in-repo case); across filesystems it
-        # falls back to writing the verified temp's BYTES to
-        # the target through fresh_write_bytes, whose O_EXCL
-        # create after unlink never writes through a plant
-        # either. With dir_fd, the rename / fresh write are
-        # relative to the anchored directory (BL-31 H3), so a
-        # directory swap cannot redirect the landing; omnic
-        # itself still opens the temp by path, but the temp
-        # sits outside every directory the demonstrated
-        # watcher watches, and a swap that diverted omnic's
-        # write would leave our temp empty — the landing then
-        # carries empty/stale-free bytes and soundness fails
-        # closed, with no store byte touched. Stated residual,
-        # the same one Red's prescription carries: a watcher
-        # that discovers the private directory AND wins the
-        # spawn race can still plant before omnic opens; the
-        # identity check then fails the compile closed, but
-        # cannot unwrite bytes already written through.
+        # in the memory (attempt 1). H-B's answer moved the
+        # temp into a private directory at the store root and
+        # verified its (device, inode) identity before landing.
+        #
+        # BL-34 F-1: H-B's answer was detection, not
+        # prevention. Red's store-root watcher swapped the
+        # private temp for a symlink to mem_0 DURING the
+        # compile and destroyed the memory on attempt 1; the
+        # identity check then refused the landing, but the
+        # bytes were already written through — omnic had been
+        # handed a PATH, and a path can be re-resolved to a
+        # different file between our create and omnic's open.
+        # Rung 3 removes the path from the invocation: the
+        # temp is created O_EXCL in the private directory as
+        # before, but the descriptor is KEPT OPEN and omnic
+        # receives /dev/fd/<fd> (pass_fds) — the already-open
+        # inode, which no directory entry manipulation can
+        # redirect. The output is read back from the held
+        # descriptor and landed through fresh_write_bytes
+        # (unlink + O_EXCL create relative to dir_fd when
+        # given), so no rename of an attacker-visible name
+        # remains anywhere in the flow. A watcher that finds
+        # the private directory can rename or symlink the
+        # temp's NAME all it likes: omnic's writes travel
+        # through the descriptor to the inode this call
+        # created, and the landing reads from the same
+        # descriptor.
+        #
+        # The (dev, ino) identity check survives only as an
+        # ADVISORY (BL-34 F-6): it is blind to unlink+recreate
+        # inode reuse and its census leg's premise proved
+        # environment-dependent, so it no longer gates
+        # anything — a mismatch is noted in the result's
+        # stderr, never acted on. Prevention is carried by
+        # the descriptor, not by detection.
+        #
+        # FALLBACK (stated per the rung-3 brief): on a
+        # platform without /dev/fd, compile falls back to the
+        # H-B shape — omnic receives the temp PATH, the
+        # identity check resumes its old gating role, and the
+        # landing is the rename / fresh-write of that path.
+        # The fallback carries H-B's stated residual (a plant
+        # that lands before omnic opens is detected, not
+        # prevented); the descriptor path is the supported
+        # shape and the one the census exercises.
         out_bc = Path(out_bc)
         priv_fallback_note = ""
         try:
@@ -438,19 +453,18 @@ class Omnic:
                 prefix=f".omnic-priv-{os.getpid()}-"))
             # Placement degraded (the rung-2 cold judge's
             # F4): say so in the result rather than degrading
-            # silently. The identity check still applies.
+            # silently.
             priv_fallback_note = (
                 "omnic: the store root was not writable for "
                 "the private temp directory; it was created "
                 "in the default temp dir instead (BL-33 H-B "
-                "placement degraded, identity check intact)")
+                "placement degraded)")
         inner = f"out-{secrets.token_hex(8)}.omni_bc"
         tmp_path = priv / inner
         try:
-            fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT
+            fd = os.open(tmp_path, os.O_RDWR | os.O_CREAT
                          | os.O_EXCL, 0o600)
             st = os.fstat(fd)
-            os.close(fd)
         except OSError:
             shutil.rmtree(priv, ignore_errors=True)
             raise
@@ -466,10 +480,22 @@ class Omnic:
             except OSError:
                 pass
 
-        r = subprocess.run([self.bin, "compile", str(src),
-                            str(tmp_path)],
-                           cwd=self.dir, capture_output=True,
-                           text=True)
+        use_fd = Path("/dev/fd").is_dir()
+        if use_fd:
+            r = subprocess.run(
+                [self.bin, "compile", str(src),
+                 f"/dev/fd/{fd}"],
+                cwd=self.dir, capture_output=True,
+                text=True, pass_fds=(fd,))
+        else:
+            r = subprocess.run(
+                [self.bin, "compile", str(src),
+                 str(tmp_path)],
+                cwd=self.dir, capture_output=True,
+                text=True)
+        # Advisory identity observation (BL-34 F-6): reported,
+        # never gated on — see the header comment.
+        advisory = ""
         try:
             st2 = tmp_path.stat()
         except OSError:
@@ -477,51 +503,76 @@ class Omnic:
         if st2 is not None and ((st2.st_dev, st2.st_ino)
                                 != tmp_ident
                                 or st2.st_nlink != 1):
-            # The temp this call created was replaced or
-            # linked under another name mid-compile (BL-33
-            # H-B's plant, if it ever reaches this far).
-            # Refuse: drop our entries, never land, never
-            # touch the target, fail the compile closed.
-            _cleanup_priv()
-            return {"exit": 1, "bc_words": None,
-                    "stderr": (r.stderr.strip() + "\n" if
-                               r.stderr.strip() else "")
-                    + "omnic: the private temp output's "
-                      "identity changed during compilation "
-                      "(plant detected); refusing to use it "
-                      "(BL-33 H-B)"}
-        if st2 is not None:
-            try:
-                if dir_fd is not None:
-                    os.replace(tmp_path, out_bc.name,
-                               dst_dir_fd=dir_fd)
-                else:
-                    os.replace(tmp_path, out_bc)
-            except OSError as e:
-                if e.errno != errno.EXDEV:
-                    _cleanup_priv()
-                    raise
-                # Cross-filesystem target: land the verified
-                # temp's bytes through the fresh-write
-                # discipline (unlink, O_EXCL create, fd write)
-                # — a plant at the target is removed as a
-                # directory entry, never written through.
-                fresh_write_bytes(out_bc, tmp_path.read_bytes(),
-                                  dir_fd=dir_fd)
+            advisory = ("omnic: advisory — the private temp "
+                        "output's path identity changed during "
+                        "compilation; the output was taken from "
+                        "the held descriptor, not the path "
+                        "(BL-34 F-1/F-6)")
+            if not use_fd:
+                # Fallback path only: without /dev/fd the
+                # identity check is the gate (H-B's shape,
+                # with H-B's residual).
+                os.close(fd)
+                _cleanup_priv()
+                return {"exit": 1, "bc_words": None,
+                        "stderr": (r.stderr.strip() + "\n" if
+                                   r.stderr.strip() else "")
+                        + "omnic: the private temp output's "
+                          "identity changed during compilation "
+                          "(plant detected); refusing to use "
+                          "it (BL-33 H-B fallback)"}
+        if use_fd:
+            os.lseek(fd, 0, os.SEEK_SET)
+            chunks = []
+            while True:
+                chunk = os.read(fd, 1 << 20)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            data = b"".join(chunks)
+            os.close(fd)
+            if data:
+                fresh_write_bytes(out_bc, data, dir_fd=dir_fd)
+            else:
+                # omnic produced nothing: the target must not
+                # keep a previous run's bytes (the pre-H4 code
+                # unlinked the target before compiling; same
+                # net state).
+                prepare_fresh_target(out_bc, dir_fd=dir_fd)
             _cleanup_priv()
         else:
-            # omnic produced nothing: the target must not keep
-            # a previous run's bytes (the pre-H4 code unlinked
-            # the target before compiling; same net state).
-            _cleanup_priv()
-            prepare_fresh_target(out_bc, dir_fd=dir_fd)
+            os.close(fd)
+            if st2 is not None:
+                try:
+                    if dir_fd is not None:
+                        os.replace(tmp_path, out_bc.name,
+                                   dst_dir_fd=dir_fd)
+                    else:
+                        os.replace(tmp_path, out_bc)
+                except OSError as e:
+                    if e.errno != errno.EXDEV:
+                        _cleanup_priv()
+                        raise
+                    fresh_write_bytes(
+                        out_bc, tmp_path.read_bytes(),
+                        dir_fd=dir_fd)
+                _cleanup_priv()
+            else:
+                _cleanup_priv()
+                prepare_fresh_target(out_bc, dir_fd=dir_fd)
         words = None
-        if Path(out_bc).exists():
+        if dir_fd is not None:
+            try:
+                words = os.stat(out_bc.name,
+                                dir_fd=dir_fd).st_size // 2
+            except OSError:
+                words = None
+        elif Path(out_bc).exists():
             words = Path(out_bc).stat().st_size // 2
         stderr = r.stderr.strip()
-        if priv_fallback_note:
-            stderr = (stderr + "\n" if stderr else "") \
-                + priv_fallback_note
+        for note in (priv_fallback_note, advisory):
+            if note:
+                stderr = (stderr + "\n" if stderr else "") + note
         return {"exit": r.returncode, "bc_words": words,
                 "stderr": stderr}
 
@@ -692,6 +743,41 @@ def anchor_dir(path):
     owns the descriptor; CLI callers let process exit close it.
     Raises OSError if the path is not an openable directory."""
     return os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+
+
+def anchor_scratch_dir(path, store_dir=STORE_DIR):
+    """anchor_dir for a SCRATCH directory the run will write
+    into (the candidate / bytecode / regression-memories
+    directories of the distill gate), WITH the store-identity
+    fstat anchor_out_dir has carried since BL-33 H-A
+    (BL-34 F-2).
+
+    The bare anchor pins whatever inode the path resolves to
+    at open time — including, after a symlink flip in the
+    window between the work-dir refusal checks and this
+    anchor, the LIVE store's memories directory itself. Red's
+    F-2 flip did exactly that: the candidate descriptor WAS
+    the memories directory, and the run's own writes (which
+    carry memory filenames) overwrote mem_0, mem_1 and mem_3
+    through the descriptor. The descriptor pins the inode;
+    this check refuses to pin a STORE inode. There is no
+    allow-list here: a scratch directory is never
+    legitimately a store directory (the work-dir refusals
+    already forbid the work tree inside the store, and the
+    regression copy's directories are fresh inodes of their
+    own), so any store identity is a refusal, full stop.
+    Raises AnchorRefused (an OSError) before any write."""
+    fd = anchor_dir(path)
+    st = os.fstat(fd)
+    if (st.st_dev, st.st_ino) in store_dir_identities(
+            store_dir):
+        os.close(fd)
+        raise AnchorRefused(
+            f"the scratch directory {path} resolved to a "
+            f"directory inside the live store; anchoring it "
+            f"would aim the run's writes at the store "
+            f"(BL-34 F-2)")
+    return fd
 
 
 def store_identities(store_dir):
@@ -919,6 +1005,33 @@ def work_write_refusal(work):
     return None
 
 
+def dag_tracked_paths(store_dir):
+    """The resolved absolute paths of every artifact the
+    store's provenance DAG tracks by file location, wherever
+    those files live (BL-34 F-5). The DAG's `file` /
+    `embedded_source_in` locations are repo-relative; the set
+    is derived from provenance.json itself, so it cannot
+    drift from what the DAG actually tracks. An unreadable
+    DAG yields the empty set — callers treat that as no
+    additional refusals, and provenance verify is the tool
+    that reports a broken DAG."""
+    store_dir = Path(store_dir)
+    try:
+        dag = json.loads(
+            (store_dir / "provenance.json").read_text())
+    except (OSError, ValueError):
+        return set()
+    repo = store_dir.resolve().parent
+    out = set()
+    for node in dag.get("artifacts", []):
+        art = node.get("artifact", {})
+        for key in ("file", "embedded_source_in"):
+            rel = art.get(key)
+            if rel:
+                out.add((repo / rel).resolve())
+    return out
+
+
 def out_refusal(out, store_dir=STORE_DIR, allow_files=()):
     """None if `out` is a safe record target, else the reason.
     BL-29 F-1 (HIGH): --out was the one path argument the F1
@@ -971,6 +1084,22 @@ def out_refusal(out, store_dir=STORE_DIR, allow_files=()):
             return "it is the same file (hardlink) as store " \
                    f"content {others[0]}; the record would " \
                    "overwrite the store through the alias"
+    # BL-34 F-5: the store-containment check above protects
+    # only what lives under store/, but the provenance DAG
+    # tracks artifacts outside it — programs/*.omni,
+    # mode63/population.py, mind/graph.omni — and Red
+    # overwrote programs/mlp7.omni through adjudicate's
+    # --out, rc 0, because nothing refused a target merely
+    # for being a tracked artifact. Scope decision (Nova,
+    # under Caleb's delegation): DAG-tracked artifacts ARE
+    # inside the protection model, wherever they live. A
+    # resolved target that is a DAG-tracked file is refused
+    # unless it is the caller's own allow-listed record.
+    if out not in allowed and out in dag_tracked_paths(
+            store_dir):
+        return "it is an artifact tracked by the provenance " \
+               "DAG; the record would overwrite tracked " \
+               "content (BL-34 F-5)"
     return None
 
 
@@ -1091,8 +1220,14 @@ def main():
     # redirects nothing: the writes land in the real candidate
     # directory (under its new name), and the store is never
     # resolved into the write path again.
-    cand_fd = anchor_dir(cand_dir)
-    bc_fd = anchor_dir(bc_dir)
+    try:
+        cand_fd = anchor_scratch_dir(cand_dir)
+        bc_fd = anchor_scratch_dir(bc_dir)
+    except OSError as e:
+        print(f"distill: the work directory anchor was "
+              f"refused: {e}; refused before any write",
+              file=sys.stderr)
+        return 2
     stamp_work_dir(work)
 
     record = {"gate": "phase3-distill-admission",
@@ -1349,7 +1484,13 @@ def main():
     # H3, same class as candidate/): a swap of that directory
     # after this point cannot redirect the writes into the
     # live store — they land relative to the descriptor.
-    reg_mem_fd = anchor_dir(reg_dir / "memories")
+    try:
+        reg_mem_fd = anchor_scratch_dir(reg_dir / "memories")
+    except OSError as e:
+        print(f"distill: the regression store anchor was "
+              f"refused: {e}; refused before the regression "
+              f"writes", file=sys.stderr)
+        return 2
     for r in rewritten:
         fresh_write_bytes(
             confined_file(reg_dir / "memories", f"{r['id']}.omni"),

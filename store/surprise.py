@@ -551,8 +551,10 @@ def form_gated(store_dir, source_text, name, value, decision,
                         "surprise_trit":
                             decision["affect"]["projection"]["trit"],
                         "threshold": trace["threshold"]}})
-        own_ids = [n["id"] for n in new_nodes]
-        provenance.append_artifacts(store_dir, new_nodes)
+        # own_ids is the append's RETURN VALUE (BL-34 F-4):
+        # rollback removes only ids this call proves it
+        # appended — never an id another writer landed first.
+        own_ids = provenance.append_artifacts(store_dir, new_nodes)
 
         ok, msg = _provenance_verify(store_dir)
         record["leg_provenance"] = {"pass": ok, "summary": msg}

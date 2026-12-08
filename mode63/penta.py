@@ -246,8 +246,11 @@ def sim_receipts5(sim_fn, theta):
 # neurongrowth.variant_text pattern)
 # =======================================================================
 
-def variant_text_mlp11(theta):
-    base = (ROOT / "programs" / "mlp11.omni").read_text()
+def variant_text_mlp11(theta, base_text=None):
+    # base_text: the SEED program text (see
+    # neurongrowth.variant_text; BL-34 claim 1.8).
+    base = base_text if base_text is not None else \
+        (ROOT / "programs" / "mlp11.omni").read_text()
     th = [int(v) for v in theta]
     lines = [("h0", "a0, a1"), ("h1", "a0, a2"), ("h2", "a0, a3"),
              ("h3", "a0, a4"), ("h4", "a1, a2"), ("h5", "a1, a3"),

@@ -445,8 +445,10 @@ def form(value, name, dry_run=False, formation_date=None,
     if marker is not None:
         mem_node["important"] = marker
     new_nodes.append(mem_node)
-    own_ids = [n["id"] for n in new_nodes]
-    provenance.append_artifacts(STORE_DIR, new_nodes)
+    # own_ids is the append's RETURN VALUE (BL-34 F-4):
+    # rollback removes only ids this call proves it
+    # appended — never an id another writer landed first.
+    own_ids = provenance.append_artifacts(STORE_DIR, new_nodes)
 
     ok, msg = provenance_verify()
     record["leg_provenance"] = {"pass": ok, "summary": msg}

@@ -638,8 +638,17 @@ def _sub_once(text, old, new):
     return text.replace(old, new)
 
 
-def variant_text(arch, theta):
-    base = (ROOT / "programs" / f"{arch}.omni").read_text()
+def variant_text(arch, theta, base_text=None):
+    # base_text: the SEED program text to substitute into.
+    # The default reads the working-tree file — the shape the
+    # growth experiments used, when the file WAS the seed.
+    # After a construction adoption the working file carries
+    # the ADOPTED theta, the seed literals occur 0 times, and
+    # _sub_once asserts (BL-34 claim 1.8); callers forming an
+    # adopted arch pass the seed from its pinned git blob
+    # (store/construct.py's NEURON_GROWTH_HEAD).
+    base = base_text if base_text is not None else \
+        (ROOT / "programs" / f"{arch}.omni").read_text()
     th = [int(v) for v in theta]
     if arch == "mlp5":
         lines = [("h0", "a0, a1"), ("h1", "a1, a2"), ("h2", "a2, a3"),
