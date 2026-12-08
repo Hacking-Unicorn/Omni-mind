@@ -95,6 +95,7 @@ RECORDS_DIR = STORE_DIR / "records"
 sys.path.insert(0, str(STORE_DIR))
 import distill  # the gate's lexer / parser / anti-unifier / omnic route
 import importance  # the never-forget marker (BL-27 F-2)
+import provenance  # the DAG lock + merge helpers (BL-33 M-B)
 
 FAMILY_TOKENS = 55   # every existing member, per the distill snapshot
 FAMILY_WORDS = 62    # every existing member's compiled .omni_bc words
@@ -381,14 +382,17 @@ def form(value, name, dry_run=False, formation_date=None,
         record["verdict"] = "ABORT: target file already exists"
         print(json.dumps(record, indent=1))
         return 2
-    dag_path = STORE_DIR / "provenance.json"
-    dag_before = dag_path.read_bytes()
     rec_file = RECORDS_DIR / f"formation-{mem_id}-{today}.json"
+    own_ids = []
 
     def rollback():
         if target.exists():
             target.unlink()
-        dag_path.write_bytes(dag_before)
+        # Surgical DAG rollback (BL-33 M-B): remove only the
+        # nodes this transaction appended — never restore
+        # snapshot bytes, which would erase anything appended
+        # since (an importance marking is Grok's example).
+        provenance.remove_artifacts(STORE_DIR, own_ids)
         if rec_file.exists():
             rec_file.unlink()
 
@@ -416,10 +420,11 @@ def form(value, name, dry_run=False, formation_date=None,
     record["verdict"] = "FORMED"
     rec_file.write_text(json.dumps(record, indent=1))
 
-    # Provenance: the formation record node, then the memory node.
-    dag = json.loads(dag_before)
+    # Provenance: the formation record node, then the memory
+    # node — appended as one locked merge (BL-33 M-B).
     parents_family = [fam[i]["id"] for i in sorted(fam)]
-    dag["artifacts"].append({
+    new_nodes = []
+    new_nodes.append({
         "artifact": {"file": f"store/records/{rec_file.name}"},
         "id": f"formation-{mem_id}",
         "kind": "formation-record",
@@ -439,8 +444,9 @@ def form(value, name, dry_run=False, formation_date=None,
         "sha256": sha256(target.read_bytes())}
     if marker is not None:
         mem_node["important"] = marker
-    dag["artifacts"].append(mem_node)
-    dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+    new_nodes.append(mem_node)
+    own_ids = [n["id"] for n in new_nodes]
+    provenance.append_artifacts(STORE_DIR, new_nodes)
 
     ok, msg = provenance_verify()
     record["leg_provenance"] = {"pass": ok, "summary": msg}

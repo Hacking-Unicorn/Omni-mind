@@ -129,6 +129,10 @@ import sys
 from datetime import date as _date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import provenance  # noqa: E402  (the DAG lock + merge helpers,
+                   # BL-33 M-B)
+
 STORE_DIR = Path(__file__).resolve().parent
 REPO = STORE_DIR.parent
 RECORDS_DIR = STORE_DIR / "records"
@@ -404,8 +408,7 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
         return record, 2
 
     dag_path = dag_file(store_dir)
-    dag_before = dag_path.read_bytes()
-    dag = json.loads(dag_before)
+    dag = json.loads(dag_path.read_bytes())
     node = memory_node(dag, mem_id)
     if node is None:
         record["verdict"] = f"ABORT: no memory node {mem_id!r} " \
@@ -431,13 +434,15 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
     record["verdict"] = "MARKED"
     rec_file.write_text(json.dumps(record, indent=1) + "\n")
 
-    def rollback():
-        dag_path.write_bytes(dag_before)
-        if rec_file.exists():
-            rec_file.unlink()
-
-    apply_marker(dag, mem_id, marker)
-    dag["artifacts"].append({
+    # The DAG mutation is a LOCKED MERGE (BL-33 M-B): the
+    # marker is applied to a fresh read under the store's
+    # provenance lock, so a registration another tool appends
+    # concurrently is preserved — and this function's own
+    # rollback, below, removes only its own delta. The
+    # pre-BL-33 shape restored a snapshot's bytes, the exact
+    # erasure M-B names (in curriculum's hands there; the
+    # shape is banned store-wide, this site included).
+    marking_node = {
         "artifact": {"file": f"store/records/{rec_file.name}"},
         "id": marking_node_id(mem_id),
         "kind": "importance-marking",
@@ -446,8 +451,40 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
         "produced_by": {"date": today, "run": "importance-marking",
                         "tool": "store/importance.py"},
         "sha256": sha256(rec_file.read_bytes()),
-        "verdict": {"reading": "MARKED", "marked_by": "explicit"}})
-    dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+        "verdict": {"reading": "MARKED", "marked_by": "explicit"}}
+
+    def _apply(dag_now):
+        node_now = memory_node(dag_now, mem_id)
+        if node_now is None:
+            raise ValueError(f"no memory node {mem_id!r} in "
+                             f"the DAG at write time")
+        if marker_of(node_now) is not None:
+            raise ValueError(f"{mem_id!r} was marked "
+                             f"concurrently; this marking "
+                             f"stands down")
+        apply_marker(dag_now, mem_id, marker)
+        dag_now["artifacts"].append(marking_node)
+
+    try:
+        provenance.update_dag(store_dir, _apply)
+    except ValueError as e:
+        if rec_file.exists():
+            rec_file.unlink()
+        record["verdict"] = f"ABORT: {e}"
+        return record, 2
+
+    def rollback():
+        def _unapply(dag_now):
+            node_now = memory_node(dag_now, mem_id)
+            if node_now is not None \
+                    and marker_of(node_now) == marker:
+                node_now.pop("important", None)
+            dag_now["artifacts"] = [
+                a for a in dag_now["artifacts"]
+                if a["id"] != marking_node_id(mem_id)]
+        provenance.update_dag(store_dir, _unapply)
+        if rec_file.exists():
+            rec_file.unlink()
 
     ok, msg = _provenance_verify(store_dir)
     record["leg_provenance"] = {"pass": ok, "summary": msg}

@@ -63,6 +63,7 @@ Environment (same convention as run_store.sh):
 """
 
 import argparse
+import errno
 import hashlib
 import json
 import math
@@ -72,6 +73,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import date as _date
 from pathlib import Path
 
@@ -385,59 +387,124 @@ class Omnic:
         # path itself, without O_EXCL, and a replant loop that
         # recreated a hardlink at the target in between won
         # (Grok's loop needed 182 tries) and omnic wrote the
-        # bytecode through it into a live memory. The output now
-        # goes to a PRIVATE temp file in the same directory —
-        # a name this call creates O_EXCL, carrying the pid and
-        # 64 random bits — and is renamed onto the target:
-        # rename replaces whatever NAME sits at the target
-        # (a plant included) and never writes through it. With
-        # dir_fd, the temp create and the rename are relative
-        # to the anchored directory (BL-31 H3), so a directory
-        # swap cannot redirect either; omnic itself still opens
-        # the temp by path, but the temp name is private to
-        # this call, and a swap that diverted omnic's write
-        # would leave our temp empty — the rename then lands
-        # an empty/stale-free file and soundness fails closed,
-        # with no store byte touched.
+        # bytecode through it into a live memory. The H4 answer
+        # moved omnic's output to a temp file in the same
+        # directory and renamed it onto the target.
+        #
+        # BL-33 H-B: that temp was "private" only against
+        # guessing. Its name is listed by readdir in the
+        # attacker-writable work directory, and the window is
+        # the whole subprocess spawn plus compile: a watcher
+        # unlinked each temp name as it appeared and hardlinked
+        # a marked memory in its place, so omnic's write landed
+        # in the memory (attempt 1). The temp now lives in a
+        # PRIVATE DIRECTORY (mkdtemp, mode 0700, pid + random
+        # name) at the STORE ROOT — outside the shared work
+        # directory the watcher watches, which is the move
+        # Red's fix shape prescribes — under a random inner
+        # name this call creates O_EXCL. And the temp's
+        # identity is VERIFIED before anything lands:
+        # (device, inode) unchanged since this call created
+        # it, link count exactly 1 — a plant that somehow
+        # reached the temp is detected and refused, never
+        # landed and never written through. The landing is a
+        # rename when the private dir and the target share a
+        # filesystem (the in-repo case); across filesystems it
+        # falls back to writing the verified temp's BYTES to
+        # the target through fresh_write_bytes, whose O_EXCL
+        # create after unlink never writes through a plant
+        # either. With dir_fd, the rename / fresh write are
+        # relative to the anchored directory (BL-31 H3), so a
+        # directory swap cannot redirect the landing; omnic
+        # itself still opens the temp by path, but the temp
+        # sits outside every directory the demonstrated
+        # watcher watches, and a swap that diverted omnic's
+        # write would leave our temp empty — the landing then
+        # carries empty/stale-free bytes and soundness fails
+        # closed, with no store byte touched. Stated residual,
+        # the same one Red's prescription carries: a watcher
+        # that discovers the private directory AND wins the
+        # spawn race can still plant before omnic opens; the
+        # identity check then fails the compile closed, but
+        # cannot unwrite bytes already written through.
         out_bc = Path(out_bc)
-        tmp_name = None
-        tmp_path = None
-        for _attempt in range(4):
-            cand = (f".{out_bc.name}.tmp-{os.getpid()}-"
-                    f"{secrets.token_hex(8)}")
-            try:
-                if dir_fd is not None:
-                    fd = os.open(cand, os.O_WRONLY | os.O_CREAT
-                                 | os.O_EXCL, 0o666,
-                                 dir_fd=dir_fd)
-                else:
-                    fd = os.open(out_bc.parent / cand,
-                                 os.O_WRONLY | os.O_CREAT
-                                 | os.O_EXCL, 0o666)
-            except FileExistsError:
-                continue
+        try:
+            priv = Path(tempfile.mkdtemp(
+                prefix=f".omnic-priv-{os.getpid()}-",
+                dir=STORE_DIR))
+        except OSError:
+            priv = Path(tempfile.mkdtemp(
+                prefix=f".omnic-priv-{os.getpid()}-"))
+        inner = f"out-{secrets.token_hex(8)}.omni_bc"
+        tmp_path = priv / inner
+        try:
+            fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT
+                         | os.O_EXCL, 0o600)
+            st = os.fstat(fd)
             os.close(fd)
-            tmp_name = cand
-            tmp_path = out_bc.parent / cand
-            break
-        if tmp_path is None:
-            raise FileExistsError(
-                f"omnic: could not create a private temp file "
-                f"beside {out_bc}")
+        except OSError:
+            shutil.rmtree(priv, ignore_errors=True)
+            raise
+        tmp_ident = (st.st_dev, st.st_ino)
+
+        def _cleanup_priv():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+            try:
+                priv.rmdir()
+            except OSError:
+                pass
+
         r = subprocess.run([self.bin, "compile", str(src),
                             str(tmp_path)],
                            cwd=self.dir, capture_output=True,
                            text=True)
-        if tmp_path.exists():
-            if dir_fd is not None:
-                os.replace(tmp_name, out_bc.name,
-                           src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
-            else:
-                os.replace(tmp_path, out_bc)
+        try:
+            st2 = tmp_path.stat()
+        except OSError:
+            st2 = None
+        if st2 is not None and ((st2.st_dev, st2.st_ino)
+                                != tmp_ident
+                                or st2.st_nlink != 1):
+            # The temp this call created was replaced or
+            # linked under another name mid-compile (BL-33
+            # H-B's plant, if it ever reaches this far).
+            # Refuse: drop our entries, never land, never
+            # touch the target, fail the compile closed.
+            _cleanup_priv()
+            return {"exit": 1, "bc_words": None,
+                    "stderr": (r.stderr.strip() + "\n" if
+                               r.stderr.strip() else "")
+                    + "omnic: the private temp output's "
+                      "identity changed during compilation "
+                      "(plant detected); refusing to use it "
+                      "(BL-33 H-B)"}
+        if st2 is not None:
+            try:
+                if dir_fd is not None:
+                    os.replace(tmp_path, out_bc.name,
+                               dst_dir_fd=dir_fd)
+                else:
+                    os.replace(tmp_path, out_bc)
+            except OSError as e:
+                if e.errno != errno.EXDEV:
+                    _cleanup_priv()
+                    raise
+                # Cross-filesystem target: land the verified
+                # temp's bytes through the fresh-write
+                # discipline (unlink, O_EXCL create, fd write)
+                # — a plant at the target is removed as a
+                # directory entry, never written through.
+                fresh_write_bytes(out_bc, tmp_path.read_bytes(),
+                                  dir_fd=dir_fd)
+            _cleanup_priv()
         else:
             # omnic produced nothing: the target must not keep
             # a previous run's bytes (the pre-H4 code unlinked
             # the target before compiling; same net state).
+            _cleanup_priv()
             prepare_fresh_target(out_bc, dir_fd=dir_fd)
         words = None
         if Path(out_bc).exists():
@@ -632,6 +699,80 @@ def store_identities(store_dir):
         except OSError:
             continue
     return out
+
+
+def store_dir_identities(store_dir):
+    """The set of (st_dev, st_ino) identities of the store
+    directory itself and every directory under it — the
+    store's directory skeleton as identities. A directory
+    descriptor whose identity is in this set IS a store
+    directory, whatever path spelling produced it. (BL-33
+    H-A.)"""
+    store_dir = Path(store_dir)
+    out = set()
+    for root, dirs, _files in os.walk(store_dir):
+        try:
+            st = os.stat(root)
+        except OSError:
+            continue
+        out.add((st.st_dev, st.st_ino))
+        for d in dirs:
+            try:
+                st = os.stat(Path(root) / d)
+            except OSError:
+                continue
+            out.add((st.st_dev, st.st_ino))
+    return out
+
+
+class AnchorRefused(OSError):
+    """The --out parent anchored onto a store directory that
+    the caller's allowance does not sanction (BL-33 H-A). An
+    OSError so the call sites' existing anchor-failure
+    handlers (refuse rc 2 before any write) catch it."""
+
+
+def anchor_out_dir(out, store_dir=STORE_DIR, allow_files=()):
+    """Anchor the parent directory of an --out target and
+    PROVE the anchored directory is not a store directory
+    (BL-33 H-A).
+
+    out_refusal judges the target by its resolved path, and
+    anchor_dir then opens the parent by its SPELLING — two
+    resolutions of the same name at two moments. Grok's flip
+    raced exactly that gap: a parent symlink that pointed at
+    a safe directory when out_refusal resolved it was flipped
+    to the store's memories before anchor_dir opened it, so
+    the anchored descriptor — the thing every later write
+    trusts — pinned the store, and the fresh-write unlink
+    destroyed the live memory the flipped path named. The
+    refusal was correct both times it ran; the anchor was
+    simply never checked against it.
+
+    The check is on the descriptor, not the spelling: fstat
+    the anchored fd, and refuse (close, raise AnchorRefused)
+    if its (device, inode) is the store directory itself or
+    any directory under it — unless the resolved target is
+    one of the caller's own allow_files, whose parent is a
+    store directory (records/) BY DESIGN: that case was
+    judged by out_refusal's exact-path allowance, and the
+    write it sanctions is by exact name inside the anchored
+    records directory. A flip that lands the parent on any
+    OTHER store directory (memories included) refuses here,
+    whatever name the target carries."""
+    fd = anchor_dir(Path(out).parent)
+    st = os.fstat(fd)
+    if (st.st_dev, st.st_ino) in store_dir_identities(store_dir):
+        allowed = {Path(a).resolve() for a in allow_files}
+        if Path(out).resolve() not in allowed:
+            os.close(fd)
+            raise AnchorRefused(
+                "the --out parent directory anchored onto a "
+                "directory inside the live store that the "
+                "target's allowance does not sanction; a "
+                "parent symlink may have been flipped after "
+                "the refusal check (BL-33 H-A)")
+    return fd
 
 
 # F1 (BL-27, HIGH): the regression step rebuilds a candidate store
@@ -890,10 +1031,14 @@ def main():
     # was the destruction). A parent that cannot be opened as
     # a directory refuses the run here, before any write,
     # instead of crashing at finish time.
+    # BL-33 H-A: the anchor itself is now checked — the flip
+    # can also land BETWEEN the refusal and the anchor, so
+    # anchor_out_dir fstats the descriptor and refuses if it
+    # is a store directory (see anchor_out_dir).
     args._out_fd = None
     if args.out:
         try:
-            args._out_fd = anchor_dir(Path(args.out).parent)
+            args._out_fd = anchor_out_dir(args.out)
         except OSError as e:
             print(f"distill: --out {args.out!r} refused: its "
                   f"parent directory cannot be anchored ({e}); "

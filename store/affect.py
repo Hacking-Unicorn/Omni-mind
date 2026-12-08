@@ -61,6 +61,10 @@ STORE_DIR = Path(__file__).resolve().parent
 REPO = STORE_DIR.parent
 PARAMS_FILE = STORE_DIR / "affect-parameters.json"
 DAG_FILE = STORE_DIR / "provenance.json"
+RECORDS_DIR = STORE_DIR / "records"
+
+sys.path.insert(0, str(STORE_DIR))
+import distill  # noqa: E402
 
 
 def canonical(obj):
@@ -332,6 +336,37 @@ def main(argv=None):
         print(json.dumps(events, indent=1))
         return 0
 
+    # BL-33 H-C: this tool's --out was never brought under
+    # the write-guard — the BL-29 F-1 class: `--out <store>/
+    # memories/mem_0.omni` overwrote the memory with the run
+    # record, rc 0. The shared discipline now runs before
+    # any write: distill.out_refusal (store containment +
+    # inode identity; this tool's own run record allowed by
+    # exact path — BL-31 M1), the parent anchored and
+    # identity-checked (BL-33 H-A), and the record written
+    # as a fresh inode relative to that descriptor (BL-31
+    # H1). Boundary (write-guard judge F2): this guard
+    # protects the designated --out target; an actor who can
+    # already write inside the store itself is outside the
+    # model.
+    own_record = RECORDS_DIR / f"affect-run-{args.date}.json"
+    refusal = distill.out_refusal(
+        args.out, store_dir=STORE_DIR, allow_files=(own_record,))
+    if refusal is not None:
+        print(f"affect: --out {args.out!r} refused: "
+              f"{refusal}; refused before any write",
+              file=sys.stderr)
+        return 2
+    try:
+        out_fd = distill.anchor_out_dir(
+            args.out, store_dir=STORE_DIR,
+            allow_files=(own_record,))
+    except OSError as e:
+        print(f"affect: --out {args.out!r} refused: its "
+              f"parent directory cannot be anchored ({e}); "
+              f"refused before any write", file=sys.stderr)
+        return 2
+
     scenario = json.loads(Path(args.scenario).read_text())
     # A scenario step may name a fact-conflict record to adapt.
     resolve_adapter_steps(scenario, params)
@@ -341,7 +376,8 @@ def main(argv=None):
                    for c in scenario.get("name", "run")).strip("-")
     record["run_id"] = f"affect-run-{args.date}-{slug}"
     out = Path(args.out)
-    out.write_text(json.dumps(record, indent=1) + "\n")
+    distill.fresh_write_text(
+        out, json.dumps(record, indent=1) + "\n", dir_fd=out_fd)
     print(f"affect run: {len(record['steps'])} step(s), "
           f"{len(record['projections'])} projection(s) "
           f"-> {out}")

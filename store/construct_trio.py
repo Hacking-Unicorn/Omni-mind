@@ -70,6 +70,8 @@ import construct  # noqa: E402  (QUAD discipline helpers)
 import distill  # noqa: E402
 import form  # noqa: E402
 import surprise  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock
+                   # + merge helpers, BL-33 M-B)
 import neurongrowth as ng  # noqa: E402
 import penta as pt  # noqa: E402
 import trio as tr  # noqa: E402
@@ -289,11 +291,17 @@ def form_arch(root, theta, decision, today, channel="construction"):
 
     prog_before = prog_path.read_bytes()
     dag_path = store_dir / "provenance.json"
-    dag_before = dag_path.read_bytes()
+    own_ids = []
 
     def rollback():
         prog_path.write_bytes(prog_before)
-        dag_path.write_bytes(dag_before)
+        # Surgical DAG rollback (BL-33 M-B): remove only the
+        # nodes this run appended — never restore snapshot
+        # bytes, which would erase anything appended since
+        # the snapshot (an importance marking is Grok's
+        # example). Before the append, own_ids is empty and
+        # the DAG half is a no-op.
+        provenance.remove_artifacts(store_dir, own_ids)
         if rec_file.exists():
             rec_file.unlink()
 
@@ -327,7 +335,8 @@ def form_arch(root, theta, decision, today, channel="construction"):
     record["verdict"] = "ADOPTED"
     rec_file.write_text(json.dumps(record, indent=1) + "\n")
 
-    dag = json.loads(dag_before)
+    dag = json.loads(dag_path.read_text())
+    new_nodes = []
     pre_id = f"{ARCH}-pre-construction"
     form_id = f"construction-formation-{ARCH}"
     adopt_id = f"{ARCH}-construction-adoption"
@@ -337,7 +346,7 @@ def form_arch(root, theta, decision, today, channel="construction"):
         record["verdict"] = "ABORT: provenance node id already " \
                             "present (rolled back)"
         return record, 2
-    dag["artifacts"].append({
+    new_nodes.append({
         "artifact": {"git_blob":
                      f"{TRIO_PROGRAM_COMMIT}:"
                      f"programs/{ARCH}.omni"},
@@ -346,7 +355,7 @@ def form_arch(root, theta, decision, today, channel="construction"):
                         "run": "trio",
                         "tool": "mode63/trio.py"},
         "sha256": sha256(prog_before)})
-    dag["artifacts"].append({
+    new_nodes.append({
         "artifact": {"file": f"store/records/{rec_name}"},
         "id": form_id, "kind": "formation-record",
         "parents": [pre_id],
@@ -361,7 +370,7 @@ def form_arch(root, theta, decision, today, channel="construction"):
                     "surprise_trit":
                         decision["affect"]["projection"]
                         ["trit"]}})
-    dag["artifacts"].append({
+    new_nodes.append({
         "artifact": {"file": f"programs/{ARCH}.omni"},
         "id": adopt_id, "kind": "construction-adoption",
         "parents": [form_id, pre_id],
@@ -370,7 +379,9 @@ def form_arch(root, theta, decision, today, channel="construction"):
         "sha256": sha256(prog_path.read_bytes()),
         "verdict": {"reading": "ADOPTED",
                     "discovery_channel": channel}})
-    dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+    own_ids = [pre_id, form_id, adopt_id]
+    provenance.append_artifacts(store_dir,
+                                 new_nodes)
 
     ok, msg = surprise._provenance_verify(store_dir)
     record["leg_provenance"] = {"pass": ok, "summary": msg}

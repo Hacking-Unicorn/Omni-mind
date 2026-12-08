@@ -79,6 +79,11 @@ CHECK_RECORD = STORE_DIR / "records" / "fact-conflict-check-2026-12-03.json"
 
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
+import distill  # noqa: E402
+
+RECORDS_DIR = STORE_DIR / "records"
+ANNOTATED_RECORD = CHECK_RECORD.with_name(
+    CHECK_RECORD.stem + "-trust-annotated.json")
 
 JUDGING_KINDS = ("assertion", "measurement")
 DAMAGE_EVENTS = ("contradiction_loss", "misattribution",
@@ -576,6 +581,47 @@ def main(argv=None):
             p.add_argument("--register", action="store_true")
     args = ap.parse_args(argv)
 
+    # BL-33 H-C: this tool's --out (and gate-run's
+    # --annotated-out) were never brought under the
+    # write-guard — the BL-29 F-1 class: `--out <store>/
+    # memories/mem_0.omni` overwrote the memory with the run
+    # record, rc 0. The shared discipline now runs before
+    # any write (and before the gate legs), for BOTH targets:
+    # distill.out_refusal (store containment + inode
+    # identity; each target's own record allowed by exact
+    # path — BL-31 M1), the parent anchored and
+    # identity-checked (BL-33 H-A), and each record written
+    # as a fresh inode relative to its descriptor (BL-31
+    # H1). Boundary (write-guard judge F2): this guard
+    # protects the designated targets; an actor who can
+    # already write inside the store itself is outside the
+    # model.
+    targets = [(args.out, RECORDS_DIR /
+                f"source-trust-run-{args.date}.json")]
+    if args.cmd == "gate-run":
+        targets.append((args.annotated_out, ANNOTATED_RECORD))
+    out_fds = {}
+    for target, own in targets:
+        refusal = distill.out_refusal(
+            target, store_dir=STORE_DIR, allow_files=(own,))
+        if refusal is not None:
+            print(f"trust: --out {target!r} refused: "
+                  f"{refusal}; refused before any write",
+                  file=sys.stderr)
+            return 2
+        try:
+            out_fds[target] = distill.anchor_out_dir(
+                target, store_dir=STORE_DIR, allow_files=(own,))
+        except OSError as e:
+            print(f"trust: --out {target!r} refused: its "
+                  f"parent directory cannot be anchored "
+                  f"({e}); refused before any write",
+                  file=sys.stderr)
+            return 2
+    out_fd = out_fds[args.out]
+    annotated_fd = out_fds.get(
+        getattr(args, "annotated_out", None))
+
     affect_params, trust_params, record = _load(args.record)
     rel_record = str(Path(args.record).resolve()
                      .relative_to(REPO.resolve())) \
@@ -587,7 +633,9 @@ def main(argv=None):
         ledger, events = replay(record, affect_params, trust_params)
         run = build_run_record(ledger, events, rel_record,
                                args.date, run_id, record)
-        Path(args.out).write_text(json.dumps(run, indent=1) + "\n")
+        distill.fresh_write_text(
+            args.out, json.dumps(run, indent=1) + "\n",
+            dir_fd=out_fd)
         print(f"trust replay: {len(events)} event(s), "
               f"{len(ledger.transitions)} transition(s), "
               f"{len(ledger.sources)} source(s) -> {args.out}")
@@ -608,10 +656,14 @@ def main(argv=None):
     run = build_run_record(ledger, events, rel_record, args.date,
                            run_id, record)
     run["gate"] = {str(leg): results[leg] for leg in sorted(results)}
-    Path(args.out).write_text(json.dumps(run, indent=1) + "\n")
+    distill.fresh_write_text(
+        args.out, json.dumps(run, indent=1) + "\n",
+        dir_fd=out_fd)
     annotated = annotate_record(record, ledger)
-    Path(args.annotated_out).write_text(
-        json.dumps(annotated, indent=1) + "\n")
+    distill.fresh_write_text(
+        args.annotated_out,
+        json.dumps(annotated, indent=1) + "\n",
+        dir_fd=annotated_fd)
     print(f"gate run record -> {args.out}")
     print(f"annotated check record -> {args.annotated_out}")
     if args.register:

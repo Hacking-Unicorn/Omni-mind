@@ -116,6 +116,7 @@ GATE_RECORD_FILE = "surprise-gate-run-2026-12-03.json"
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
 import distill  # noqa: E402
+import provenance  # noqa: E402  (the DAG lock + merge helpers, BL-33 M-B)
 import form  # noqa: E402
 import importance  # noqa: E402  (the never-forget marker, BL-27 F-2)
 
@@ -440,15 +441,19 @@ def form_gated(store_dir, source_text, name, value, decision,
         if target.exists():
             record["verdict"] = "ABORT: target file already exists"
             return record, 2
-        dag_path = store_dir / "provenance.json"
-        dag_before = dag_path.read_bytes()
         rec_file = records_dir / f"surprise-formation-{mem_id}-{today}.json"
         trace_file = records_dir / trace_record_name(mem_id, today)
+        own_ids = []
 
         def rollback():
             if target.exists():
                 target.unlink()
-            dag_path.write_bytes(dag_before)
+            # Surgical DAG rollback (BL-33 M-B): remove only
+            # the nodes this transaction appended — never
+            # restore snapshot bytes, which would erase
+            # anything appended since (an importance marking
+            # is Grok's example).
+            provenance.remove_artifacts(store_dir, own_ids)
             if rec_file.exists():
                 rec_file.unlink()
             if trace_file.exists():
@@ -501,9 +506,9 @@ def form_gated(store_dir, source_text, name, value, decision,
         rec_file.write_text(json.dumps(record, indent=1) + "\n")
         trace_file.write_text(json.dumps(trace, indent=1) + "\n")
 
-        dag = json.loads(dag_before)
         parents_family = [fam[i]["id"] for i in sorted(fam)]
-        dag["artifacts"].append({
+        new_nodes = []
+        new_nodes.append({
             "artifact": {"file":
                          f"store/records/{rec_file.name}"},
             "id": f"surprise-formation-{mem_id}",
@@ -529,8 +534,8 @@ def form_gated(store_dir, source_text, name, value, decision,
             "sha256": sha256(target.read_bytes())}
         if marker is not None:
             mem_node["important"] = marker
-        dag["artifacts"].append(mem_node)
-        dag["artifacts"].append({
+        new_nodes.append(mem_node)
+        new_nodes.append({
             "artifact": {"file":
                          f"store/records/{trace_file.name}"},
             "id": trace_node_id(mem_id),
@@ -546,7 +551,8 @@ def form_gated(store_dir, source_text, name, value, decision,
                         "surprise_trit":
                             decision["affect"]["projection"]["trit"],
                         "threshold": trace["threshold"]}})
-        dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+        own_ids = [n["id"] for n in new_nodes]
+        provenance.append_artifacts(store_dir, new_nodes)
 
         ok, msg = _provenance_verify(store_dir)
         record["leg_provenance"] = {"pass": ok, "summary": msg}
@@ -617,15 +623,13 @@ def append_decision_nodes(store_dir, decisions, today=GATE_DATE):
     node ids added. The decision record carries the score, the
     thresholds (inside the projection), and the projection."""
     store_dir = Path(store_dir)
-    dag_path = store_dir / "provenance.json"
-    dag = json.loads(dag_path.read_text())
-    added = []
+    nodes = []
     for key, dec in decisions:
         rec_name = f"surprise-decision-{key}-{today}.json"
         rec_file = store_dir / "records" / rec_name
         rec_file.write_text(json.dumps(dec, indent=1) + "\n")
         node_id = f"surprise-decision-{key}-{today}"
-        dag["artifacts"].append({
+        nodes.append({
             "artifact": {"file": f"store/records/{rec_name}"},
             "id": node_id,
             "kind": "surprise-gate-decision",
@@ -641,9 +645,8 @@ def append_decision_nodes(store_dir, decisions, today=GATE_DATE):
                         "outer_threshold":
                             dec["affect"]["projection"]
                             ["outer_threshold"]}})
-        added.append(node_id)
-    dag_path.write_text(json.dumps(dag, indent=1) + "\n")
-    return added
+    # One locked merge for the whole batch (BL-33 M-B).
+    return provenance.append_artifacts(store_dir, nodes)
 
 
 # ---------------------------------------------------------------------------
@@ -1089,11 +1092,11 @@ def gate_run(out_path, register=False, out_fd=None):
                              dir_fd=out_fd)
     print(f"surprise gate run: {record['verdict']} -> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
-        dag_path = STORE_DIR / "provenance.json"
-        dag = json.loads(dag_path.read_text())
-        ids = {a["id"] for a in dag["artifacts"]}
-        if GATE_RUN_ID not in ids:
-            dag["artifacts"].append({
+        # Registration is a locked merge (BL-33 M-B): the
+        # node lands in the current DAG under the store's
+        # provenance lock; append_artifacts skips it if the
+        # id is already present.
+        added = provenance.append_artifacts(STORE_DIR, [{
                 "artifact": {"file": "store/records/"
                                      + out_path.name},
                 "id": GATE_RUN_ID,
@@ -1103,8 +1106,8 @@ def gate_run(out_path, register=False, out_fd=None):
                 "produced_by": {"date": GATE_DATE, "run": GATE_RUN_ID,
                                 "tool": "store/surprise.py"},
                 "sha256": sha256(out_path.read_bytes()),
-                "verdict": {"reading": record["verdict"]}})
-            dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+                "verdict": {"reading": record["verdict"]}}])
+        if added:
             ok, msg = _provenance_verify(STORE_DIR)
             print(f"provenance: registered {GATE_RUN_ID}; "
                   f"verify: {msg}")
@@ -1164,7 +1167,9 @@ def main(argv=None):
                   file=sys.stderr)
             return 2
         try:
-            out_fd = distill.anchor_dir(Path(args.out).parent)
+            out_fd = distill.anchor_out_dir(
+                args.out, store_dir=STORE_DIR,
+                allow_files=(RECORDS_DIR / GATE_RECORD_FILE,))
         except OSError as e:
             print(f"surprise: --out {args.out!r} refused: its "
                   f"parent directory cannot be anchored ({e}); "

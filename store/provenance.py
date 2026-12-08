@@ -27,8 +27,11 @@ a backing record whose memory carries no marker (or a different
 one) is a stripped or forged marker: reported, exit nonzero.
 """
 
+import contextlib
+import fcntl
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import date as _date
@@ -37,6 +40,7 @@ from pathlib import Path
 STORE_DIR = Path(__file__).resolve().parent
 REPO = STORE_DIR.parent
 DAG_FILE = STORE_DIR / "provenance.json"
+LOCK_NAME = ".provenance.lock"
 
 
 def load_dag():
@@ -47,6 +51,135 @@ def load_dag():
             raise ValueError(f"duplicate node id {a['id']!r}")
         nodes[a["id"]] = a
     return dag, nodes
+
+
+# ---------------------------------------------------------------------------
+# The store-wide DAG write discipline (BL-33 M-B)
+# ---------------------------------------------------------------------------
+# Until this rung, NO store tool took a lock, and the DAG's
+# writers followed a snapshot pattern: read provenance.json,
+# mutate in memory, write it back — and, on a post-write
+# failure, RESTORE THE SNAPSHOT BYTES. Grok's M-B: a snapshot
+# restore is a whole-file replace, so anything appended
+# between the snapshot and the restore is silently erased —
+# concretely, curriculum.py's post-write rollback could drop
+# an importance.py marking appended in that window, returning
+# a never-forget-marked memory to unmarked with no trace.
+#
+# The decision, now the store's discipline:
+#
+#   1. provenance.json is written ONLY as a locked merge.
+#      dag_lock() is an flock on the store's .provenance.lock;
+#      append_artifacts / remove_artifacts / update_dag take
+#      it, re-read the CURRENT DAG under the lock, apply only
+#      their own delta, and write back — so a cooperating
+#      writer's appends are never the medium another writer's
+#      write travels through.
+#   2. Snapshot-restore of the DAG is BANNED. A rollback
+#      removes exactly the node ids its own run appended
+#      (remove_artifacts), under the same lock, from a fresh
+#      read. Even a writer that has not yet adopted the lock
+#      cannot be erased by a rollback that follows this rule.
+#
+# Adopted in this rung by every site that carried the
+# snapshot-restore shape — the two parties M-B named
+# (curriculum.py, the eraser; importance.py, the erased,
+# whose own rollback had the same shape), the construct
+# family (construct / construct_exact / construct_penta /
+# construct_trio), and the formation transactions in
+# form.py and surprise.py — plus surprise.py's decision-node
+# and gate-registration appends. The snapshot-restore shape
+# is extinct (pinned by a census source test). The
+# remaining DAG writers — the register_run / registration
+# appends in adjudicate, trust, affect, filing, english,
+# formation_traces, consolidate, mass_consolidate and
+# subtree_consolidate — still write by the old in-memory
+# pattern and are enumerated in the rung evidence as
+# lock-adopters-owed. Their exposure is the narrower
+# lost-update between two concurrent REGISTRATIONS (they
+# restore nothing); the erasure of a marking by a rollback
+# is closed.
+
+@contextlib.contextmanager
+def dag_lock(store_dir):
+    """The store-wide provenance lock: an exclusive flock on
+    <store_dir>/.provenance.lock, held for the block. The
+    lock file is created if needed; it carries no content —
+    its identity is the lock. Blocking: a second writer
+    waits rather than interleaving."""
+    store_dir = Path(store_dir)
+    fd = os.open(store_dir / LOCK_NAME,
+                 os.O_CREAT | os.O_RDWR, 0o666)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield fd
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def read_dag_at(store_dir):
+    return json.loads(
+        (Path(store_dir) / "provenance.json").read_text())
+
+
+def write_dag_at(store_dir, dag):
+    (Path(store_dir) / "provenance.json").write_text(
+        json.dumps(dag, indent=1) + "\n")
+
+
+def append_artifacts(store_dir, nodes):
+    """Append `nodes` to the store's DAG as one locked merge:
+    re-read under the lock, append each node whose id is not
+    already present, write back. Returns the ids actually
+    added. Appends by another writer that landed before this
+    call are preserved — they are in the DAG this call
+    re-read. (BL-33 M-B.)"""
+    with dag_lock(store_dir):
+        dag = read_dag_at(store_dir)
+        ids = {a["id"] for a in dag["artifacts"]}
+        added = []
+        for node in nodes:
+            if node["id"] not in ids:
+                dag["artifacts"].append(node)
+                ids.add(node["id"])
+                added.append(node["id"])
+        if added:
+            write_dag_at(store_dir, dag)
+        return added
+
+
+def remove_artifacts(store_dir, ids):
+    """Remove exactly the named node ids from the store's
+    DAG, as one locked merge from a fresh read — the only
+    sanctioned rollback shape for DAG writes (BL-33 M-B).
+    Returns the number of nodes removed. Nodes appended by
+    anyone else, before or after the caller's own append,
+    are untouched."""
+    drop = set(ids)
+    with dag_lock(store_dir):
+        dag = read_dag_at(store_dir)
+        before = len(dag["artifacts"])
+        dag["artifacts"] = [a for a in dag["artifacts"]
+                            if a["id"] not in drop]
+        removed = before - len(dag["artifacts"])
+        if removed:
+            write_dag_at(store_dir, dag)
+        return removed
+
+
+def update_dag(store_dir, fn):
+    """A locked read-modify-write of the store's DAG: fn is
+    called with the freshly read DAG and mutates it in
+    place; the DAG is written back under the same lock.
+    Returns fn's result. (BL-33 M-B.)"""
+    with dag_lock(store_dir):
+        dag = read_dag_at(store_dir)
+        out = fn(dag)
+        write_dag_at(store_dir, dag)
+        return out
 
 
 def artifact_bytes(node):

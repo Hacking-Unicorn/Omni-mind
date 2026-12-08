@@ -59,8 +59,11 @@ CONFLICTS_DIR = STORE_DIR / "records" / "fact-conflicts"
 
 sys.path.insert(0, str(STORE_DIR))
 import affect  # noqa: E402
+import distill  # noqa: E402
 import fact_conflicts  # noqa: E402
 import trust  # noqa: E402
+
+RECORDS_DIR = STORE_DIR / "records"
 
 LEANING_LABEL = ("ADVISORY LEANING — trust-weighted advice with "
                  "provenance; NOT a verdict")
@@ -543,6 +546,39 @@ def main(argv=None):
             p.add_argument("--register", action="store_true")
     args = ap.parse_args(argv)
 
+    # BL-33 H-C: this tool's --out was never brought under
+    # the write-guard — the BL-29 F-1 class in a tool the
+    # earlier rungs did not reach: `--out <store>/memories/
+    # mem_0.omni` overwrote the memory with the run record,
+    # rc 0. The shared discipline now runs before any write
+    # (and before the gate legs): distill.out_refusal (store
+    # containment + inode identity; this tool's own run
+    # record allowed by exact path — BL-31 M1), the parent
+    # anchored and identity-checked (BL-33 H-A), and the
+    # record written as a fresh inode relative to that
+    # descriptor (BL-31 H1). Boundary (write-guard judge
+    # F2): this guard protects the designated --out target;
+    # an actor who can already write inside the store itself
+    # is outside the model.
+    own_record = RECORDS_DIR / \
+        f"trust-adjudication-run-{args.date}.json"
+    refusal = distill.out_refusal(
+        args.out, store_dir=STORE_DIR, allow_files=(own_record,))
+    if refusal is not None:
+        print(f"adjudicate: --out {args.out!r} refused: "
+              f"{refusal}; refused before any write",
+              file=sys.stderr)
+        return 2
+    try:
+        out_fd = distill.anchor_out_dir(
+            args.out, store_dir=STORE_DIR,
+            allow_files=(own_record,))
+    except OSError as e:
+        print(f"adjudicate: --out {args.out!r} refused: its "
+              f"parent directory cannot be anchored ({e}); "
+              f"refused before any write", file=sys.stderr)
+        return 2
+
     affect_params, trust_params, adj_params, record = _load(
         args.record)
     rel_record = str(Path(args.record).resolve()
@@ -562,7 +598,9 @@ def main(argv=None):
         run = build_run_record(leanings, adversarial, rel_record,
                                args.date, run_id, record,
                                scorecard=scorecard(leanings))
-        Path(args.out).write_text(json.dumps(run, indent=1) + "\n")
+        distill.fresh_write_text(
+            args.out, json.dumps(run, indent=1) + "\n",
+            dir_fd=out_fd)
         print(f"adjudication: {len(leanings)} leaning(s) "
               f"-> {args.out}")
         return 0
@@ -591,7 +629,9 @@ def main(argv=None):
                                str(leg): results[leg]
                                for leg in sorted(results)},
                            scorecard=card)
-    Path(args.out).write_text(json.dumps(run, indent=1) + "\n")
+    distill.fresh_write_text(
+        args.out, json.dumps(run, indent=1) + "\n",
+        dir_fd=out_fd)
     print(f"gate run record -> {args.out}")
     if args.register:
         added = register_run(run, args.out)

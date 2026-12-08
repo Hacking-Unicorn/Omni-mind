@@ -802,8 +802,9 @@ def main(argv=None):
                       file=sys.stderr)
                 return 2
             try:
-                out_fd = distill.anchor_dir(
-                    Path(args.out).parent)
+                out_fd = distill.anchor_out_dir(
+                    args.out, store_dir=STORE_DIR,
+                    allow_files=(INDEX_FILE,))
             except OSError as e:
                 print(f"filing: --out {args.out!r} refused: "
                       f"its parent directory cannot be "
@@ -832,8 +833,9 @@ def main(argv=None):
                       file=sys.stderr)
                 return 2
             try:
-                out_fd = distill.anchor_dir(
-                    Path(args.out).parent)
+                out_fd = distill.anchor_out_dir(
+                    args.out, store_dir=STORE_DIR,
+                    allow_files=(MEMBERSHIP_FILE,))
             except OSError as e:
                 print(f"filing: --out {args.out!r} refused: "
                       f"its parent directory cannot be "
@@ -888,7 +890,9 @@ def main(argv=None):
                   file=sys.stderr)
             return 2
         try:
-            out_fd = distill.anchor_dir(Path(args.out).parent)
+            out_fd = distill.anchor_out_dir(
+                args.out, store_dir=STORE_DIR,
+                allow_files=(RECORDS_DIR / f"{RUN_ID}.json",))
         except OSError as e:
             print(f"filing: --out {args.out!r} refused: its "
                   f"parent directory cannot be anchored ({e}); "

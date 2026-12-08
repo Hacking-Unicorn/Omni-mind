@@ -432,7 +432,7 @@ def leg6_regression():
 # The official gate run.
 # ---------------------------------------------------------------------------
 
-def gate_run(out_path, register=False):
+def gate_run(out_path, register=False, out_fd=None):
     seq_a = scratch_sequence()
     seq_b = scratch_sequence()
     leg4 = {"cores_byte_identical": seq_a["core"] == seq_b["core"]}
@@ -470,7 +470,16 @@ def gate_run(out_path, register=False):
                               leg5["pass"], leg6["pass"]])
         else "GATE FAILED — increment REJECTED")
     out_path = Path(out_path)
-    out_path.write_text(json.dumps(record, indent=1) + "\n")
+    if out_fd is not None:
+        # BL-33 H-C: the record is written as a fresh inode
+        # relative to the parent descriptor main anchored
+        # after the refusal — never a plain write through
+        # whatever entry sits at the spelled path (BL-31 H1).
+        distill.fresh_write_text(
+            out_path, json.dumps(record, indent=1) + "\n",
+            dir_fd=out_fd)
+    else:
+        out_path.write_text(json.dumps(record, indent=1) + "\n")
     print(f"formation traces gate run: {record['verdict']} "
           f"-> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
@@ -508,7 +517,41 @@ def main(argv=None):
     s1.add_argument("--register", action="store_true")
     args = ap.parse_args(argv)
     if args.cmd == "gate-run":
-        return gate_run(Path(args.out), register=args.register)
+        # BL-33 H-C: this tool's --out was never brought
+        # under the write-guard — the BL-29 F-1 class (the
+        # plain write_text at the end of gate_run): `--out
+        # <store>/memories/mem_0.omni` would overwrite the
+        # memory with the gate record. The shared discipline
+        # runs before the gate: distill.out_refusal (store
+        # containment + inode identity; this tool's own run
+        # record allowed by exact path — BL-31 M1), the
+        # parent anchored and identity-checked (BL-33 H-A),
+        # and the record written fresh relative to the
+        # descriptor (BL-31 H1). Boundary (write-guard judge
+        # F2): this guard protects the designated --out
+        # target; an actor who can already write inside the
+        # store itself is outside the model.
+        own_record = RECORDS_DIR / f"{RUN_ID}.json"
+        refusal = distill.out_refusal(
+            args.out, store_dir=STORE_DIR,
+            allow_files=(own_record,))
+        if refusal is not None:
+            print(f"formation_traces: --out {args.out!r} "
+                  f"refused: {refusal}; refused before any "
+                  f"write", file=sys.stderr)
+            return 2
+        try:
+            out_fd = distill.anchor_out_dir(
+                args.out, store_dir=STORE_DIR,
+                allow_files=(own_record,))
+        except OSError as e:
+            print(f"formation_traces: --out {args.out!r} "
+                  f"refused: its parent directory cannot be "
+                  f"anchored ({e}); refused before any write",
+                  file=sys.stderr)
+            return 2
+        return gate_run(Path(args.out), register=args.register,
+                        out_fd=out_fd)
     return 2
 
 

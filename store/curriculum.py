@@ -54,6 +54,7 @@ RECORDS_DIR = STORE_DIR / "records"
 
 sys.path.insert(0, str(STORE_DIR))
 import distill  # the store's omnic compile route + lexer
+import provenance  # the DAG lock + merge helpers (BL-33 M-B)
 
 BATCH_ID = "curriculum-numerics-batch-1"
 BATCH_LABEL = "curriculum/numerics-batch-1"
@@ -471,9 +472,15 @@ def adopt(prog, omnic):
         print(json.dumps(record, indent=1))
         return 2
 
-    dag_path = STORE_DIR / "provenance.json"
-    dag_before = dag_path.read_bytes()
-    dag = json.loads(dag_before)
+    # Advisory read only (BL-33 M-B): the already-adopted and
+    # attempt-numbering checks below read the DAG here, but
+    # nothing in this run ever restores these bytes — the
+    # write at the end is a locked merge of this run's own
+    # nodes into the CURRENT DAG (see the write section), so
+    # an append that lands during the legs (an importance
+    # marking is Grok's example) survives both the write and
+    # any rollback.
+    dag = json.loads((STORE_DIR / "provenance.json").read_text())
     ids = {a["id"] for a in dag["artifacts"]}
     lesson_id = f"lesson-{prog}"
     if lesson_id in ids:
@@ -517,8 +524,9 @@ def adopt(prog, omnic):
     rec_file = RECORDS_DIR / f"curriculum-{prog}-{today}{suffix}.json"
     rec_file.write_text(json.dumps(record, indent=1) + "\n")
 
+    new_nodes = []
     if BATCH_ID not in ids:
-        dag["artifacts"].append({
+        new_nodes.append({
             "artifact": {"file": f"store/records/{bfile.name}"},
             "id": BATCH_ID, "kind": "curriculum-batch-record",
             "parents": [],
@@ -526,7 +534,7 @@ def adopt(prog, omnic):
                             "run": "curriculum-numerics-batch-1",
                             "tool": "store/curriculum.py"},
             "sha256": sha256(bfile.read_bytes())})
-    dag["artifacts"].append({
+    new_nodes.append({
         "artifact": {"file": f"store/records/{rec_file.name}"},
         "id": rec_id, "kind": "curriculum-record",
         "parents": [BATCH_ID],
@@ -538,7 +546,7 @@ def adopt(prog, omnic):
                     "golden_cases": len(cases),
                     "routes": list(ROUTES)}})
     if adopted:
-        dag["artifacts"].append({
+        new_nodes.append({
             "artifact": {"file": f"store/curriculum/{prog}.omni"},
             "id": lesson_id, "kind": "lesson",
             "parents": [rec_id],
@@ -550,10 +558,20 @@ def adopt(prog, omnic):
                        "title": lesson_title,
                        "teacher_channel": TEACHER_CHANNEL,
                        "oracle": ORACLE_NAME}})
-    dag_path.write_text(json.dumps(dag, indent=1) + "\n")
+    # The DAG write is a LOCKED MERGE (BL-33 M-B): the nodes
+    # land in the current DAG under the store's provenance
+    # lock. The pre-BL-33 code wrote back its in-memory DAG
+    # and, on a post-write failure, restored the snapshot
+    # bytes it had read before the legs — erasing anything
+    # appended in between, an importance marking included.
+    provenance.append_artifacts(STORE_DIR, new_nodes)
+    own_ids = [n["id"] for n in new_nodes]
 
     def rollback():
-        dag_path.write_bytes(dag_before)
+        # Surgical (BL-33 M-B): remove exactly this run's
+        # nodes from the current DAG, under the lock. Nothing
+        # anyone else appended is touched.
+        provenance.remove_artifacts(STORE_DIR, own_ids)
         if rec_file.exists():
             rec_file.unlink()
 
@@ -577,10 +595,11 @@ def adopt(prog, omnic):
 
     ok2, msg2 = provenance_verify()
     if not ok2:
-        dag_path.write_bytes(dag_before)
+        provenance.remove_artifacts(STORE_DIR, own_ids)
         print(f"adopt: {prog}: ABORT: DAG verify failed after "
-              f"registering a rejection ({msg2}); DAG restored, "
-              f"record file kept as unregistered evidence")
+              f"registering a rejection ({msg2}); this run's "
+              f"nodes removed, record file kept as "
+              f"unregistered evidence")
         return 2
     print(f"adopt: {prog}: {verdict}; attempt registered "
           f"(record node only, no lesson node)")
