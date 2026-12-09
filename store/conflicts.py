@@ -47,6 +47,9 @@ from pathlib import Path
 STORE_DIR = Path(__file__).resolve().parent
 REPO = STORE_DIR.parent
 MEM_DIR = STORE_DIR / "memories"
+
+sys.path.insert(0, str(STORE_DIR))
+import distill  # noqa: E402  (the write guard; rung 4)
 GRAPH_OMNI = REPO / "mind" / "graph.omni"
 
 DEFAULT_OMNIC = str(Path.home() / "workspace" / "omni-w2-judge" /
@@ -153,14 +156,26 @@ def main(argv=None):
                     "minted": today,
                 })
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    # -- Guarded record writes (race rung 4, BL-35 F-A1) ----
+    # This tool's --out-dir was user-steerable and its writes
+    # were bare .write_text: a symlinked --out-dir, or a
+    # symlink planted at the run-record or a child-record
+    # name, overwrote a never-forget-marked memory, rc 0
+    # (Red's F-A1, reproduced firsthand). The whole output
+    # set — the run record and every minted child — is
+    # computed first, then written through
+    # distill.guarded_write_records: targets resolving under
+    # the store's records/ tree are sanctioned by exact path;
+    # anything resolving anywhere else (a memory, a tracked
+    # artifact) is refused by name before any write, rc 2.
+    writes = []
     minted_files = []
     if conflicts:
         cdir = out_dir / "conflicts"
-        cdir.mkdir(parents=True, exist_ok=True)
         for c in conflicts:
             name = f"conflict-{c['case']['from']}-{c['case']['to']}.json"
-            (cdir / name).write_text(json.dumps(c, indent=1) + "\n")
+            writes.append((cdir / name,
+                           json.dumps(c, indent=1) + "\n"))
             minted_files.append(str(cdir / name))
 
     record = {
@@ -181,7 +196,16 @@ def main(argv=None):
         "minted": minted_files,
     }
     rec_name = f"conflict-check-{today}.json"
-    (out_dir / rec_name).write_text(json.dumps(record, indent=1) + "\n")
+    writes.append((out_dir / rec_name,
+                   json.dumps(record, indent=1) + "\n"))
+    refusal = distill.guarded_write_records(writes,
+                                            store_dir=STORE_DIR)
+    if refusal is not None:
+        print(f"conflicts: {refusal}; refused before any "
+              f"write", file=sys.stderr)
+        if scratch_ctx is not None:
+            scratch_ctx.cleanup()
+        return 2
     if scratch_ctx is not None:
         scratch_ctx.cleanup()
 

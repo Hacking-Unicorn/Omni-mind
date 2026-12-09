@@ -1158,6 +1158,74 @@ def out_refusal(out, store_dir=STORE_DIR, allow_files=()):
     return None
 
 
+def guarded_write_records(writes, store_dir=STORE_DIR,
+                          sanctioned_root=None):
+    """Write a record writer's whole output set under the
+    house discipline (race rung 4, BL-35 F-A1).
+
+    `writes` is a list of (path, text) pairs the caller has
+    computed in full BEFORE anything is written. A target is
+    sanctioned iff its resolved path lives under
+    `sanctioned_root` (default: the store's records/ tree) —
+    the exact-path allowance out_refusal and anchor_out_dir
+    understand. Every target is refusal-checked first; then
+    every parent directory is anchored; only then is the
+    first byte written, each file fresh relative to its
+    anchored parent descriptor (fresh_write_text). A planted
+    entry at a sanctioned name is unlinked by the fresh
+    write, never followed; a target that resolves anywhere
+    else — a memory, a DAG-tracked artifact, the store root —
+    is refused.
+
+    Returns None when every write landed, else the refusal
+    reason (a string). A refusal from the check or anchor
+    phase means NOTHING has been written; a write-phase
+    failure is also returned as a reason, and files earlier
+    in the set may already have landed (a failed fresh write
+    never touches another target).
+    """
+    if sanctioned_root is None:
+        sanctioned_root = store_dir / "records"
+    root = Path(sanctioned_root).resolve()
+    allowed = tuple(
+        p for p, _text in writes
+        if p.resolve().is_relative_to(root))
+    for p, _text in writes:
+        refusal = out_refusal(p, store_dir=store_dir,
+                              allow_files=allowed)
+        if refusal is not None:
+            return f"write target {p} refused: {refusal}"
+    parents = []
+    for p, _text in writes:
+        if p.parent not in parents:
+            parents.append(p.parent)
+    for d in parents:
+        d.mkdir(parents=True, exist_ok=True)
+    fds = {}
+    try:
+        for p, _text in writes:
+            if p.parent in fds:
+                continue
+            try:
+                fds[p.parent] = anchor_out_dir(
+                    p, store_dir=store_dir,
+                    allow_files=allowed)
+            except OSError as e:
+                return f"write target directory {p.parent} " \
+                       f"refused: its parent directory cannot " \
+                       f"be anchored ({e})"
+        for p, text in writes:
+            try:
+                fresh_write_text(p, text,
+                                 dir_fd=fds[p.parent])
+            except OSError as e:
+                return f"write to {p} failed: {e}"
+    finally:
+        for fd in fds.values():
+            os.close(fd)
+    return None
+
+
 # ---------------------------------------------------------------------------
 # The gate run
 # ---------------------------------------------------------------------------
