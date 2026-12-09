@@ -220,6 +220,94 @@ def update_dag(store_dir, fn):
         return out
 
 
+class WriteConflict(OSError):
+    """A verified write (race rung 4) found the target's
+    current state in conflict with the caller's pre-read —
+    a concurrent writer or a plant touched the path between
+    the caller's read and the write. The write was NOT
+    performed."""
+
+
+def verified_write_bytes(store_dir, path, data, expect_sha256):
+    """Replace the EXISTING file at `path` with `data`, the
+    Tier C rollback-discipline primitive (race rung 4,
+    BL-35 F-A2): under the store's dag_lock, a
+    read-hash-verify -> write -> re-hash sequence. The
+    file's current bytes must hash to `expect_sha256` (the
+    bytes the caller read before its verification legs) or
+    the write is refused with WriteConflict and nothing is
+    written; after the write, the bytes on disk must hash
+    to sha256(data) or WriteConflict is raised (the caller
+    decides what a post-write conflict means for its own
+    rollback). Returns the new file's sha256.
+
+    This is a DETECT discipline, fenced by the census
+    register: it is barred from DAG-tracked and
+    never-forget memory sinks (its sanctioned targets are
+    the construction family's program files, whose in-place
+    replacement + rollback IS the design)."""
+    path = Path(path)
+    want = hashlib.sha256(data).hexdigest()
+    with dag_lock(store_dir):
+        try:
+            current = path.read_bytes()
+        except OSError as e:
+            raise WriteConflict(
+                f"verified write to {path}: cannot re-read "
+                f"the target under the lock ({e})")
+        if hashlib.sha256(current).hexdigest() != expect_sha256:
+            raise WriteConflict(
+                f"verified write to {path}: the target's "
+                f"bytes changed since the caller's pre-read "
+                f"(expected sha256 {expect_sha256}, found "
+                f"{hashlib.sha256(current).hexdigest()}); "
+                f"refusing to overwrite")
+        fd = os.open(path, os.O_WRONLY | os.O_TRUNC)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        after = path.read_bytes()
+        if hashlib.sha256(after).hexdigest() != want:
+            raise WriteConflict(
+                f"verified write to {path}: the bytes on "
+                f"disk after the write do not hash to the "
+                f"written data; a concurrent writer is "
+                f"active")
+    return want
+
+
+def verified_create_bytes(store_dir, path, data):
+    """Create a NEW file at `path` with `data`, under the
+    store's dag_lock (race rung 4, the form.py half of
+    Tier C): refuses with WriteConflict if ANY entry
+    already sits at the path — os.path.lexists, so a
+    planted symlink, even a dangling one, refuses rather
+    than being followed — then creates with
+    O_CREAT|O_EXCL and re-reads to verify the bytes on
+    disk hash to sha256(data). Returns the new file's
+    sha256."""
+    path = Path(path)
+    want = hashlib.sha256(data).hexdigest()
+    with dag_lock(store_dir):
+        if os.path.lexists(path):
+            raise WriteConflict(
+                f"verified create at {path}: an entry "
+                f"already exists at the target path; "
+                f"refusing to write through it")
+        fd = os.open(path,
+                     os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                     0o666)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        after = path.read_bytes()
+        if hashlib.sha256(after).hexdigest() != want:
+            raise WriteConflict(
+                f"verified create at {path}: the bytes on "
+                f"disk after the write do not hash to the "
+                f"written data; a concurrent writer is "
+                f"active")
+    return want
+
+
 def artifact_bytes(node):
     """Resolve a node's artifact to the bytes its hash covers."""
     art = node["artifact"]

@@ -49,6 +49,7 @@ Records land in penta-run-2026-12-03/ (repo root).
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -290,7 +291,17 @@ def form_arch(root, theta, decision, today):
     own_ids = []
 
     def rollback():
-        prog_path.write_bytes(prog_before)
+        # Rung 4 (BL-35 F-A2 Tier C): the restore goes
+        # through provenance.verified_write_bytes — it lands
+        # only if the file still holds exactly the bytes
+        # this run wrote; a concurrent change is detected
+        # and recorded, never silently overwritten.
+        try:
+            provenance.verified_write_bytes(
+                store_dir, prog_path, prog_before,
+                sha256(source_text.encode()))
+        except provenance.WriteConflict as e:
+            record["rollback_refused"] = str(e)
         # Surgical DAG rollback (BL-33 M-B): remove only the
         # nodes this run appended — never restore snapshot
         # bytes, which would erase anything appended since
@@ -301,7 +312,18 @@ def form_arch(root, theta, decision, today):
         if rec_file.exists():
             rec_file.unlink()
 
-    prog_path.write_text(source_text)
+    # Rung 4 (BL-35 F-A2 Tier C): the in-place adoption
+    # write is a verified write under the store lock — the
+    # target's bytes are re-read and must still hash to the
+    # pre-read (prog_before) or the write is refused before
+    # it lands; the written bytes are re-hashed after.
+    try:
+        provenance.verified_write_bytes(
+            store_dir, prog_path, source_text.encode(),
+            sha256(prog_before))
+    except provenance.WriteConflict as e:
+        record["verdict"] = f"ABORT: {e}"
+        return record, 2
     with tempfile.TemporaryDirectory(
             prefix="penta-written-") as td:
         comp2 = omnic.compile(prog_path,
@@ -329,7 +351,15 @@ def form_arch(root, theta, decision, today):
         return record, 1
 
     record["verdict"] = "ADOPTED"
-    rec_file.write_text(json.dumps(record, indent=1) + "\n")
+    # Rung 4: the formation record lands fresh relative to
+    # an anchored records/ descriptor (the Tier B shape).
+    rec_fd = distill.anchor_dir(rec_file.parent)
+    try:
+        distill.fresh_write_text(
+            rec_file, json.dumps(record, indent=1) + "\n",
+            dir_fd=rec_fd)
+    finally:
+        os.close(rec_fd)
 
     dag = json.loads(dag_path.read_text())
     new_nodes = []

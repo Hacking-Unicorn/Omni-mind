@@ -396,7 +396,21 @@ def form(value, name, dry_run=False, formation_date=None,
         if rec_file.exists():
             rec_file.unlink()
 
-    target.write_text(text)
+    # Rung 4 (BL-35 F-A2 Tier C): the formed memory file is
+    # created through provenance.verified_create_bytes —
+    # under the store lock, any entry already at the target
+    # path (a planted symlink included, even a dangling
+    # one) refuses the create rather than being followed,
+    # and the written bytes are re-hashed. The exists()
+    # pre-check above stays as the early, friendly abort;
+    # this is the atomic enforcement.
+    try:
+        provenance.verified_create_bytes(
+            STORE_DIR, target, text.encode())
+    except provenance.WriteConflict as e:
+        record["verdict"] = f"ABORT: {e}"
+        print(json.dumps(record, indent=1))
+        return 2
     comp2 = omnic.compile(target, scratch / f"written_{mem_id}.omni_bc")
     run2 = omnic.run(target, 0)
     record["leg_written_file"] = {"compile": comp2, "run": run2}
@@ -418,7 +432,15 @@ def form(value, name, dry_run=False, formation_date=None,
         return 1
 
     record["verdict"] = "FORMED"
-    rec_file.write_text(json.dumps(record, indent=1))
+    # Rung 4: the formation record lands fresh relative to
+    # an anchored records/ descriptor (the Tier B shape).
+    rec_fd = distill.anchor_dir(rec_file.parent)
+    try:
+        distill.fresh_write_text(
+            rec_file, json.dumps(record, indent=1),
+            dir_fd=rec_fd)
+    finally:
+        os.close(rec_fd)
 
     # Provenance: the formation record node, then the memory
     # node — appended as one locked merge (BL-33 M-B).
