@@ -124,6 +124,7 @@ Environment: none (pure store reads/writes, stdlib only).
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import date as _date
@@ -425,14 +426,10 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
     marker = explicit_marker(today, reason=reason)
     rec_file = store_dir / "records" / \
         marking_record_name(mem_id, today)
-    if rec_file.exists():
-        record["verdict"] = "ABORT: marking record file already " \
-                            "exists"
-        return record, 2
     record["marker"] = marker
     record["memory_sha256"] = node["sha256"]
     record["verdict"] = "MARKED"
-    rec_file.write_text(json.dumps(record, indent=1) + "\n")
+    record_text = json.dumps(record, indent=1) + "\n"
 
     # The DAG mutation is a LOCKED MERGE (BL-33 M-B): the
     # marker is applied to a fresh read under the store's
@@ -442,16 +439,16 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
     # pre-BL-33 shape restored a snapshot's bytes, the exact
     # erasure M-B names (in curriculum's hands there; the
     # shape is banned store-wide, this site included).
-    marking_node = {
-        "artifact": {"file": f"store/records/{rec_file.name}"},
-        "id": marking_node_id(mem_id),
-        "kind": "importance-marking",
-        "memory": mem_id,
-        "parents": [mem_id],
-        "produced_by": {"date": today, "run": "importance-marking",
-                        "tool": "store/importance.py"},
-        "sha256": sha256(rec_file.read_bytes()),
-        "verdict": {"reading": "MARKED", "marked_by": "explicit"}}
+    #
+    # Rung 4 (BL-35 F-A2 Tier B): the marking record file is
+    # created INSIDE the locked transaction, with
+    # O_CREAT|O_EXCL — create-or-fail makes "the record file
+    # does not already exist" a property of the write
+    # itself, not a check-then-write pair outside the lock
+    # (the pre-rung-4 shape tested rec_file.exists() here,
+    # then wrote the file bare, then entered the lock: two
+    # concurrent markings could both pass the check).
+    created = []
 
     def _apply(dag_now):
         node_now = memory_node(dag_now, mem_id)
@@ -462,13 +459,37 @@ def mark_memory(store_dir, mem_id, today=None, reason=None):
             raise ValueError(f"{mem_id!r} was marked "
                              f"concurrently; this marking "
                              f"stands down")
+        try:
+            fd = os.open(rec_file,
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                         0o666)
+        except FileExistsError:
+            raise ValueError(
+                "marking record file already exists: "
+                f"{rec_file.name}")
+        created.append(True)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(record_text.encode())
+        marking_node = {
+            "artifact": {"file": f"store/records/"
+                                 f"{rec_file.name}"},
+            "id": marking_node_id(mem_id),
+            "kind": "importance-marking",
+            "memory": mem_id,
+            "parents": [mem_id],
+            "produced_by": {"date": today,
+                            "run": "importance-marking",
+                            "tool": "store/importance.py"},
+            "sha256": sha256(record_text.encode()),
+            "verdict": {"reading": "MARKED",
+                        "marked_by": "explicit"}}
         apply_marker(dag_now, mem_id, marker)
         dag_now["artifacts"].append(marking_node)
 
     try:
         provenance.update_dag(store_dir, _apply)
     except ValueError as e:
-        if rec_file.exists():
+        if created and rec_file.exists():
             rec_file.unlink()
         record["verdict"] = f"ABORT: {e}"
         return record, 2

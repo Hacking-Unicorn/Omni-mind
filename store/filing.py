@@ -62,6 +62,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -549,6 +550,24 @@ def register_run_record(record_path, dag_path=DAG_FILE):
 # The gate run.
 # ---------------------------------------------------------------------------
 
+def _fresh_records_write(path, data):
+    """Write one of this gate's fixed-path store artifacts
+    (the filing index / membership record, both in records/)
+    through the write guard (race rung 4, BL-35 F-A2 Tier B):
+    the records/ directory is anchored and the file is
+    written fresh relative to the descriptor, so a planted
+    entry at the artifact's name is unlinked and replaced,
+    never followed into a memory."""
+    fd = distill.anchor_dir(RECORDS_DIR)
+    try:
+        if isinstance(data, bytes):
+            distill.fresh_write_bytes(path, data, dir_fd=fd)
+        else:
+            distill.fresh_write_text(path, data, dir_fd=fd)
+    finally:
+        os.close(fd)
+
+
 def git_diff_names():
     r = subprocess.run(["git", "diff", "--name-only", BRANCH_POINT],
                        cwd=REPO, capture_output=True, text=True)
@@ -562,10 +581,10 @@ def gate_run(out_path, register=False, out_fd=None):
     # artifact and re-derive from the store alone.
     bytes_a = derive_index(scan)
     bytes_b = derive_index(sc.scan_corpus())
-    INDEX_FILE.write_bytes(bytes_a)
+    _fresh_records_write(INDEX_FILE, bytes_a)
     INDEX_FILE.unlink()
     bytes_c = derive_index(sc.scan_corpus())
-    INDEX_FILE.write_bytes(bytes_c)
+    _fresh_records_write(INDEX_FILE, bytes_c)
     lega = {"build_twice_byte_identical": bytes_a == bytes_b,
             "delete_and_rederive_byte_identical": bytes_a == bytes_c,
             "artifact_sha256": sha256(bytes_a),
@@ -598,7 +617,7 @@ def gate_run(out_path, register=False, out_fd=None):
 
     # Leg c — membership sanity.
     memb = membership(scan)
-    MEMBERSHIP_FILE.write_text(serialize(memb))
+    _fresh_records_write(MEMBERSHIP_FILE, serialize(memb))
     by_item = {e["item"]: e for e in memb["entries"]}
     mem_rows = {}
     legc_pass = memb["generalization"]["snapshot_reverified"] \

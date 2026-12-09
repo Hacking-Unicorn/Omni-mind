@@ -377,6 +377,22 @@ def golden_path(prog):
     return CURR_DIR / f"{prog}.goldens.json"
 
 
+def _fresh_write(path, text):
+    """Write one of this tool's fixed-path store artifacts
+    (a golden file under curriculum/, a batch or adoption
+    record under records/) through the write guard (race
+    rung 4, BL-35 F-A2 Tier B): the artifact's parent
+    directory is anchored and the file is written fresh
+    relative to the descriptor, so a planted entry at the
+    artifact's name is unlinked and replaced, never
+    followed into a memory."""
+    fd = distill.anchor_dir(path.parent)
+    try:
+        distill.fresh_write_text(path, text, dir_fd=fd)
+    finally:
+        os.close(fd)
+
+
 def gen_goldens():
     CURR_DIR.mkdir(parents=True, exist_ok=True)
     for prog in PROGRAM_ORDER:
@@ -392,7 +408,8 @@ def gen_goldens():
                              "(0 ok, 1 refused, 2 no solution, "
                              "3 infinitely many)",
                "cases": cases}
-        golden_path(prog).write_text(json.dumps(doc, indent=1) + "\n")
+        _fresh_write(golden_path(prog),
+                     json.dumps(doc, indent=1) + "\n")
         print(f"gen-goldens: {prog}: {len(cases)} cases")
 
 
@@ -445,7 +462,7 @@ def batch_file():
            "lessons": {str(n): t for n, t in sorted(
                {v[0]: v[1] for v in LESSON_OF.values()}.items())}}
     p = RECORDS_DIR / f"curriculum-numerics-batch-1-{today}.json"
-    p.write_text(json.dumps(doc, indent=1) + "\n")
+    _fresh_write(p, json.dumps(doc, indent=1) + "\n")
     return p
 
 
@@ -522,7 +539,7 @@ def adopt(prog, omnic):
     bfile = batch_file()
     suffix = "" if attempt == 1 else f"-a{attempt}"
     rec_file = RECORDS_DIR / f"curriculum-{prog}-{today}{suffix}.json"
-    rec_file.write_text(json.dumps(record, indent=1) + "\n")
+    _fresh_write(rec_file, json.dumps(record, indent=1) + "\n")
 
     new_nodes = []
     if BATCH_ID not in ids:

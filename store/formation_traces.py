@@ -480,7 +480,16 @@ def gate_run(out_path, register=False, out_fd=None):
             out_path, json.dumps(record, indent=1) + "\n",
             dir_fd=out_fd)
     else:
-        out_path.write_text(json.dumps(record, indent=1) + "\n")
+        # Rung 4 (BL-35 F-A2 Tier B): the unanchored fallback
+        # is gone. A caller that supplies no anchored
+        # descriptor gets a refusal, not a bare write — the
+        # CLI (main, below) always anchors, so this fires
+        # only for a direct programmatic caller who skipped
+        # the discipline.
+        raise ValueError(
+            "formation_traces.gate_run: no anchored out_fd "
+            "supplied; refusing the unanchored record write "
+            f"to {out_path} (rung 4)")
     print(f"formation traces gate run: {record['verdict']} "
           f"-> {out_path}")
     if register and record["verdict"].startswith("GATE PASSED"):
