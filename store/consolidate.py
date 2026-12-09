@@ -646,13 +646,23 @@ def gate_run(out_path, register=False, out_fd=None):
     # Run A — the official pipeline. Its raw step records are the
     # ones copied into the store and registered.
     pipe_a = run_pipeline(STORE_DIR, work_root)
+    # Write guard (race rung 4, BL-35 F-A2 Tier B — the copy
+    # channel): the step records land in records/ at
+    # tool-computed names; they are written FRESH relative to
+    # an anchored records/ descriptor, never copied through
+    # whatever entry sits at the destination name (a planted
+    # symlink there was a live-store write through
+    # shutil.copy). The same descriptor serves the schedule
+    # write below.
+    rec_fd = distill.anchor_dir(RECORDS_DIR)
     step_files = {}
     for label in ("scheduled", "control"):
         for s in pipe_a["trajectories"][label]:
             src = work_root / f"{label}-k{s['k']}.json"
             dst = RECORDS_DIR / \
                 f"consolidation-replay-{label}-k{s['k']}-{GATE_DATE}.json"
-            shutil.copy(src, dst)
+            distill.fresh_write_bytes(dst, src.read_bytes(),
+                                      dir_fd=rec_fd)
             step_files[(label, s["k"])] = dst
 
     # Leg 1 — determinism: run B over the same store state with
@@ -685,8 +695,18 @@ def gate_run(out_path, register=False, out_fd=None):
         "scheduled_order": pipe_a["scheduled_order"],
         "control_order": pipe_a["control_order"]}
     schedule_path = RECORDS_DIR / f"{SCHEDULE_ID}.json"
-    schedule_path.write_text(json.dumps(schedule_record, indent=1)
-                             + "\n")
+    # Write guard (race rung 4, BL-35 F-A2 Tier B): the
+    # schedule record lands fresh relative to the anchored
+    # records/ descriptor opened above — a planted entry at
+    # its name is unlinked, never followed. Leg 2 re-reads
+    # it from disk below, unchanged.
+    try:
+        distill.fresh_write_text(
+            schedule_path,
+            json.dumps(schedule_record, indent=1) + "\n",
+            dir_fd=rec_fd)
+    finally:
+        os.close(rec_fd)
 
     # Leg 2 — order validity, verified from the recorded schedule
     # (re-read from disk) against independently re-derived scores.

@@ -935,6 +935,12 @@ def gate_run(out_path, register=False, out_fd=None):
     work_root.mkdir(parents=True)
 
     pipe_a = run_pipeline(work_root)
+    # Write guard (race rung 4, BL-35 F-A2 Tier B — the copy
+    # channel): the step records land in records/ FRESH
+    # relative to an anchored records/ descriptor, never
+    # copied through whatever entry sits at the destination
+    # name (see consolidate.py).
+    rec_fd = distill.anchor_dir(RECORDS_DIR)
     step_files = {}
     for label in ("scheduled", "control"):
         for s in pipe_a["trajectories"][label]:
@@ -942,8 +948,10 @@ def gate_run(out_path, register=False, out_fd=None):
             dst = RECORDS_DIR / \
                 f"subtree-consolidation-replay-{label}-k{s['k']}" \
                 f"-{GATE_DATE}.json"
-            shutil.copy(src, dst)
+            distill.fresh_write_bytes(dst, src.read_bytes(),
+                                      dir_fd=rec_fd)
             step_files[(label, s["k"])] = dst
+    os.close(rec_fd)
 
     # Leg 4 — determinism: run B over the same repo state with
     # the same work root (wiped between runs).
@@ -1019,8 +1027,18 @@ def gate_run(out_path, register=False, out_fd=None):
         schedule_record["never_forget_exempt"] = \
             pipe_a["never_forget_exempt"]
     schedule_path = RECORDS_DIR / f"{SCHEDULE_ID}.json"
-    schedule_path.write_text(json.dumps(schedule_record, indent=1)
-                             + "\n")
+    # Write guard (race rung 4, BL-35 F-A2 Tier B): fresh
+    # write relative to an anchored records/ descriptor,
+    # as in consolidate.py — a planted entry at the
+    # schedule's name is unlinked, never followed.
+    rec_fd = distill.anchor_dir(RECORDS_DIR)
+    try:
+        distill.fresh_write_text(
+            schedule_path,
+            json.dumps(schedule_record, indent=1) + "\n",
+            dir_fd=rec_fd)
+    finally:
+        os.close(rec_fd)
 
     # Leg 6 — no regression (suites + store surfaces; the
     # scratch-count delta completes after registration below).

@@ -629,7 +629,15 @@ def append_decision_nodes(store_dir, decisions, today=GATE_DATE):
     for key, dec in decisions:
         rec_name = f"surprise-decision-{key}-{today}.json"
         rec_file = store_dir / "records" / rec_name
-        rec_file.write_text(json.dumps(dec, indent=1) + "\n")
+        # Rung 4 (BL-35 F-A2 Tier C call-out): this site's
+        # only caller (gate leg 5) passes the scratch copy,
+        # never the live store — verified in the rung-4
+        # census — and the write is a fresh write anyway, so
+        # a planted entry at the record name could not be
+        # followed even if a future caller passed a live
+        # store_dir.
+        distill.fresh_write_text(
+            rec_file, json.dumps(dec, indent=1) + "\n")
         node_id = f"surprise-decision-{key}-{today}"
         nodes.append({
             "artifact": {"file": f"store/records/{rec_name}"},

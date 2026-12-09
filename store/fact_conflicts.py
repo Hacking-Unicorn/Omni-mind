@@ -68,6 +68,9 @@ from pathlib import Path
 
 STORE_DIR = Path(__file__).resolve().parent
 DEFAULT_FIXTURE = STORE_DIR / "fixtures" / "eve-facts.json"
+
+sys.path.insert(0, str(STORE_DIR))
+import distill  # noqa: E402  (the write guard; rung 4)
 JUDGING_KINDS = ("assertion", "measurement")
 
 
@@ -312,15 +315,25 @@ def main(argv=None):
             entry["state"] = "unjudged"
         attribution_results.append(entry)
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    # -- Guarded record writes (race rung 4, BL-35 F-A1) ----
+    # Same class as conflicts.py: the --out-dir writes were
+    # bare .write_text, and a symlink planted at the
+    # run-record name or at a minted child's (deterministic,
+    # tool-computed) name overwrote a never-forget-marked
+    # memory, rc 0. The whole output set is computed first,
+    # then written through distill.guarded_write_records:
+    # targets resolving under the store's records/ tree are
+    # sanctioned by exact path; anything resolving anywhere
+    # else is refused by name before any write, rc 2.
+    writes = []
     minted_files = []
     if conflicts:
         cdir = out_dir / "fact-conflicts"
-        cdir.mkdir(parents=True, exist_ok=True)
         for c in conflicts:
             name = (f"fact-conflict-{slug(c['slot']['subject'])}-"
                     f"{slug(c['slot']['attribute'])}-{c['kind']}.json")
-            (cdir / name).write_text(json.dumps(c, indent=1) + "\n")
+            writes.append((cdir / name,
+                           json.dumps(c, indent=1) + "\n"))
             minted_files.append(str(cdir / name))
 
     record = {
@@ -335,7 +348,14 @@ def main(argv=None):
         "minted": minted_files,
     }
     rec_name = f"fact-conflict-check-{today}.json"
-    (out_dir / rec_name).write_text(json.dumps(record, indent=1) + "\n")
+    writes.append((out_dir / rec_name,
+                   json.dumps(record, indent=1) + "\n"))
+    refusal = distill.guarded_write_records(writes,
+                                            store_dir=STORE_DIR)
+    if refusal is not None:
+        print(f"fact_conflicts: {refusal}; refused before any "
+              f"write", file=sys.stderr)
+        return 2
 
     print(f"fact conflict check: {len(claims)} claims, "
           f"{len(slot_results)} slots, {len(conflicts)} conflict(s)")

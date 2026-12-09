@@ -45,10 +45,12 @@ import datetime
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
 
+import distill  # noqa: E402  (the write guard; rung 4)
 import provenance  # noqa: E402  (the DAG lock; BL-34 F-3)
 
 STORE_DIR = Path(__file__).resolve().parent
@@ -613,6 +615,23 @@ def register_render(record, record_path, dag_path=DAG_FILE,
                                        nodes_out)
 
 
+def _fresh_store_write(path, text):
+    """Write one of this tool's fixed-path store artifacts
+    (a records/ run record or the reader claims fixture)
+    through the write guard (race rung 4, BL-35 F-A2
+    Tier B): the artifact's parent directory is anchored
+    and the file is written fresh relative to the
+    descriptor, so a planted entry at the artifact's name
+    is unlinked and replaced, never followed into a
+    memory. The registration that follows reads the file
+    back for its node hash, unchanged."""
+    fd = distill.anchor_dir(path.parent)
+    try:
+        distill.fresh_write_text(path, text, dir_fd=fd)
+    finally:
+        os.close(fd)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["render", "read", "recover"])
@@ -627,7 +646,8 @@ def main(argv=None):
 
     record = build_render(date)
     record_path = RECORDS_DIR / f"english-render-{date}.json"
-    record_path.write_text(json.dumps(record, indent=1) + "\n")
+    _fresh_store_write(record_path,
+                       json.dumps(record, indent=1) + "\n")
     added = register_render(record, record_path)
     print(f"english render: {record['counts']} "
           f"({sum(record['counts'].values())} sentences, "
@@ -2136,10 +2156,11 @@ def _main_read(date):
     claims_fixture, ingest = build_ingest(date)
     claims_path = (STORE_DIR / "fixtures"
                    / f"english-reader-claims-{date}.json")
-    claims_path.write_text(json.dumps(claims_fixture, indent=1)
-                           + "\n")
+    _fresh_store_write(claims_path,
+                       json.dumps(claims_fixture, indent=1) + "\n")
     ingest_path = RECORDS_DIR / f"english-ingest-{date}.json"
-    ingest_path.write_text(json.dumps(ingest, indent=1) + "\n")
+    _fresh_store_write(ingest_path,
+                       json.dumps(ingest, indent=1) + "\n")
     added = register_ingest(claims_fixture, claims_path, ingest,
                             ingest_path)
     cov = ingest["coverage"]
@@ -2162,7 +2183,8 @@ def _main_read(date):
 def _main_recover(date):
     record = build_recover(date)
     record_path = RECORDS_DIR / f"english-recover-{date}.json"
-    record_path.write_text(json.dumps(record, indent=1) + "\n")
+    _fresh_store_write(record_path,
+                       json.dumps(record, indent=1) + "\n")
     added = register_recover(record, record_path)
     print(f"english recover: {record['counts']['exact']}/"
           f"{record['counts']['sentences']} sentences exact")
